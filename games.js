@@ -970,6 +970,13 @@
       desc: "Dibujá un lazo de luz con el dedo y cruzá tu propia línea para cerrarlo: todo lo que quede adentro es tuyo. Varias luces en un mismo lazo multiplican los puntos y suben la racha hasta x5 (5 o más es PERFECTO). Las chispas rojas cortan tu línea si la tocan y te sacan una vida si las encerrás; las moradas tienen cáscara y hay que enlazarlas dos veces, las doradas dan tiempo. La línea tiene largo limitado, cada nivel tiene una meta contra reloj y desde el nivel 5 las chispas te persiguen. Premios: cámara lenta, lazo largo, puntos x2 y vida. Récord guardado.",
       controles: "Arrastrá para dibujar y cruzá tu propia línea (o volvé cerca del inicio) para cerrar el lazo. Teclado: flechas / WASD mueven el lápiz, mantené espacio para dibujar, P pausa",
       fecha: "2026-11-28", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
+    },
+    {
+      id: "ganzua-neon", titulo: "Ganzúa Neón", archivo: "ganzua-neon.html",
+      emoji: "🔐", categoria: "reflejos", tags: ["ganzúa", "cerradura", "lockpicking", "pines", "timing", "sigilo", "combo", "un jugador"],
+      desc: "Abrí cerraduras con una ganzúa: mantené apretado sobre un pin para levantarlo y soltá justo cuando la separación entre los pernos toque la línea de corte, ¡CLIC! Sólo traba un pin a la vez y el orden es secreto: el que traba sube lento y con resistencia, los sueltos suben rápido. Si lo pasás de largo se gasta la ganzúa. Clavá el centro para un PERFECTO (racha hasta x5). Pines carrete con falso clic, pines trampa que tiran todo abajo, cerraduras blindadas donde sólo te guían las luces, alarma contra reloj y pines dorados con premios (refuerzo, tiempo, lupa, x2, ganzúa extra). Récord guardado.",
+      controles: "Mantené apretado sobre un pin para levantarlo y soltá en la línea verde (podés deslizar a otro pin sin levantar el dedo). Teclado: ← → / A D o 1-7 eligen pin, mantené espacio / ↑ / W para levantar, P pausa",
+      fecha: "2026-11-29", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
     }
   ];
 

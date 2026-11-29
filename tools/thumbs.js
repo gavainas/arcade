@@ -68,6 +68,8 @@ const OVERRIDES = {
   // Arrancamos la partida y tocamos el mazo (no hace nada) para que Playwright scrollee a la mesa con las cartas españolas.
   // Un toque arriba del canvas (no cierra ningún lazo) para que Playwright scrollee al tope y la miniatura muestre el panel con meta, tiempo y racha.
   "lazo-neon": { steps: ["#btnStart", { canvas: [0.5, 0.02] }], wait: 2600 },
+  // Un toque sobre el tambor (mueve la ganzúa al pin del medio) para que Playwright scrollee y la miniatura muestre pines, línea de corte y ganzúa.
+  "ganzua-neon": { steps: ["#btnStart", { canvas: [0.5, 0.45] }], wait: 900 },
   "escoba-neon": { steps: ["#startBtn", "#deck"], wait: 1400 },
   "globo-neon": { steps: ["#btnStart", { canvas: [0.3, 0.78] }], wait: 2200 },
   "esqui-neon": { steps: ["#btnStart", { canvas: [0.6, 0.05] }], wait: 2600 },

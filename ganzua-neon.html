@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>GANZÚA NEÓN · NEON ARCADE</title>
+<style>
+  :root{--bg:#070a16;--cyan:#27e8ff;--pink:#ff2bd6;--purple:#8a4bff;--gold:#ffd23b;--green:#39ff9e;--red:#ff4d5e;--ink:#e8f6ff;--muted:#7fa6c8;}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  body{background:radial-gradient(120% 70% at 50% -10%,#16204a 0%,var(--bg) 55%,#03040a 100%) fixed;color:var(--ink);
+    font-family:"Segoe UI",system-ui,sans-serif;min-height:100vh;padding:20px 14px 40px;display:flex;flex-direction:column;align-items:center;}
+  .stage{position:relative;width:100%;max-width:480px;}
+  .back{display:inline-block;color:var(--muted);text-decoration:none;font-size:13px;margin-bottom:10px;letter-spacing:.5px;}
+  .back:hover{color:var(--cyan);}
+  header{text-align:center;margin-bottom:10px;}
+  .logo{font-size:clamp(26px,7vw,40px);font-weight:900;letter-spacing:2px;line-height:1;
+    background:linear-gradient(90deg,var(--cyan),var(--pink),var(--gold),var(--cyan));background-size:300% auto;
+    -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite;}
+  @keyframes shine{to{background-position:300% center;}}
+  .sub{margin-top:6px;color:var(--cyan);font-weight:600;letter-spacing:5px;font-size:12px;}
+  .hud{display:flex;gap:8px;margin:4px 0 10px;font-size:11px;letter-spacing:1px;color:var(--muted);}
+  .hud .box{flex:1;text-align:center;background:linear-gradient(180deg,rgba(20,28,58,.7),rgba(10,14,30,.7));border:1px solid rgba(138,75,255,.25);border-radius:12px;padding:7px 4px;}
+  .hud .box b{display:block;font-size:18px;font-weight:900;color:var(--cyan);margin-top:2px;}
+  .hud .box.p b{color:var(--pink);} .hud .box.g b{color:var(--gold);}
+  .wrap{position:relative;border-radius:18px;overflow:hidden;border:1px solid rgba(138,75,255,.35);box-shadow:0 14px 40px rgba(0,0,0,.5);touch-action:none;user-select:none;-webkit-user-select:none;}
+  canvas{display:block;width:100%;height:auto;background:#050813;cursor:pointer;touch-action:none;}
+  .hint{margin-top:10px;text-align:center;font-size:12px;color:var(--muted);line-height:1.5;}
+  .overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;
+    background:rgba(5,7,15,.92);backdrop-filter:blur(3px);gap:12px;z-index:5;overflow-y:auto;}
+  .overlay.hidden{display:none;}
+  .overlay h2{font-size:clamp(22px,6vw,30px);font-weight:900;letter-spacing:1px;background:linear-gradient(90deg,var(--cyan),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .overlay p{font-size:13.5px;color:var(--muted);line-height:1.5;max-width:400px;}
+  .overlay .big{font-size:52px;}
+  .btn{cursor:pointer;border:none;border-radius:999px;padding:13px 32px;font-size:15px;font-weight:800;letter-spacing:1px;color:#031018;
+    background:linear-gradient(90deg,var(--cyan),var(--pink));box-shadow:0 8px 24px rgba(255,43,214,.3);}
+  .btn:hover{transform:translateY(-2px);}
+</style>
+</head>
+<body>
+<div class="stage">
+  <a class="back" href="index.html">← Volver al arcade</a>
+  <header><div class="logo">GANZÚA NEÓN</div><div class="sub">ABRÍ LA CERRADURA</div></header>
+  <div class="hud">
+    <div class="box">PUNTOS<b id="hScore">0</b></div>
+    <div class="box p">CERRADURA<b id="hLevel">1</b></div>
+    <div class="box">GANZÚAS<b id="hLives">🔧🔧🔧</b></div>
+    <div class="box g">RÉCORD<b id="hBest">0</b></div>
+  </div>
+  <div class="wrap" id="wrap">
+    <canvas id="cv" width="960" height="1200"></canvas>
+    <div class="overlay" id="ovStart">
+      <div class="big">🔐</div><h2>GANZÚA NEÓN</h2>
+      <p><b>Mantené apretado sobre un pin</b> para levantarlo con la ganzúa y <b>soltá cuando la separación quede justo en la <span style="color:#39ff9e">línea de corte</span></b>: ¡CLIC!, el pin queda trabado arriba.<br>
+      Pero sólo se puede trabar <b>un pin a la vez, en un orden secreto</b>. El que traba <b style="color:#ffd23b">sube lento, con resistencia</b>; los sueltos suben rápido y no traban.<br>
+      Si lo pasás de largo es un <b style="color:#ff4d5e">pin pasado</b>: se gasta la ganzúa. Clavá el centro para un <b style="color:#ff2bd6">PERFECTO</b> (racha hasta x5).<br>
+      Ojo con los pines <b style="color:#b07bff">carrete</b> (dan un falso clic: hay que trabarlos dos veces), los <b style="color:#ff4d5e">trampa</b> (si los pasás se cae todo) y la <b>alarma</b>. Los <b style="color:#ffd23b">dorados</b> dan premios.</p>
+      <button class="btn" id="btnStart">¡A ABRIR!</button>
+    </div>
+    <div class="overlay hidden" id="ovEnd">
+      <div class="big">🚨</div><h2>¡TE AGARRARON!</h2>
+      <p id="endText"></p>
+      <button class="btn" id="btnAgain">OTRA VEZ</button>
+    </div>
+  </div>
+  <div class="hint">Táctil / mouse: <b>mantené apretado</b> sobre un pin para levantarlo y <b>soltá</b> en la línea verde. Podés deslizar a otro pin sin levantar el dedo.<br>Teclado: <b>← → / A D</b> o <b>1-7</b> eligen pin, <b>mantené espacio / ↑ / W</b> para levantar, <b>P</b> pausa.</div>
+</div>
+<script>
+(() => {
+  const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+  const W = 480, H = 600;
+  ctx.scale(cv.width / W, cv.height / H);
+  const BEST_KEY = "ganzua-neon-best";
+  const TAU = Math.PI * 2;
+  const $ = id => document.getElementById(id);
+  const hScore = $("hScore"), hLevel = $("hLevel"), hLives = $("hLives"), hBest = $("hBest");
+  const ovStart = $("ovStart"), ovEnd = $("ovEnd"), endText = $("endText");
+
+  let best = 0;
+  try { best = parseInt(localStorage.getItem(BEST_KEY)) || 0; } catch (e) {}
+  hBest.textContent = best;
+
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const randi = (a, b) => Math.floor(rand(a, b + 1));
+  const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+  function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+  // ---------- audio ----------
+  let actx = null;
+  function ensureAudio() {
+    if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { actx = null; } }
+    if (actx && actx.state === "suspended") actx.resume();
+  }
+  function beep(f, d = 0.08, type = "square", v = 0.05, slide = 0, delay = 0) {
+    if (!actx) return;
+    try {
+      const t = actx.currentTime + delay, o = actx.createOscillator(), g = actx.createGain();
+      o.type = type; o.frequency.setValueAtTime(f, t);
+      if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f + slide), t + d);
+      g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + d + 0.02);
+    } catch (e) {}
+  }
+  function noise(v = 0.05, d = 0.3, freq = 1200) {
+    if (!actx) return;
+    try {
+      const t = actx.currentTime, len = Math.floor(actx.sampleRate * d);
+      const buf = actx.createBuffer(1, len, actx.sampleRate), data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      const src = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain();
+      f.type = "bandpass"; f.frequency.value = freq; g.gain.value = v;
+      src.buffer = buf; src.connect(f); f.connect(g); g.connect(actx.destination); src.start(t);
+    } catch (e) {}
+  }
+  const vib = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
+  const sSet = perf => { noise(0.09, 0.05, 3800); beep(perf ? 1480 : 1180, 0.06, "square", 0.05, 0); if (perf) beep(1980, 0.08, "triangle", 0.04, 0, 0.05); };
+  const sFalse = () => { noise(0.06, 0.05, 2000); beep(700, 0.08, "square", 0.04, -200); };
+  const sTick = () => beep(2600, 0.012, "square", 0.012);
+  const sOver = () => { noise(0.12, 0.18, 900); beep(220, 0.2, "sawtooth", 0.05, -120); };
+  const sBreak = () => { noise(0.16, 0.4, 3000); beep(400, 0.35, "sawtooth", 0.06, -330); };
+  const sLoose = () => beep(330, 0.05, "triangle", 0.025, 60);
+  const sOpen = () => { noise(0.08, 0.12, 1500); [392, 523, 659, 784, 1046].forEach((f, i) => beep(f, 0.18, "triangle", 0.06, 0, 0.12 + i * 0.08)); };
+  const sAlarm = () => { for (let i = 0; i < 4; i++) { beep(880, 0.12, "square", 0.05, 0, i * 0.24); beep(660, 0.12, "square", 0.05, 0, i * 0.24 + 0.12); } };
+  const sPower = () => { beep(660, 0.1, "triangle", 0.05, 0); beep(990, 0.14, "triangle", 0.05, 300, 0.08); };
+
+  // ---------- geometría de la cerradura ----------
+  const HOUSE_TOP = 122, SHEAR = 300, REST = 400, KEY_BOT = 428, HMAX = 122;
+  const BODY_X0 = 34, BODY_X1 = 466, PLUG_X0 = 64;
+  const NAMES = ["Candado de bici", "Locker del gimnasio", "Puerta del kiosco", "Buzón del edificio", "Valija del aeropuerto",
+    "Oficina del gerente", "Depósito del puerto", "Bóveda del casino", "Caja fuerte del banco", "Laboratorio secreto",
+    "Archivo del museo", "Cámara del tesoro", "Torre de control", "Búnker neón"];
+
+  // ---------- estado ----------
+  let state = "menu"; // menu | play | open | over
+  let paused = false;
+  let score, level, lives, dur, timeLeft, timeMax, streak, bestStreak, x2, lupa, errors, opened, totalPerf;
+  let pins, order, setCount, pickX, pickTarget, holding, liftLock, prevActive, openT, blind, bw, msg, msgT, shake, plugRot;
+  let parts, texts, tickAcc, alarmFlash, wrenchShake;
+  let t = 0;
+
+  function updHud() {
+    hScore.textContent = score;
+    hLevel.textContent = level;
+    hLives.textContent = lives <= 0 ? "—" : lives > 3 ? "🔧×" + lives : "🔧".repeat(lives);
+    if (score > best) { best = score; hBest.textContent = best; try { localStorage.setItem(BEST_KEY, best); } catch (e) {} }
+  }
+  function say(s, c = "#e8f6ff", d = 2.2) { msg = { s, c }; msgT = d; }
+  function float(x, y, s, c, size = 16) { texts.push({ x, y, s, c, size, life: 1.2, max: 1.2 }); }
+  function burst(x, y, c, n = 14, sp = 160) {
+    for (let i = 0; i < n; i++) { const a = rand(0, TAU), v = rand(sp * 0.3, sp); parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40, life: rand(0.4, 0.9), c }); }
+  }
+
+  function newGame() {
+    score = 0; level = 1; lives = 3; streak = 1; bestStreak = 1; opened = 0; totalPerf = 0;
+    parts = []; texts = [];
+    newLock();
+    state = "play"; paused = false;
+    updHud();
+  }
+
+  function newLock() {
+    const n = Math.min(7, 3 + Math.floor(level / 2));
+    const sp = Math.min(60, 380 / n);
+    const cx = (PLUG_X0 + BODY_X1) / 2 - 6;
+    pins = [];
+    for (let i = 0; i < n; i++) {
+      pins.push({ i, x: cx + (i - (n - 1) / 2) * sp, Lk: rand(20, 80), h: 0, set: false, spool: false, stage: 0, trap: false, gold: false,
+        rattle: 0, phase: rand(0, TAU), ledIn: 0, flash: 0, looseShown: false });
+    }
+    pins.forEach(p => { p.Ld = 100 - p.Lk + rand(28, 40); });
+    // pines especiales
+    const idx = shuffle(pins.map((_, i) => i));
+    let k = 0;
+    const nSpool = level >= 3 ? Math.min(n - 2, Math.floor((level - 1) / 2)) : 0;
+    const nTrap = level >= 8 ? 2 : level >= 4 ? 1 : 0;
+    for (let s = 0; s < nSpool; s++) { const p = pins[idx[k++]]; p.spool = true; p.Lk = Math.max(p.Lk, 40); p.Ld = 100 - p.Lk + rand(28, 40); }
+    for (let s = 0; s < nTrap && k < n; s++) pins[idx[k++]].trap = true;
+    if (level >= 2 && Math.random() < 0.65 && k < n) pins[idx[k++]].gold = true;
+    order = shuffle(pins.map((_, i) => i));
+    setCount = 0;
+    pickTarget = 0; pickX = pins[0].x; holding = false; liftLock = false; prevActive = null;
+    bw = Math.max(5.5, 15 - (level - 1) * 0.95);
+    timeMax = Math.round(12 + n * 6.5 - Math.min(level, 12) * 0.6);
+    timeLeft = timeMax;
+    dur = 100; x2 = false; lupa = level === 1; errors = 0; plugRot = 0; openT = 0; shake = 0; wrenchShake = 0;
+    blind = level >= 5 && level % 2 === 1;
+    tickAcc = 0; alarmFlash = 0;
+    msg = null; msgT = 0;
+    const name = NAMES[Math.min(level - 1, NAMES.length - 1)];
+    if (level === 1) say("La lupa te muestra el orden: arrancá por el pin 1", "#27e8ff", 4);
+    else if (blind) say("🛡 BLINDADA: guiate por las luces de arriba", "#ffd23b", 3.5);
+    else say(name.toUpperCase(), "#27e8ff", 2.2);
+  }
+
+  const gapY = p => REST - p.h - p.Lk;
+  const target = p => 100 - p.Lk;
+  const inBand = p => Math.abs(gapY(p) - SHEAR) <= bw;
+  const isBinding = p => order[setCount] === p.i;
+  function liftSpeed(p) {
+    let v = Math.min(185, 62 + level * 9);
+    if (p.spool && p.stage === 1) v *= 1.45;
+    if (level >= 4) v *= 1 + 0.45 * Math.sin(t * 8 + p.phase);
+    return v;
+  }
+
+  function dropAll() {
+    pins.forEach(p => { if (p.set) { p.set = false; p.h = Math.max(p.h, 0); p.flash = 0.5; } p.stage = 0; });
+    setCount = 0;
+  }
+
+  function damage(amount, why) {
+    dur -= amount; errors++; streak = 1; shake = 0.35; vib(80);
+    if (dur <= 0) {
+      lives--; dur = 100; sBreak(); vib([100, 50, 150]);
+      dropAll();
+      burst(pickX, REST, "#ff4d5e", 26, 240);
+      say("💥 ¡SE ROMPIÓ LA GANZÚA! Se cayeron los pines", "#ff4d5e", 3);
+      updHud();
+      if (lives <= 0) gameOver("Se te rompió la última ganzúa.");
+    } else say(why, "#ff4d5e", 2);
+  }
+
+  function overset(p) {
+    sOver();
+    float(p.x, SHEAR - 40, "¡PASADO!", "#ff4d5e", 17);
+    burst(p.x, SHEAR, "#ff4d5e", 10, 120);
+    liftLock = true;
+    if (p.trap) {
+      dropAll();
+      damage(50, "🪤 ¡PIN TRAMPA! Se cayeron todos los pines");
+    } else {
+      p.stage = 0;
+      damage(34, "Pin pasado: la ganzúa se dobla");
+    }
+  }
+
+  function release(p) {
+    if (p.set) return;
+    if (p.h < 4) return;
+    if (isBinding(p) && inBand(p)) { setPin(p); return; }
+    if (!isBinding(p) && inBand(p) && !p.looseShown) { float(p.x, SHEAR - 36, "SUELTO", "#7fa6c8", 13); p.looseShown = true; sLoose(); }
+  }
+
+  function setPin(p) {
+    const off = Math.abs(gapY(p) - SHEAR);
+    if (p.spool && p.stage === 0) {
+      p.stage = 1; sFalse(); vib(25);
+      float(p.x, SHEAR - 40, "FALSO CLIC", "#b07bff", 14);
+      burst(p.x, SHEAR, "#b07bff", 8, 90);
+      plugRot = -3;
+      say("Pin carrete: trabalo otra vez (ahora sube más rápido)", "#b07bff", 2.4);
+      return;
+    }
+    const perf = off <= bw * 0.4;
+    p.set = true; p.flash = 0.6; setCount++;
+    sSet(perf); vib(perf ? 30 : 15);
+    if (perf) { streak = Math.min(5, streak + 1); totalPerf++; } else streak = 1;
+    bestStreak = Math.max(bestStreak, streak);
+    let pts = Math.round(100 * (1 + (level - 1) * 0.12) * (perf ? 1.5 : 1) * streak * (x2 ? 2 : 1));
+    if (p.spool) pts = Math.round(pts * 1.5);
+    score += pts;
+    float(p.x, SHEAR - 44, (perf ? "PERFECTO " : "CLIC ") + "+" + pts, perf ? "#ff2bd6" : "#39ff9e", perf ? 17 : 15);
+    burst(p.x, SHEAR, perf ? "#ff2bd6" : "#39ff9e", perf ? 18 : 10, perf ? 180 : 120);
+    if (p.gold) { p.gold = false; givePower(p); }
+    updHud();
+    if (setCount >= pins.length) openLock();
+  }
+
+  function givePower(p) {
+    const opts = ["dur", "time", "lupa", "x2"];
+    if (lives < 5) opts.push("vida");
+    const k = opts[randi(0, opts.length - 1)];
+    sPower();
+    burst(p.x, SHEAR - 20, "#ffd23b", 22, 200);
+    if (k === "dur") { dur = 100; say("🔧 Ganzúa reforzada: resistencia al máximo", "#ffd23b"); }
+    else if (k === "time") { timeLeft = Math.min(timeMax + 10, timeLeft + 8); say("⏳ +8 segundos antes de la alarma", "#ffd23b"); }
+    else if (k === "lupa") { lupa = true; say("🔍 Lupa: ves el orden de los pines que faltan", "#ffd23b"); }
+    else if (k === "x2") { x2 = true; say("✖2 Puntos dobles en esta cerradura", "#ffd23b"); }
+    else { lives++; updHud(); say("❤ ¡Ganzúa extra!", "#ffd23b"); }
+  }
+
+  function openLock() {
+    state = "open"; openT = 0; opened++;
+    sOpen(); vib([30, 40, 60]);
+    const tb = Math.ceil(timeLeft) * 25;
+    let bonus = 300 + tb;
+    let perfLock = errors === 0;
+    if (perfLock) bonus += 500;
+    bonus = Math.round(bonus * (x2 ? 2 : 1));
+    score += bonus;
+    let extra = "";
+    if (level % 3 === 0 && lives < 5) { lives++; extra = " · ❤ +1 ganzúa"; }
+    say("¡ABIERTA! +" + bonus + (perfLock ? " · CERRADURA PERFECTA" : "") + extra, perfLock ? "#ff2bd6" : "#39ff9e", 2.4);
+    for (let i = 0; i < 4; i++) burst(rand(120, 420), rand(150, 380), ["#27e8ff", "#ff2bd6", "#ffd23b", "#39ff9e"][i], 14, 200);
+    updHud();
+  }
+
+  function timeOut() {
+    lives--; sAlarm(); vib([200, 80, 200]); alarmFlash = 1.4;
+    dropAll(); streak = 1; errors++;
+    pins.forEach(p => p.h = 0);
+    timeLeft = timeMax; liftLock = true;
+    say("🚨 ¡SONÓ LA ALARMA! Perdiste una ganzúa", "#ff4d5e", 3);
+    updHud();
+    if (lives <= 0) gameOver("Sonó la alarma y llegó la seguridad.");
+  }
+
+  function gameOver(why) {
+    state = "over"; holding = false;
+    updHud();
+    endText.innerHTML = why + "<br><br>Puntos: <b style='color:#27e8ff'>" + score + "</b><br>Cerraduras abiertas: <b style='color:#ff2bd6'>" + opened +
+      "</b><br>Perfectos: <b>" + totalPerf + "</b> · Mejor racha: <b>x" + bestStreak + "</b><br>Récord: <b style='color:#ffd23b'>" + best + "</b>";
+    setTimeout(() => ovEnd.classList.remove("hidden"), 700);
+  }
+
+  // ---------- update ----------
+  function update(dt) {
+    t += dt;
+    for (const p of parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 300 * dt; p.life -= dt; }
+    parts = parts.filter(p => p.life > 0);
+    for (const x of texts) { x.y -= 30 * dt; x.life -= dt; }
+    texts = texts.filter(x => x.life > 0);
+    if (msgT > 0) msgT -= dt;
+    if (shake > 0) shake -= dt;
+    if (alarmFlash > 0) alarmFlash -= dt;
+    plugRot += (0 - plugRot) * Math.min(1, dt * 3);
+
+    if (state === "open") {
+      openT += dt;
+      if (openT > 2.0) { level++; newLock(); state = "play"; updHud(); }
+      return;
+    }
+    if (state !== "play") return;
+
+    timeLeft -= dt;
+    if (timeLeft <= 0) { timeOut(); return; }
+
+    // la ganzúa va hacia el pin elegido
+    const tx = pins[pickTarget].x;
+    const dx = tx - pickX;
+    pickX += Math.sign(dx) * Math.min(Math.abs(dx), 900 * dt);
+    const arrived = Math.abs(tx - pickX) < 0.5;
+    const active = holding && !liftLock && arrived ? pins[pickTarget] : null;
+    if (prevActive && prevActive !== active) release(prevActive);
+    prevActive = active;
+
+    wrenchShake = 0;
+    for (const p of pins) {
+      if (p.flash > 0) p.flash -= dt;
+      if (p.set) { p.h = Math.max(0, p.h - 420 * dt); continue; }
+      if (p === active) {
+        if (isBinding(p)) {
+          p.h += liftSpeed(p) * dt;
+          wrenchShake = 1;
+          if (gapY(p) < SHEAR - bw) { p.h = target(p) + bw + 1; overset(p); }
+        } else {
+          p.h = Math.min(HMAX, p.h + 260 * dt);
+          p.rattle = 1;
+        }
+        const ib = inBand(p);
+        if (ib) { tickAcc += dt; if (tickAcc > 0.06) { tickAcc = 0; sTick(); } }
+        p.ledIn = ib ? 1 : Math.max(0, p.ledIn - dt * 6);
+      } else {
+        p.h = Math.max(0, p.h - 420 * dt);
+        if (p.h === 0) p.looseShown = false;
+        p.ledIn = Math.max(0, p.ledIn - dt * 6);
+      }
+      if (p.rattle > 0) p.rattle -= dt * 3;
+    }
+  }
+
+  // ---------- dibujo ----------
+  function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
+  function glowLine(x1, y1, x2, y2, c, w = 2, b = 10) {
+    ctx.save(); ctx.strokeStyle = c; ctx.lineWidth = w; ctx.shadowColor = c; ctx.shadowBlur = b;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+  }
+  function bar(x, y, w, h, f, c, label) {
+    ctx.fillStyle = "rgba(255,255,255,.07)"; rr(x, y, w, h, h / 2); ctx.fill();
+    ctx.save(); ctx.fillStyle = c; ctx.shadowColor = c; ctx.shadowBlur = 8; rr(x, y, Math.max(h, w * clamp(f, 0, 1)), h, h / 2); ctx.fill(); ctx.restore();
+    ctx.fillStyle = "#7fa6c8"; ctx.font = "bold 10px Segoe UI, system-ui, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "bottom";
+    ctx.fillText(label, x, y - 3);
+  }
+
+  function draw() {
+    ctx.save();
+    ctx.clearRect(0, 0, W, H);
+    // fondo
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, "#0a0f26"); g.addColorStop(1, "#04060e");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = "rgba(138,75,255,.06)"; ctx.lineWidth = 1;
+    for (let x = 0; x < W; x += 24) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    for (let y = 0; y < H; y += 24) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+    if (alarmFlash > 0 && Math.floor(alarmFlash * 8) % 2 === 0) { ctx.fillStyle = "rgba(255,40,60,.18)"; ctx.fillRect(0, 0, W, H); }
+
+    if (!pins) { ctx.restore(); return; }
+    if (shake > 0) ctx.translate(rand(-4, 4) * shake * 3, rand(-3, 3) * shake * 3);
+
+    // barras de arriba
+    const tf = timeLeft / timeMax;
+    bar(16, 26, 212, 10, tf, tf < 0.25 ? (Math.floor(t * 6) % 2 ? "#ff4d5e" : "#ff9838") : "#27e8ff", "ALARMA  " + Math.max(0, Math.ceil(timeLeft)) + " s");
+    bar(252, 26, 212, 10, dur / 100, dur < 40 ? "#ff4d5e" : "#39ff9e", "GANZÚA  " + Math.max(0, Math.round(dur)) + "%");
+    ctx.textBaseline = "middle"; ctx.font = "900 14px Segoe UI, system-ui, sans-serif";
+    ctx.textAlign = "left"; ctx.fillStyle = streak > 1 ? "#ff2bd6" : "#7fa6c8";
+    ctx.fillText("RACHA x" + streak, 16, 58);
+    ctx.textAlign = "right"; ctx.fillStyle = "#7fa6c8";
+    let tags = [];
+    if (x2) tags.push("✖2");
+    if (lupa) tags.push("🔍");
+    if (blind) tags.push("🛡 BLINDADA");
+    ctx.fillStyle = "#ffd23b"; ctx.fillText(tags.join("  "), 464, 58);
+    ctx.textAlign = "center"; ctx.fillStyle = "#e8f6ff"; ctx.font = "bold 11px Segoe UI, system-ui, sans-serif";
+    ctx.fillText(NAMES[Math.min(level - 1, NAMES.length - 1)].toUpperCase() + " · " + setCount + "/" + pins.length, W / 2, 58);
+
+    const openK = state === "open" ? clamp(openT / 0.7, 0, 1) : 0;
+    const plugDx = openK * 30;
+
+    // cuerpo (carcasa)
+    ctx.save();
+    const bg = ctx.createLinearGradient(0, HOUSE_TOP, 0, SHEAR);
+    bg.addColorStop(0, "#16204a"); bg.addColorStop(1, "#0f1636");
+    ctx.fillStyle = bg; rr(BODY_X0, HOUSE_TOP - 18, BODY_X1 - BODY_X0, SHEAR - HOUSE_TOP + 18, 16); ctx.fill();
+    ctx.strokeStyle = "rgba(138,75,255,.6)"; ctx.lineWidth = 2; ctx.shadowColor = "#8a4bff"; ctx.shadowBlur = 12; ctx.stroke();
+    ctx.restore();
+    // tambor (plug)
+    ctx.save();
+    const pg = ctx.createLinearGradient(0, SHEAR, 0, KEY_BOT + 12);
+    pg.addColorStop(0, "#102a3a"); pg.addColorStop(1, "#0a1826");
+    ctx.fillStyle = pg; rr(PLUG_X0, SHEAR, BODY_X1 - PLUG_X0, KEY_BOT - SHEAR + 14, 10); ctx.fill();
+    ctx.strokeStyle = state === "open" ? "#39ff9e" : "rgba(39,232,255,.55)"; ctx.lineWidth = 2; ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = 12; ctx.stroke();
+    ctx.restore();
+    // canal de la llave
+    ctx.fillStyle = "#03050b"; ctx.fillRect(PLUG_X0 + 6, REST + 2, BODY_X1 - PLUG_X0 - 6, KEY_BOT - REST - 4);
+    ctx.fillRect(BODY_X1 - 4, REST + 2, 20, KEY_BOT - REST - 4);
+
+    // pines
+    for (const p of pins) drawPin(p, plugDx);
+
+    // línea de corte
+    const shearC = state === "open" ? "#39ff9e" : "rgba(57,255,158,.9)";
+    glowLine(PLUG_X0, SHEAR, BODY_X1, SHEAR, shearC, 2, 14);
+    if (!blind) {
+      ctx.fillStyle = "rgba(57,255,158,.08)"; ctx.fillRect(PLUG_X0, SHEAR - bw, BODY_X1 - PLUG_X0, bw * 2);
+    }
+
+    // placa blindada
+    if (blind && state !== "open") {
+      ctx.save();
+      const mg = ctx.createLinearGradient(0, SHEAR - 70, 0, SHEAR + 60);
+      mg.addColorStop(0, "#2a2f45"); mg.addColorStop(0.5, "#3a4160"); mg.addColorStop(1, "#22283c");
+      ctx.fillStyle = mg; rr(PLUG_X0 - 8, SHEAR - 68, BODY_X1 - PLUG_X0 + 2, 126, 8); ctx.fill();
+      ctx.strokeStyle = "rgba(255,210,59,.5)"; ctx.lineWidth = 2; ctx.stroke();
+      ctx.save(); ctx.clip();
+      ctx.strokeStyle = "rgba(255,255,255,.05)"; ctx.lineWidth = 6;
+      for (let x = PLUG_X0 - 60; x < BODY_X1; x += 22) { ctx.beginPath(); ctx.moveTo(x, SHEAR + 56); ctx.lineTo(x + 60, SHEAR - 66); ctx.stroke(); }
+      ctx.restore();
+      ctx.fillStyle = "rgba(255,210,59,.7)"; ctx.font = "900 13px Segoe UI, system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("🛡 BLINDADA", (PLUG_X0 + BODY_X1) / 2, SHEAR - 52);
+      for (const p of pins) { ctx.fillStyle = "#11152a"; ctx.beginPath(); ctx.arc(p.x, SHEAR + 40, 5, 0, TAU); ctx.fill(); }
+      ctx.restore();
+    }
+
+    // luces (LED) y lupa
+    for (const p of pins) {
+      const y = HOUSE_TOP - 30;
+      let c = "#1b2348", glow = 0;
+      if (p.set) { c = "#27e8ff"; glow = 12; }
+      else if (p.ledIn > 0) { c = "#39ff9e"; glow = 18 * p.ledIn; }
+      else if (p.spool && p.stage === 1) { c = "#8a4bff"; glow = 6; }
+      ctx.save(); ctx.fillStyle = c; ctx.shadowColor = c; ctx.shadowBlur = glow;
+      ctx.beginPath(); ctx.arc(p.x, y, 6, 0, TAU); ctx.fill(); ctx.restore();
+      if (lupa && !p.set) {
+        const k = order.indexOf(p.i) - setCount + 1;
+        ctx.fillStyle = k === 1 ? "#ffd23b" : "rgba(255,210,59,.45)"; ctx.font = "900 12px Segoe UI, system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(k, p.x, y - 15);
+      }
+    }
+
+    drawPick();
+    drawWrench();
+
+    // partículas y textos
+    for (const p of parts) { ctx.globalAlpha = clamp(p.life * 1.6, 0, 1); ctx.fillStyle = p.c; ctx.fillRect(p.x - 1.5, p.y - 1.5, 3, 3); }
+    ctx.globalAlpha = 1;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    for (const x of texts) {
+      ctx.globalAlpha = clamp(x.life / x.max * 1.5, 0, 1);
+      ctx.font = "900 " + x.size + "px Segoe UI, system-ui, sans-serif";
+      ctx.save(); ctx.fillStyle = x.c; ctx.shadowColor = x.c; ctx.shadowBlur = 10; ctx.fillText(x.s, x.x, x.y); ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+
+    drawPanel(openK);
+    ctx.restore();
+
+    if (paused && state === "play") {
+      ctx.fillStyle = "rgba(5,7,15,.7)"; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = "#27e8ff"; ctx.font = "900 30px Segoe UI, system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("PAUSA", W / 2, H / 2 - 10);
+      ctx.fillStyle = "#7fa6c8"; ctx.font = "bold 13px Segoe UI, system-ui, sans-serif"; ctx.fillText("Tocá o apretá P para seguir", W / 2, H / 2 + 22);
+    }
+  }
+
+  function drawPin(p, plugDx) {
+    const w = 22;
+    // cámara
+    ctx.fillStyle = "#05070f"; ctx.fillRect(p.x - w / 2 - 3, HOUSE_TOP - 4, w + 6, KEY_BOT - HOUSE_TOP - 26);
+    const rat = p.rattle > 0 ? Math.sin(t * 90) * 1.4 * p.rattle : 0;
+    // perno de abajo (key pin)
+    const keyBottom = REST - (p.set ? p.h : p.h);
+    const keyTop = keyBottom - p.Lk;
+    // perno de arriba (driver): si el pin está trabado queda apoyado sobre la línea de corte
+    const drvBottom = p.set ? SHEAR : keyTop;
+    const drvTop = drvBottom - p.Ld;
+    // resorte
+    ctx.save();
+    ctx.strokeStyle = "rgba(127,166,200,.7)"; ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    const coils = 7, sTop = HOUSE_TOP, sBot = drvTop;
+    for (let i = 0; i <= coils * 2; i++) {
+      const y = sTop + (sBot - sTop) * i / (coils * 2);
+      const x = p.x + (i % 2 ? 8 : -8) + rat;
+      if (i === 0) ctx.moveTo(p.x + rat, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke(); ctx.restore();
+    // driver
+    let dc = "#3f9dff";
+    if (p.trap) dc = "#ff4d5e";
+    else if (p.spool) dc = "#b07bff";
+    if (p.gold) dc = "#ffd23b";
+    ctx.save();
+    ctx.fillStyle = dc; ctx.shadowColor = dc; ctx.shadowBlur = p.set ? 14 : 6;
+    if (p.spool) {
+      // carrete: cintura angosta
+      const mid = (drvTop + drvBottom) / 2;
+      rr(p.x - w / 2 + rat, drvTop, w, (mid - drvTop) - 5, 4); ctx.fill();
+      ctx.fillRect(p.x - w / 4 + rat, mid - 6, w / 2, 12);
+      rr(p.x - w / 2 + rat, mid + 5, w, drvBottom - mid - 5, 4); ctx.fill();
+    } else { rr(p.x - w / 2 + rat, drvTop, w, drvBottom - drvTop, 4); ctx.fill(); }
+    if (p.trap) {
+      ctx.fillStyle = "#3a0a12"; ctx.font = "900 13px Segoe UI, system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.shadowBlur = 0;
+      ctx.fillText("!", p.x + rat, drvTop + 14);
+    }
+    if (p.spool && p.stage === 1) { ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.shadowBlur = 10; ctx.shadowColor = "#b07bff"; rr(p.x - w / 2 - 2 + rat, drvTop - 2, w + 4, drvBottom - drvTop + 4, 5); ctx.stroke(); }
+    ctx.restore();
+    // key pin (con punta)
+    ctx.save();
+    const kc = p.set ? "#27e8ff" : (p.flash > 0 ? "#ff4d5e" : "#ffc4f0");
+    ctx.fillStyle = kc; ctx.shadowColor = kc; ctx.shadowBlur = 5;
+    ctx.beginPath();
+    ctx.moveTo(p.x - w / 2 + 2 + rat, keyTop + 3);
+    ctx.lineTo(p.x + w / 2 - 2 + rat, keyTop + 3);
+    ctx.lineTo(p.x + w / 2 - 2 + rat, keyBottom - 8);
+    ctx.lineTo(p.x + rat, keyBottom);
+    ctx.lineTo(p.x - w / 2 + 2 + rat, keyBottom - 8);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+    // marca de la separación entre los dos pernos
+    if (!p.set) {
+      const near = Math.abs(keyTop - SHEAR) <= bw;
+      ctx.save(); ctx.strokeStyle = near ? "#39ff9e" : "#ff2bd6"; ctx.lineWidth = 2; ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = near ? 14 : 6;
+      ctx.beginPath(); ctx.moveTo(p.x - w / 2 - 6 + rat, keyTop); ctx.lineTo(p.x - w / 2 - 1 + rat, keyTop);
+      ctx.moveTo(p.x + w / 2 + 1 + rat, keyTop); ctx.lineTo(p.x + w / 2 + 6 + rat, keyTop); ctx.stroke(); ctx.restore();
+    }
+    // brillo al trabar
+    if (p.flash > 0 && p.set) {
+      ctx.save(); ctx.globalAlpha = p.flash; ctx.strokeStyle = "#39ff9e"; ctx.lineWidth = 3; ctx.shadowColor = "#39ff9e"; ctx.shadowBlur = 20;
+      ctx.strokeRect(p.x - w / 2 - 4, SHEAR - p.Ld - 4, w + 8, p.Ld + 8); ctx.restore();
+    }
+  }
+
+  function drawPick() {
+    const p = pins[pickTarget];
+    const under = Math.abs(p.x - pickX) < 0.5 ? p : null;
+    const tipY = under && !under.set ? REST - under.h : REST + 4;
+    const y0 = KEY_BOT - 9;
+    ctx.save();
+    ctx.strokeStyle = "#ff2bd6"; ctx.lineWidth = 4; ctx.lineCap = "round"; ctx.shadowColor = "#ff2bd6"; ctx.shadowBlur = 12;
+    ctx.beginPath();
+    ctx.moveTo(W + 10, y0 + 18);
+    ctx.lineTo(BODY_X1 + 4, y0);
+    ctx.lineTo(pickX + 14, y0);
+    ctx.quadraticCurveTo(pickX + 2, y0, pickX, Math.min(y0 - 4, tipY + 2));
+    ctx.stroke();
+    ctx.fillStyle = "#ff2bd6"; ctx.beginPath(); ctx.arc(pickX, Math.min(y0 - 4, tipY + 2), 3, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawWrench() {
+    const s = wrenchShake ? Math.sin(t * 70) * 1.2 : 0;
+    ctx.save();
+    ctx.strokeStyle = "#ffd23b"; ctx.lineWidth = 5; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.shadowColor = "#ffd23b"; ctx.shadowBlur = 10;
+    ctx.beginPath();
+    ctx.moveTo(PLUG_X0 + 26, REST + 10 + s);
+    ctx.lineTo(PLUG_X0 + 2, REST + 10 + s);
+    ctx.lineTo(16, KEY_BOT + 56 + s);
+    ctx.stroke(); ctx.restore();
+    if (wrenchShake) {
+      ctx.fillStyle = "rgba(255,210,59,.75)"; ctx.font = "bold 10px Segoe UI, system-ui, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+      ctx.fillText("TRABA", 22, KEY_BOT + 66);
+    }
+  }
+
+  function drawPanel(openK) {
+    const y0 = 470;
+    ctx.fillStyle = "rgba(20,28,58,.55)"; rr(14, y0, W - 28, 116, 14); ctx.fill();
+    ctx.strokeStyle = "rgba(138,75,255,.3)"; ctx.lineWidth = 1; ctx.stroke();
+    // frente de la cerradura (gira al abrir)
+    const cx = 66, cy = y0 + 58;
+    ctx.save();
+    ctx.fillStyle = "#0f1636"; ctx.strokeStyle = state === "open" ? "#39ff9e" : "#8a4bff"; ctx.lineWidth = 3; ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = 12;
+    ctx.beginPath(); ctx.arc(cx, cy, 38, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.translate(cx, cy);
+    const rot = (state === "open" ? openK * Math.PI / 2 : (setCount / pins.length) * 0.22) + plugRot * 0.02;
+    ctx.rotate(rot);
+    ctx.fillStyle = "#16204a"; ctx.beginPath(); ctx.arc(0, 0, 26, 0, TAU); ctx.fill();
+    ctx.fillStyle = "#03050b";
+    ctx.beginPath(); ctx.arc(0, -8, 6, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-3.5, -6); ctx.lineTo(3.5, -6); ctx.lineTo(5, 14); ctx.lineTo(-5, 14); ctx.closePath(); ctx.fill();
+    ctx.restore();
+    // textos
+    ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    const tx = 120;
+    if (msg && msgT > 0) {
+      ctx.globalAlpha = clamp(msgT * 2, 0, 1);
+      ctx.fillStyle = msg.c; ctx.font = "900 13.5px Segoe UI, system-ui, sans-serif";
+      wrapText(msg.s, tx, y0 + 26, W - tx - 26, 17);
+      ctx.globalAlpha = 1;
+    }
+    ctx.fillStyle = "#7fa6c8"; ctx.font = "bold 11px Segoe UI, system-ui, sans-serif";
+    const p = pins[pickTarget];
+    let info = "PIN " + (pickTarget + 1);
+    if (p.set) info += " · TRABADO";
+    else if (p.spool) info += p.stage === 1 ? " · CARRETE (falta 1)" : " · CARRETE";
+    else if (p.trap) info += " · TRAMPA";
+    else if (p.gold) info += " · DORADO";
+    ctx.fillText(info, tx, y0 + 72);
+    ctx.fillStyle = "rgba(127,166,200,.75)"; ctx.font = "11px Segoe UI, system-ui, sans-serif";
+    ctx.fillText(blind ? "Luz verde arriba = separación en la línea" : "Soltá cuando la separación toque la línea verde", tx, y0 + 92);
+  }
+  function wrapText(s, x, y, maxW, lh) {
+    const words = s.split(" "); let line = ""; let yy = y;
+    for (const w of words) {
+      const test = line ? line + " " + w : w;
+      if (ctx.measureText(test).width > maxW && line) { ctx.fillText(line, x, yy); line = w; yy += lh; } else line = test;
+    }
+    if (line) ctx.fillText(line, x, yy);
+  }
+
+  // ---------- input ----------
+  function toLogical(e) {
+    const r = cv.getBoundingClientRect();
+    return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H };
+  }
+  function nearestPin(x) {
+    let bi = 0, bd = 1e9;
+    pins.forEach((p, i) => { const d = Math.abs(p.x - x); if (d < bd) { bd = d; bi = i; } });
+    return bi;
+  }
+  let pointerId = null;
+  cv.addEventListener("pointerdown", e => {
+    ensureAudio();
+    e.preventDefault();
+    if (state !== "play") return;
+    if (paused) { paused = false; return; }
+    pointerId = e.pointerId;
+    try { cv.setPointerCapture(e.pointerId); } catch (er) {}
+    const q = toLogical(e);
+    pickTarget = nearestPin(q.x);
+    holding = true; liftLock = false;
+  });
+  cv.addEventListener("pointermove", e => {
+    if (state !== "play" || !holding || e.pointerId !== pointerId) return;
+    const q = toLogical(e);
+    const ni = nearestPin(q.x);
+    if (ni !== pickTarget) { pickTarget = ni; liftLock = false; }
+  });
+  function endPointer(e) {
+    if (e.pointerId !== pointerId) return;
+    pointerId = null; holding = false; liftLock = false;
+  }
+  cv.addEventListener("pointerup", endPointer);
+  cv.addEventListener("pointercancel", endPointer);
+
+  const LIFT_KEYS = [" ", "ArrowUp", "w", "W"];
+  window.addEventListener("keydown", e => {
+    if (state === "menu" && e.key === "Enter") { start(); return; }
+    if (state === "over" && e.key === "Enter" && !ovEnd.classList.contains("hidden")) { start(); return; }
+    if (state !== "play" && state !== "open") return;
+    if (e.key === "p" || e.key === "P") { paused = !paused; holding = false; return; }
+    if (paused || state !== "play") { if (LIFT_KEYS.includes(e.key)) e.preventDefault(); return; }
+    ensureAudio();
+    if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") { pickTarget = Math.max(0, pickTarget - 1); liftLock = false; e.preventDefault(); }
+    else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") { pickTarget = Math.min(pins.length - 1, pickTarget + 1); liftLock = false; e.preventDefault(); }
+    else if (/^[1-7]$/.test(e.key) && +e.key <= pins.length) { pickTarget = +e.key - 1; liftLock = false; }
+    else if (LIFT_KEYS.includes(e.key)) { e.preventDefault(); if (!e.repeat) { holding = true; liftLock = false; } }
+  });
+  window.addEventListener("keyup", e => {
+    if (LIFT_KEYS.includes(e.key)) { holding = false; liftLock = false; }
+  });
+  document.addEventListener("visibilitychange", () => { if (document.hidden && state === "play") { paused = true; holding = false; } });
+
+  function start() {
+    ensureAudio();
+    ovStart.classList.add("hidden"); ovEnd.classList.add("hidden");
+    newGame();
+  }
+  $("btnStart").addEventListener("click", start);
+  $("btnAgain").addEventListener("click", start);
+
+  // ---------- loop ----------
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (!paused) update(dt);
+    draw();
+    requestAnimationFrame(frame);
+  }
+  if (/debug/.test(location.search)) window.__ganzua = { get pins() { return pins; }, get order() { return order; }, get setCount() { return setCount; },
+    get state() { return state; }, get level() { return level; }, get score() { return score; }, get bw() { return bw; } };
+  // cerradura de muestra detrás del menú
+  level = 1; score = 0; lives = 3; streak = 1; parts = []; texts = [];
+  newLock(); lupa = false; msg = null;
+  pins.forEach((p, i) => { p.h = [0, 30, 0][i] || 0; });
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
