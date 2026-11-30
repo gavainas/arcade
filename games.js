@@ -977,6 +977,13 @@
       desc: "Abrí cerraduras con una ganzúa: mantené apretado sobre un pin para levantarlo y soltá justo cuando la separación entre los pernos toque la línea de corte, ¡CLIC! Sólo traba un pin a la vez y el orden es secreto: el que traba sube lento y con resistencia, los sueltos suben rápido. Si lo pasás de largo se gasta la ganzúa. Clavá el centro para un PERFECTO (racha hasta x5). Pines carrete con falso clic, pines trampa que tiran todo abajo, cerraduras blindadas donde sólo te guían las luces, alarma contra reloj y pines dorados con premios (refuerzo, tiempo, lupa, x2, ganzúa extra). Récord guardado.",
       controles: "Mantené apretado sobre un pin para levantarlo y soltá en la línea verde (podés deslizar a otro pin sin levantar el dedo). Teclado: ← → / A D o 1-7 eligen pin, mantené espacio / ↑ / W para levantar, P pausa",
       fecha: "2026-11-29", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
+    },
+    {
+      id: "nudos-neon", titulo: "Nudos Neón", archivo: "nudos-neon.html",
+      emoji: "🪢", categoria: "puzzle", tags: ["nudos", "desenredar", "grafo", "red", "cruces", "contrarreloj", "combo", "un jugador"],
+      desc: "Una red de luz quedó toda enredada: arrastrá los nudos hasta que ningún hilo se cruce con otro. Los hilos que se cruzan brillan en rojo y los nudos libres se ponen verdes; siempre tiene solución. Corrés contra reloj y cada red resuelta te devuelve tiempo; resolvela antes del tiempo par para un PERFECTO (racha hasta x5) y un premio. Redes cada vez más grandes, nudos clavados que no se mueven, nudos inquietos que bailan solos y dorados que dan bonus. Pistas, congelar el reloj y mezclar. Récord guardado.",
+      controles: "Arrastrá cada nudo con el dedo o el mouse. Teclado: Tab / Q E eligen nudo, flechas / WASD lo mueven (Shift rápido), H pista, F congelar, M mezclar, P pausa",
+      fecha: "2026-11-30", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
     }
   ];
 

@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>NUDOS NEÓN · NEON ARCADE</title>
+<style>
+  :root{--bg:#070a16;--cyan:#27e8ff;--pink:#ff2bd6;--purple:#8a4bff;--gold:#ffd23b;--green:#39ff9e;--red:#ff4d5e;--ink:#e8f6ff;--muted:#7fa6c8;--ice:#9fe8ff;}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  body{background:radial-gradient(120% 70% at 50% -10%,#16204a 0%,var(--bg) 55%,#03040a 100%) fixed;color:var(--ink);
+    font-family:"Segoe UI",system-ui,sans-serif;min-height:100vh;padding:20px 14px 40px;display:flex;flex-direction:column;align-items:center;}
+  .stage{position:relative;width:100%;max-width:480px;}
+  .back{display:inline-block;color:var(--muted);text-decoration:none;font-size:13px;margin-bottom:10px;letter-spacing:.5px;}
+  .back:hover{color:var(--cyan);}
+  header{text-align:center;margin-bottom:10px;}
+  .logo{font-size:clamp(26px,7vw,40px);font-weight:900;letter-spacing:2px;line-height:1;
+    background:linear-gradient(90deg,var(--cyan),var(--pink),var(--gold),var(--cyan));background-size:300% auto;
+    -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite;}
+  @keyframes shine{to{background-position:300% center;}}
+  .sub{margin-top:6px;color:var(--cyan);font-weight:600;letter-spacing:5px;font-size:12px;}
+  .hud{display:flex;gap:8px;margin:4px 0 10px;font-size:11px;letter-spacing:1px;color:var(--muted);}
+  .hud .box{flex:1;text-align:center;background:linear-gradient(180deg,rgba(20,28,58,.7),rgba(10,14,30,.7));border:1px solid rgba(138,75,255,.25);border-radius:12px;padding:7px 4px;}
+  .hud .box b{display:block;font-size:18px;font-weight:900;color:var(--cyan);margin-top:2px;}
+  .hud .box.p b{color:var(--pink);} .hud .box.g b{color:var(--gold);}
+  .hud .box.t.low b{color:var(--red);animation:blink .5s steps(2) infinite;}
+  .hud .box.t.ice b{color:var(--ice);}
+  @keyframes blink{50%{opacity:.35;}}
+  .wrap{position:relative;border-radius:18px;overflow:hidden;border:1px solid rgba(138,75,255,.35);box-shadow:0 14px 40px rgba(0,0,0,.5);touch-action:none;user-select:none;-webkit-user-select:none;}
+  canvas{display:block;width:100%;height:auto;background:#050813;cursor:grab;touch-action:none;}
+  canvas.drag{cursor:grabbing;}
+  .tools{display:flex;gap:8px;margin-top:10px;}
+  .tool{flex:1;cursor:pointer;border:1px solid rgba(39,232,255,.35);border-radius:12px;padding:10px 6px;font-size:14px;font-weight:800;letter-spacing:.5px;
+    color:var(--ink);background:linear-gradient(180deg,rgba(20,28,58,.85),rgba(10,14,30,.85));}
+  .tool:disabled{opacity:.35;cursor:default;}
+  .tool:not(:disabled):hover{border-color:var(--cyan);box-shadow:0 0 14px rgba(39,232,255,.25);}
+  .tool small{display:block;font-size:10px;color:var(--muted);font-weight:600;margin-top:2px;letter-spacing:1px;}
+  .hint{margin-top:10px;text-align:center;font-size:12px;color:var(--muted);line-height:1.5;}
+  .overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;
+    background:rgba(5,7,15,.92);backdrop-filter:blur(3px);gap:12px;z-index:5;overflow-y:auto;}
+  .overlay.hidden{display:none;}
+  .overlay h2{font-size:clamp(22px,6vw,30px);font-weight:900;letter-spacing:1px;background:linear-gradient(90deg,var(--cyan),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .overlay p{font-size:13.5px;color:var(--muted);line-height:1.5;max-width:400px;}
+  .overlay .big{font-size:52px;}
+  .btn{cursor:pointer;border:none;border-radius:999px;padding:13px 32px;font-size:15px;font-weight:800;letter-spacing:1px;color:#031018;
+    background:linear-gradient(90deg,var(--cyan),var(--pink));box-shadow:0 8px 24px rgba(255,43,214,.3);}
+  .btn:hover{transform:translateY(-2px);}
+</style>
+</head>
+<body>
+<div class="stage">
+  <a class="back" href="index.html">← Volver al arcade</a>
+  <header><div class="logo">NUDOS NEÓN</div><div class="sub">DESENREDÁ LA RED</div></header>
+  <div class="hud">
+    <div class="box">PUNTOS<b id="hScore">0</b></div>
+    <div class="box p">NIVEL<b id="hLevel">1</b></div>
+    <div class="box t" id="hTimeBox">TIEMPO<b id="hTime">75</b></div>
+    <div class="box g">RÉCORD<b id="hBest">0</b></div>
+  </div>
+  <div class="wrap" id="wrap">
+    <canvas id="cv" width="960" height="1200"></canvas>
+    <div class="overlay" id="ovStart">
+      <div class="big">🪢</div><h2>NUDOS NEÓN</h2>
+      <p>Una red de luz quedó toda enredada. <b>Arrastrá los nudos</b> para acomodarlos hasta que <b>ningún hilo se cruce con otro</b>.<br>
+      Los hilos que se cruzan brillan en <b style="color:#ff4d5e">rojo</b>; los nudos ya libres se ponen <b style="color:#39ff9e">verdes</b>. Siempre tiene solución.<br>
+      Corrés <b>contra reloj</b>: cada red resuelta te devuelve tiempo. Resolvela antes del <b style="color:#ffd23b">tiempo par</b> para un <b style="color:#ff2bd6">PERFECTO</b> (racha hasta x5) y ganá un premio.<br>
+      Ojo con los nudos <b style="color:#9aa8c0">clavados 🔒</b> (no se mueven), los <b style="color:#b07bff">inquietos</b> (bailan solos) y los <b style="color:#ffd23b">dorados</b> (bonus si quedan sin cruces).</p>
+      <button class="btn" id="btnStart">¡A DESENREDAR!</button>
+    </div>
+    <div class="overlay hidden" id="ovEnd">
+      <div class="big">⌛</div><h2>¡SE ACABÓ EL TIEMPO!</h2>
+      <p id="endText"></p>
+      <button class="btn" id="btnAgain">OTRA VEZ</button>
+    </div>
+  </div>
+  <div class="tools">
+    <button class="tool" id="tHint" disabled>💡 PISTA <span id="nHint">2</span><small>H · marca el peor nudo</small></button>
+    <button class="tool" id="tFreeze" disabled>❄️ CONGELAR <span id="nFreeze">1</span><small>F · frena el reloj 10 s</small></button>
+    <button class="tool" id="tShuffle" disabled>🌀 MEZCLAR<small>M · cuesta 5 s</small></button>
+  </div>
+  <div class="hint">Táctil / mouse: <b>arrastrá</b> cada nudo a donde quieras.<br>Teclado: <b>Tab / Q E</b> eligen nudo, <b>flechas / WASD</b> lo mueven (<b>Shift</b> rápido), <b>H</b> pista, <b>F</b> congelar, <b>M</b> mezclar, <b>P</b> pausa.</div>
+</div>
+<script>
+(() => {
+  const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+  const W = 480, H = 600;
+  ctx.scale(cv.width / W, cv.height / H);
+  const BEST_KEY = "nudos-neon-best";
+  const TAU = Math.PI * 2;
+  const $ = id => document.getElementById(id);
+  const hScore = $("hScore"), hLevel = $("hLevel"), hTime = $("hTime"), hTimeBox = $("hTimeBox"), hBest = $("hBest");
+  const ovStart = $("ovStart"), ovEnd = $("ovEnd"), endText = $("endText");
+  const tHint = $("tHint"), tFreeze = $("tFreeze"), tShuffle = $("tShuffle"), nHint = $("nHint"), nFreeze = $("nFreeze");
+
+  let best = 0;
+  try { best = parseInt(localStorage.getItem(BEST_KEY)) || 0; } catch (e) {}
+  hBest.textContent = best;
+
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const randi = (a, b) => Math.floor(rand(a, b + 1));
+  const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+  function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+  // ---------- audio ----------
+  let actx = null;
+  function ensureAudio() {
+    if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { actx = null; } }
+    if (actx && actx.state === "suspended") actx.resume();
+  }
+  function beep(f, d = 0.08, type = "square", v = 0.05, slide = 0, delay = 0) {
+    if (!actx) return;
+    try {
+      const t = actx.currentTime + delay, o = actx.createOscillator(), g = actx.createGain();
+      o.type = type; o.frequency.setValueAtTime(f, t);
+      if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f + slide), t + d);
+      g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + d + 0.02);
+    } catch (e) {}
+  }
+  const vib = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
+  const sGrab = () => beep(520, 0.05, "triangle", 0.04, 120);
+  const sDrop = () => beep(380, 0.05, "triangle", 0.035, -80);
+  const sFree = n => beep(660 + Math.min(n, 12) * 40, 0.07, "sine", 0.045, 200);
+  const sKnot = () => beep(180, 0.08, "sawtooth", 0.03, -40);
+  const sLocked = () => { beep(140, 0.1, "square", 0.04, -40); };
+  const sTick = () => beep(1500, 0.03, "square", 0.025);
+  const sSolve = perf => { [523, 659, 784, 1046, perf ? 1318 : 0].forEach((f, i) => f && beep(f, 0.18, "triangle", 0.06, 0, i * 0.08)); };
+  const sOver = () => { [440, 349, 262, 196].forEach((f, i) => beep(f, 0.25, "sawtooth", 0.045, -20, i * 0.16)); };
+  const sPower = () => { beep(660, 0.1, "triangle", 0.05, 0); beep(990, 0.14, "triangle", 0.05, 300, 0.08); };
+  const sFreeze = () => { [1800, 1500, 1200, 1600].forEach((f, i) => beep(f, 0.12, "sine", 0.035, -200, i * 0.05)); };
+
+  // ---------- tablero ----------
+  const TOP = 64, BX0 = 22, BX1 = W - 22, BY0 = TOP + 18, BY1 = H - 22;
+  const NR = 11;                 // radio visual del nudo
+  const PICK = 30;               // radio de agarre (táctil generoso)
+
+  // ---------- estado ----------
+  let state = "start";           // start | play | solved | over
+  let paused = false;
+  let level = 1, score = 0, timeLeft = 75, racha = 0, solvedCount = 0, perfCount = 0;
+  let hints = 2, freezes = 1, freezeT = 0;
+  let nodes = [], edges = [], crossings = [], crossCount = 0, initialCross = 1;
+  let levelT = 0, par = 30, moves = 0, solveT = 0, solveInfo = null;
+  let selected = -1, dragging = -1, dragOff = { x: 0, y: 0 }, hintT = 0, hintNode = -1;
+  let parts = [], floats = [], introT = 0, lastFree = 0, shakeT = 0, lastTickSec = -1, globalT = 0;
+  const keys = {};
+
+  // ---------- generación: red plana a partir de rectas ----------
+  // n rectas en posición general -> sus intersecciones son los nudos y los tramos entre
+  // intersecciones consecutivas de cada recta son los hilos. Siempre es plano: la solución
+  // es el propio dibujo de las rectas.
+  function genNet(nLines) {
+    let bestTry = null;
+    for (let tries = 0; tries < 300; tries++) {
+      const base = rand(0, Math.PI), lines = [];
+      for (let i = 0; i < nLines; i++) {
+        const th = base + (i + rand(-0.32, 0.32)) * Math.PI / nLines;
+        const off = rand(-70, 70), nx = -Math.sin(th), ny = Math.cos(th);
+        lines.push({ px: nx * off, py: ny * off, dx: Math.cos(th), dy: Math.sin(th) });
+      }
+      const pts = [], onLine = lines.map(() => []);
+      let bad = false;
+      for (let i = 0; i < nLines && !bad; i++) for (let j = i + 1; j < nLines; j++) {
+        const a = lines[i], b = lines[j];
+        const den = a.dx * b.dy - a.dy * b.dx;
+        if (Math.abs(den) < 0.12) { bad = true; break; }
+        const t = ((b.px - a.px) * b.dy - (b.py - a.py) * b.dx) / den;
+        const s = ((b.px - a.px) * a.dy - (b.py - a.py) * a.dx) / den;
+        const id = pts.length;
+        pts.push({ x: a.px + a.dx * t, y: a.py + a.dy * t });
+        onLine[i].push({ id, t }); onLine[j].push({ id, t: s });
+      }
+      if (bad) continue;
+      // normalizar al tablero (transformación afín: conserva rectas y planaridad)
+      let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+      for (const p of pts) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); }
+      const m = 34, sx = (BX1 - BX0 - 2 * m) / Math.max(1, x1 - x0), sy = (BY1 - BY0 - 2 * m) / Math.max(1, y1 - y0);
+      const sol = pts.map(p => ({ x: BX0 + m + (p.x - x0) * sx, y: BY0 + m + (p.y - y0) * sy }));
+      let minD = 1e9;
+      for (let i = 0; i < sol.length; i++) for (let j = i + 1; j < sol.length; j++)
+        minD = Math.min(minD, Math.hypot(sol[i].x - sol[j].x, sol[i].y - sol[j].y));
+      const es = [];
+      for (const L of onLine) { L.sort((a, b) => a.t - b.t); for (let k = 0; k + 1 < L.length; k++) es.push([L[k].id, L[k + 1].id]); }
+      if (!bestTry || minD > bestTry.minD) bestTry = { sol, es, minD };
+      if (minD >= 30) break;
+    }
+    return bestTry;
+  }
+
+  function levelCfg(L) {
+    const nLines = Math.min(8, 4 + Math.floor((L - 1) / 2));   // 4,4,5,5,6,6,7,7,8...
+    return {
+      nLines,
+      locked: L >= 4 ? Math.min(3, 1 + Math.floor((L - 4) / 3)) : 0,
+      restless: L >= 6 ? Math.min(3, 1 + Math.floor((L - 6) / 3)) : 0,
+      gold: L >= 2 ? (L >= 8 ? 2 : 1) : 0
+    };
+  }
+
+  function buildLevel() {
+    const cfg = levelCfg(level);
+    const net = genNet(cfg.nLines);
+    nodes = net.sol.map((s, i) => ({ i, x: 0, y: 0, ax: 0, ay: 0, sx: s.x, sy: s.y, locked: false, restless: false, gold: false,
+      ph: rand(0, TAU), w: rand(1.4, 2.2), rr: rand(10, 16), cross: 0, wasFree: false, pop: 0, deg: 0 }));
+    edges = net.es.map(([a, b]) => ({ a, b, bad: false }));
+    for (const e of edges) { nodes[e.a].deg++; nodes[e.b].deg++; }
+    // elegir especiales (preferimos nudos de grado alto para clavar, así molestan de verdad)
+    const order = shuffle(nodes.map(n => n.i));
+    const byDeg = order.slice().sort((a, b) => nodes[b].deg - nodes[a].deg);
+    for (let k = 0; k < cfg.locked; k++) nodes[byDeg[k]].locked = true;
+    let pool = order.filter(i => !nodes[i].locked);
+    for (let k = 0; k < cfg.restless && pool.length; k++) nodes[pool.shift()].restless = true;
+    pool = pool.filter(i => !nodes[i].restless);
+    for (let k = 0; k < cfg.gold && pool.length; k++) nodes[pool.shift()].gold = true;
+    scramble(true);
+    levelT = 0; moves = 0; selected = -1; dragging = -1; hintNode = -1; hintT = 0;
+    par = Math.round(8 + nodes.length * 2.1 + cfg.locked * 3);
+    introT = 1.8;
+    state = "play";
+    lastFree = countFree();
+    hLevel.textContent = level;
+    updateTools();
+  }
+
+  function scramble(first) {
+    const free = nodes.filter(n => !n.locked);
+    for (let attempt = 0; attempt < 40; attempt++) {
+      const ord = shuffle(free.slice());
+      const cx = W / 2, cy = (BY0 + BY1) / 2, R = Math.min(BX1 - BX0, BY1 - BY0) / 2 - 26;
+      const rot = rand(0, TAU);
+      ord.forEach((n, k) => {
+        const a = rot + k / ord.length * TAU;
+        n.ax = cx + Math.cos(a) * R; n.ay = cy + Math.sin(a) * R;
+      });
+      for (const n of nodes) if (n.locked) { n.ax = n.sx; n.ay = n.sy; }
+      placeAll(0);
+      computeCross();
+      if (crossCount >= Math.max(3, Math.floor(nodes.length * 0.6))) break;
+    }
+    if (first) initialCross = Math.max(1, crossCount);
+    for (const n of nodes) n.wasFree = n.cross === 0;
+  }
+
+  function placeAll(t) {
+    for (const n of nodes) {
+      if (n.restless && dragging !== n.i) {
+        n.x = n.ax + Math.cos(t * n.w + n.ph) * n.rr; n.y = n.ay + Math.sin(t * n.w * 1.3 + n.ph) * n.rr * 0.8;
+      } else { n.x = n.ax; n.y = n.ay; }
+      n.x = clamp(n.x, BX0, BX1); n.y = clamp(n.y, BY0, BY1);
+    }
+  }
+
+  // ---------- cruces ----------
+  const orient = (ax, ay, bx, by, cx, cy) => (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+  function segCross(p1, p2, p3, p4) {
+    const d1 = orient(p3.x, p3.y, p4.x, p4.y, p1.x, p1.y), d2 = orient(p3.x, p3.y, p4.x, p4.y, p2.x, p2.y);
+    const d3 = orient(p1.x, p1.y, p2.x, p2.y, p3.x, p3.y), d4 = orient(p1.x, p1.y, p2.x, p2.y, p4.x, p4.y);
+    if (((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0))) {
+      const t = d1 / (d1 - d2);
+      return { x: p1.x + (p2.x - p1.x) * t, y: p1.y + (p2.y - p1.y) * t };
+    }
+    return null;
+  }
+  function computeCross() {
+    crossings = []; crossCount = 0;
+    for (const n of nodes) n.cross = 0;
+    for (const e of edges) e.bad = false;
+    for (let i = 0; i < edges.length; i++) {
+      const e = edges[i], A = nodes[e.a], B = nodes[e.b];
+      for (let j = i + 1; j < edges.length; j++) {
+        const f = edges[j];
+        if (f.a === e.a || f.a === e.b || f.b === e.a || f.b === e.b) continue;
+        const p = segCross(A, B, nodes[f.a], nodes[f.b]);
+        if (p) {
+          crossings.push(p); crossCount++;
+          e.bad = f.bad = true;
+          A.cross++; B.cross++; nodes[f.a].cross++; nodes[f.b].cross++;
+        }
+      }
+    }
+  }
+  const countFree = () => nodes.reduce((s, n) => s + (n.cross === 0 ? 1 : 0), 0);
+
+  // ---------- partículas / textos ----------
+  function burst(x, y, col, n = 12, sp = 160) {
+    for (let k = 0; k < n; k++) {
+      const a = rand(0, TAU), v = rand(sp * 0.3, sp);
+      parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: rand(0.4, 0.9), t: 0, col, r: rand(1.2, 2.8) });
+    }
+  }
+  function floatText(x, y, txt, col, size = 18) { floats.push({ x, y, txt, col, size, t: 0, life: 1.3 }); }
+
+  // ---------- juego ----------
+  function startGame() {
+    ensureAudio();
+    level = 1; score = 0; timeLeft = 75; racha = 0; solvedCount = 0; perfCount = 0;
+    hints = 2; freezes = 1; freezeT = 0; parts = []; floats = []; paused = false;
+    hScore.textContent = 0;
+    ovStart.classList.add("hidden"); ovEnd.classList.add("hidden");
+    buildLevel();
+  }
+
+  function solveLevel() {
+    state = "solved"; solveT = 0; dragging = -1; cv.classList.remove("drag");
+    const perf = levelT <= par;
+    if (perf) { racha++; perfCount++; } else racha = 0;
+    const mult = Math.min(5, 1 + racha);
+    const base = 60 + nodes.length * 15;
+    const fast = Math.max(0, Math.round((par - levelT) * 6));
+    let goldB = 0;
+    for (const n of nodes) if (n.gold) goldB += 50;
+    const gain = (base + fast + goldB) * (perf ? mult : 1);
+    score += gain; solvedCount++;
+    const tBonus = Math.round(10 + nodes.length * 1.4);
+    timeLeft += tBonus;
+    let prize = null;
+    if (perf) {
+      const opts = ["hint", "hint", "freeze", "time"];
+      prize = opts[randi(0, opts.length - 1)];
+      if (prize === "hint") hints++;
+      else if (prize === "freeze") freezes++;
+      else timeLeft += 8;
+    }
+    solveInfo = { perf, mult, gain, tBonus, prize, goldB };
+    hScore.textContent = score;
+    sSolve(perf); vib(perf ? [30, 40, 60] : 40);
+    for (const n of nodes) burst(n.x, n.y, n.gold ? "#ffd23b" : "#39ff9e", 8, 140);
+    updateTools();
+  }
+
+  function gameOver() {
+    state = "over"; dragging = -1;
+    sOver(); vib([80, 60, 120]);
+    let rec = false;
+    if (score > best) { best = score; rec = true; hBest.textContent = best; try { localStorage.setItem(BEST_KEY, best); } catch (e) {} }
+    endText.innerHTML = `Llegaste al <b>nivel ${level}</b> y desenredaste <b>${solvedCount}</b> red${solvedCount === 1 ? "" : "es"} (${perfCount} PERFECTO).<br>` +
+      `Puntos: <b style="color:#27e8ff">${score}</b>${rec ? '<br><b style="color:#ffd23b">¡NUEVO RÉCORD! 🏆</b>' : `<br>Récord: ${best}`}`;
+    setTimeout(() => ovEnd.classList.remove("hidden"), 700);
+    updateTools();
+  }
+
+  function updateTools() {
+    nHint.textContent = hints; nFreeze.textContent = freezes;
+    const playing = state === "play";
+    tHint.disabled = !playing || hints <= 0;
+    tFreeze.disabled = !playing || freezes <= 0 || freezeT > 0;
+    tShuffle.disabled = !playing;
+  }
+
+  function useHint() {
+    if (state !== "play" || paused || hints <= 0) return;
+    let worst = -1, w = 0;
+    for (const n of nodes) if (!n.locked && n.cross > w) { w = n.cross; worst = n.i; }
+    if (worst < 0) return;
+    hints--; hintNode = worst; hintT = 4; selected = worst;
+    sPower(); floatText(nodes[worst].x, nodes[worst].y - 24, "¡ESTE!", "#ffd23b", 16);
+    updateTools();
+  }
+  function useFreeze() {
+    if (state !== "play" || paused || freezes <= 0 || freezeT > 0) return;
+    freezes--; freezeT = 10; sFreeze();
+    floatText(W / 2, TOP + 60, "❄️ RELOJ CONGELADO", "#9fe8ff", 20);
+    updateTools();
+  }
+  function useShuffle() {
+    if (state !== "play" || paused) return;
+    timeLeft = Math.max(1, timeLeft - 5);
+    scramble(false); moves++;
+    beep(300, 0.2, "sawtooth", 0.03, 300);
+    floatText(W / 2, TOP + 60, "🌀 -5 s", "#ff2bd6", 20);
+    lastFree = countFree();
+  }
+
+  // ---------- input ----------
+  function toLocal(e) {
+    const r = cv.getBoundingClientRect();
+    return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height };
+  }
+  function pickAt(p) {
+    let bestI = -1, bd = PICK;
+    for (const n of nodes) {
+      const d = Math.hypot(n.x - p.x, n.y - p.y);
+      if (d < bd) { bd = d; bestI = n.i; }
+    }
+    return bestI;
+  }
+  cv.addEventListener("pointerdown", e => {
+    ensureAudio();
+    if (state !== "play" || paused) { if (paused) { paused = false; } return; }
+    const p = toLocal(e), i = pickAt(p);
+    if (i < 0) return;
+    const n = nodes[i];
+    selected = i;
+    if (n.locked) { sLocked(); vib(20); n.pop = 0.4; shakeT = 0.25; return; }
+    dragging = i; dragOff.x = n.x - p.x; dragOff.y = n.y - p.y;
+    n.ax = n.x; n.ay = n.y;
+    cv.setPointerCapture && cv.setPointerCapture(e.pointerId);
+    cv.classList.add("drag");
+    sGrab();
+    e.preventDefault();
+  });
+  cv.addEventListener("pointermove", e => {
+    if (dragging < 0 || state !== "play") return;
+    const p = toLocal(e), n = nodes[dragging];
+    n.ax = clamp(p.x + dragOff.x, BX0, BX1); n.ay = clamp(p.y + dragOff.y, BY0, BY1);
+    e.preventDefault();
+  });
+  function endDrag() {
+    if (dragging < 0) return;
+    dragging = -1; moves++; cv.classList.remove("drag"); sDrop();
+  }
+  cv.addEventListener("pointerup", endDrag);
+  cv.addEventListener("pointercancel", endDrag);
+  cv.addEventListener("lostpointercapture", endDrag);
+
+  tHint.addEventListener("click", useHint);
+  tFreeze.addEventListener("click", useFreeze);
+  tShuffle.addEventListener("click", useShuffle);
+  $("btnStart").addEventListener("click", startGame);
+  $("btnAgain").addEventListener("click", startGame);
+
+  function cycleSel(dir) {
+    const movable = nodes.filter(n => !n.locked).sort((a, b) => (a.x + a.y * 0.01) - (b.x + b.y * 0.01));
+    if (!movable.length) return;
+    let k = movable.findIndex(n => n.i === selected);
+    k = k < 0 ? 0 : (k + dir + movable.length) % movable.length;
+    selected = movable[k].i; beep(900, 0.03, "square", 0.02);
+  }
+  let kbMoving = false;
+  window.addEventListener("keydown", e => {
+    const k = e.key.toLowerCase();
+    if (state === "start" && (k === "enter" || k === " ")) { startGame(); e.preventDefault(); return; }
+    if (state === "over" && (k === "enter" || k === " ") && !ovEnd.classList.contains("hidden")) { startGame(); e.preventDefault(); return; }
+    if (k === "p" && (state === "play" || state === "solved")) { paused = !paused; e.preventDefault(); return; }
+    if (state !== "play" || paused) return;
+    if (k === "tab" || k === "e") { cycleSel(e.shiftKey && k === "tab" ? -1 : 1); e.preventDefault(); return; }
+    if (k === "q") { cycleSel(-1); e.preventDefault(); return; }
+    if (k === "h") { useHint(); return; }
+    if (k === "f") { useFreeze(); return; }
+    if (k === "m") { useShuffle(); return; }
+    if (["arrowup", "arrowdown", "arrowleft", "arrowright", "w", "a", "s", "d"].includes(k)) {
+      keys[k] = true; e.preventDefault();
+      if (selected < 0) cycleSel(1);
+    }
+    if (k === "shift") keys.shift = true;
+  });
+  window.addEventListener("keyup", e => {
+    const k = e.key.toLowerCase();
+    keys[k] = false; if (k === "shift") keys.shift = false;
+  });
+  window.addEventListener("blur", () => { if (state === "play") paused = true; for (const k in keys) keys[k] = false; });
+
+  // ---------- update ----------
+  function update(dt) {
+    globalT += dt;
+    for (const p of parts) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.96; p.vy *= 0.96; }
+    parts = parts.filter(p => p.t < p.life);
+    for (const f of floats) { f.t += dt; f.y -= 26 * dt; }
+    floats = floats.filter(f => f.t < f.life);
+    if (shakeT > 0) shakeT -= dt;
+    for (const n of nodes) if (n.pop > 0) n.pop -= dt;
+
+    if (state === "solved") {
+      solveT += dt;
+      placeAll(globalT);
+      if (solveT > 2.1) { level++; buildLevel(); }
+      return;
+    }
+    if (state !== "play") { if (state === "over") placeAll(globalT); return; }
+
+    levelT += dt;
+    if (introT > 0) introT -= dt;
+    if (hintT > 0) { hintT -= dt; if (hintT <= 0) hintNode = -1; }
+    if (freezeT > 0) { freezeT -= dt; if (freezeT <= 0) { freezeT = 0; updateTools(); } }
+    else timeLeft -= dt;
+
+    // teclado: mover nudo seleccionado
+    if (selected >= 0 && !nodes[selected].locked && dragging < 0) {
+      let dx = 0, dy = 0;
+      if (keys.arrowleft || keys.a) dx -= 1; if (keys.arrowright || keys.d) dx += 1;
+      if (keys.arrowup || keys.w) dy -= 1; if (keys.arrowdown || keys.s) dy += 1;
+      const n = nodes[selected];
+      if (dx || dy) {
+        const sp = keys.shift ? 340 : 150, l = Math.hypot(dx, dy);
+        n.ax = clamp(n.ax + dx / l * sp * dt, BX0, BX1); n.ay = clamp(n.ay + dy / l * sp * dt, BY0, BY1);
+        kbMoving = true;
+      } else if (kbMoving) { kbMoving = false; moves++; }
+    }
+
+    placeAll(globalT);
+    computeCross();
+
+    // nudos que se liberan
+    const fr = countFree();
+    for (const n of nodes) {
+      const free = n.cross === 0;
+      if (free && !n.wasFree) { n.pop = 0.35; burst(n.x, n.y, n.gold ? "#ffd23b" : "#39ff9e", 5, 90); }
+      n.wasFree = free;
+    }
+    if (fr > lastFree) sFree(fr); else if (fr < lastFree) sKnot();
+    lastFree = fr;
+
+    const sec = Math.ceil(timeLeft);
+    if (timeLeft <= 10 && sec !== lastTickSec && freezeT <= 0) { lastTickSec = sec; sTick(); }
+
+    if (crossCount === 0 && dragging < 0 && !kbMoving) { solveLevel(); return; }
+    if (timeLeft <= 0) { timeLeft = 0; gameOver(); }
+  }
+
+  // ---------- draw ----------
+  function drawBg() {
+    ctx.fillStyle = "#050813"; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = "rgba(39,232,255,0.05)"; ctx.lineWidth = 1;
+    for (let x = 0; x <= W; x += 30) { ctx.beginPath(); ctx.moveTo(x, TOP); ctx.lineTo(x, H); ctx.stroke(); }
+    for (let y = TOP; y <= H; y += 30) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+    if (freezeT > 0) {
+      ctx.fillStyle = `rgba(120,220,255,${0.05 + 0.03 * Math.sin(globalT * 4)})`; ctx.fillRect(0, TOP, W, H - TOP);
+    }
+  }
+  function drawTopBar() {
+    ctx.fillStyle = "rgba(10,14,32,0.95)"; ctx.fillRect(0, 0, W, TOP);
+    ctx.strokeStyle = "rgba(138,75,255,0.4)"; ctx.beginPath(); ctx.moveTo(0, TOP); ctx.lineTo(W, TOP); ctx.stroke();
+    const solved = state === "solved";
+    ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    ctx.font = "800 12px 'Segoe UI',system-ui,sans-serif"; ctx.fillStyle = "#7fa6c8";
+    ctx.fillText("CRUCES", 16, 18);
+    ctx.font = "900 26px 'Segoe UI',system-ui,sans-serif";
+    ctx.fillStyle = crossCount === 0 ? "#39ff9e" : "#ff4d5e";
+    ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = 10;
+    ctx.fillText(String(crossCount), 16, 44); ctx.shadowBlur = 0;
+    // barra de progreso
+    const px = 78, pw = 200, prog = clamp(1 - crossCount / initialCross, 0, 1);
+    ctx.fillStyle = "rgba(255,255,255,0.08)"; ctx.fillRect(px, 38, pw, 10);
+    const g = ctx.createLinearGradient(px, 0, px + pw, 0); g.addColorStop(0, "#ff2bd6"); g.addColorStop(1, "#39ff9e");
+    ctx.fillStyle = g; ctx.fillRect(px, 38, pw * prog, 10);
+    ctx.font = "700 11px 'Segoe UI',system-ui,sans-serif"; ctx.fillStyle = "#7fa6c8";
+    ctx.fillText(`${nodes.length} NUDOS · ${moves} MOV.`, px, 20);
+    // par / racha
+    ctx.textAlign = "right";
+    const left = Math.max(0, par - levelT);
+    ctx.fillStyle = solved ? "#7fa6c8" : left > 0 ? "#ffd23b" : "#5d6f8a";
+    ctx.font = "800 12px 'Segoe UI',system-ui,sans-serif";
+    ctx.fillText(left > 0 || solved ? `PAR ${Math.ceil(left)} s` : "PAR ✗", W - 16, 20);
+    ctx.fillStyle = racha > 0 ? "#ff2bd6" : "#5d6f8a"; ctx.font = "900 18px 'Segoe UI',system-ui,sans-serif";
+    ctx.fillText(`RACHA x${Math.min(5, 1 + racha)}`, W - 16, 44);
+  }
+  function drawEdges() {
+    const solved = state === "solved";
+    ctx.lineCap = "round";
+    for (const e of edges) {
+      const A = nodes[e.a], B = nodes[e.b];
+      let col;
+      if (solved) { const k = 0.5 + 0.5 * Math.sin(solveT * 10 - (A.x + A.y) * 0.02); col = `rgba(57,255,158,${0.55 + 0.45 * k})`; }
+      else col = e.bad ? "#ff4d5e" : "#27e8ff";
+      ctx.strokeStyle = col; ctx.lineWidth = e.bad && !solved ? 2.6 : 2.2;
+      ctx.shadowColor = col; ctx.shadowBlur = e.bad ? 10 : 8;
+      ctx.globalAlpha = e.bad || solved ? 1 : 0.85;
+      ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke();
+    }
+    ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+    if (!solved) for (const p of crossings) {
+      const r = 3 + Math.sin(globalT * 12 + p.x) * 1.2;
+      ctx.fillStyle = "#ff2bd6"; ctx.shadowColor = "#ff2bd6"; ctx.shadowBlur = 10;
+      ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, TAU); ctx.fill();
+    }
+    ctx.shadowBlur = 0;
+  }
+  function drawNodes() {
+    for (const n of nodes) {
+      const free = n.cross === 0 || state === "solved";
+      const pop = n.pop > 0 ? 1 + n.pop * 1.2 : 1;
+      let r = NR * pop;
+      if (n.i === dragging) r *= 1.25;
+      let sx = 0;
+      if (n.locked && n.pop > 0) sx = Math.sin(globalT * 70) * 3;
+      const x = n.x + sx, y = n.y;
+      let ring = free ? "#39ff9e" : "#ff4d5e", fill = free ? "#0b2a22" : "#2a0b16";
+      if (n.gold) ring = "#ffd23b";
+      if (n.restless) ring = free ? "#b07bff" : "#ff6bd0";
+      if (n.locked) { ring = "#9aa8c0"; fill = "#1a2030"; }
+      if (n.restless) {
+        ctx.strokeStyle = "rgba(176,123,255,0.25)"; ctx.lineWidth = 1; ctx.setLineDash([3, 4]);
+        ctx.beginPath(); ctx.arc(n.ax, n.ay, n.rr, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+      }
+      ctx.fillStyle = fill; ctx.strokeStyle = ring; ctx.lineWidth = 3;
+      ctx.shadowColor = ring; ctx.shadowBlur = n.gold ? 18 : 12;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); ctx.stroke();
+      ctx.shadowBlur = 0;
+      if (n.locked) {
+        ctx.strokeStyle = "#9aa8c0"; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(x, y, r + 4, 0, TAU); ctx.stroke();
+        ctx.fillStyle = "#c9d4e8"; ctx.fillRect(x - 4, y - 1, 8, 6);
+        ctx.strokeStyle = "#c9d4e8"; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(x, y - 1, 3, Math.PI, 0); ctx.stroke();
+      } else if (n.gold) {
+        ctx.fillStyle = "#ffd23b"; ctx.font = "900 11px 'Segoe UI',system-ui,sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText("★", x, y + 0.5);
+      } else {
+        ctx.fillStyle = ring; ctx.beginPath(); ctx.arc(x, y, 3, 0, TAU); ctx.fill();
+      }
+      if (n.i === selected && state === "play") {
+        ctx.strokeStyle = "#ffd23b"; ctx.lineWidth = 2;
+        const rr = r + 7 + Math.sin(globalT * 6) * 1.5;
+        ctx.setLineDash([5, 4]); ctx.lineDashOffset = -globalT * 20;
+        ctx.beginPath(); ctx.arc(x, y, rr, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+      }
+      if (n.i === hintNode && hintT > 0) {
+        const k = (globalT * 1.5) % 1;
+        ctx.strokeStyle = `rgba(255,210,59,${1 - k})`; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(x, y, r + 6 + k * 26, 0, TAU); ctx.stroke();
+      }
+    }
+  }
+  function drawFx() {
+    for (const p of parts) {
+      ctx.globalAlpha = 1 - p.t / p.life; ctx.fillStyle = p.col;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    for (const f of floats) {
+      ctx.globalAlpha = 1 - f.t / f.life; ctx.fillStyle = f.col;
+      ctx.font = `900 ${f.size}px 'Segoe UI',system-ui,sans-serif`;
+      ctx.shadowColor = f.col; ctx.shadowBlur = 10; ctx.fillText(f.txt, f.x, f.y); ctx.shadowBlur = 0;
+    }
+    ctx.globalAlpha = 1;
+  }
+  function panel(lines, y0) {
+    const h = lines.length * 30 + 26;
+    ctx.fillStyle = "rgba(5,8,20,0.82)"; ctx.strokeStyle = "rgba(138,75,255,0.5)"; ctx.lineWidth = 1.5;
+    const x = 50, w = W - 100;
+    ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y0, w, h, 16) : ctx.rect(x, y0, w, h); ctx.fill(); ctx.stroke();
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    lines.forEach((l, i) => {
+      ctx.font = `${l.w || 800} ${l.s || 16}px 'Segoe UI',system-ui,sans-serif`; ctx.fillStyle = l.c || "#e8f6ff";
+      ctx.shadowColor = l.c || "transparent"; ctx.shadowBlur = l.glow ? 14 : 0;
+      ctx.fillText(l.t, W / 2, y0 + 28 + i * 30);
+    });
+    ctx.shadowBlur = 0;
+  }
+  function drawOverlays() {
+    if (state === "play" && introT > 0) {
+      const a = clamp(introT / 0.5, 0, 1);
+      ctx.globalAlpha = a;
+      const cfg = levelCfg(level), extra = [];
+      if (cfg.locked) extra.push(`🔒 ${cfg.locked} clavado${cfg.locked > 1 ? "s" : ""}`);
+      if (cfg.restless) extra.push(`〰 ${cfg.restless} inquieto${cfg.restless > 1 ? "s" : ""}`);
+      if (cfg.gold) extra.push(`★ ${cfg.gold} dorado${cfg.gold > 1 ? "s" : ""}`);
+      const L = [{ t: `NIVEL ${level}`, s: 28, w: 900, c: "#27e8ff", glow: true }, { t: `${nodes.length} nudos · par ${par} s`, s: 15, c: "#ffd23b" }];
+      if (extra.length) L.push({ t: extra.join("   "), s: 13, c: "#b9c6e0", w: 700 });
+      panel(L, H / 2 - 60);
+      ctx.globalAlpha = 1;
+    }
+    if (state === "solved" && solveInfo) {
+      const a = clamp(solveT / 0.25, 0, 1);
+      ctx.globalAlpha = a;
+      const L = [{ t: solveInfo.perf ? `¡PERFECTO! x${solveInfo.mult}` : "¡DESENREDADO!", s: 28, w: 900, c: solveInfo.perf ? "#ff2bd6" : "#39ff9e", glow: true },
+        { t: `+${solveInfo.gain} puntos`, s: 18, c: "#27e8ff" }, { t: `+${solveInfo.tBonus} s de reloj`, s: 15, c: "#e8f6ff", w: 700 }];
+      if (solveInfo.goldB) L.push({ t: `★ dorados +${solveInfo.goldB}`, s: 14, c: "#ffd23b", w: 700 });
+      if (solveInfo.prize) L.push({ t: solveInfo.prize === "hint" ? "Premio: 💡 +1 pista" : solveInfo.prize === "freeze" ? "Premio: ❄️ +1 congelar" : "Premio: ⏳ +8 s", s: 15, c: "#ffd23b" });
+      else if (!solveInfo.perf) L.push({ t: "Pasaste el par: la racha vuelve a x1", s: 13, c: "#7fa6c8", w: 600 });
+      panel(L, H / 2 - 80);
+      ctx.globalAlpha = 1;
+    }
+    if (paused) {
+      ctx.fillStyle = "rgba(3,5,12,0.75)"; ctx.fillRect(0, 0, W, H);
+      panel([{ t: "PAUSA", s: 30, w: 900, c: "#27e8ff", glow: true }, { t: "P o tocá para seguir", s: 14, c: "#7fa6c8", w: 600 }], H / 2 - 45);
+    }
+  }
+  function draw() {
+    ctx.save();
+    if (shakeT > 0) ctx.translate(rand(-2, 2), rand(-2, 2));
+    drawBg();
+    if (nodes.length) { drawEdges(); drawNodes(); }
+    drawFx();
+    ctx.restore();
+    drawTopBar();
+    drawOverlays();
+  }
+
+  function syncHud() {
+    const t = Math.ceil(timeLeft);
+    if (hTime.textContent !== String(t)) hTime.textContent = t;
+    hTimeBox.classList.toggle("low", timeLeft <= 10 && freezeT <= 0 && state === "play");
+    hTimeBox.classList.toggle("ice", freezeT > 0);
+  }
+
+  // portada: una red de muestra moviéndose de fondo
+  function demo() {
+    const net = genNet(5);
+    nodes = net.sol.map((s, i) => ({ i, x: s.x, y: s.y, ax: s.x, ay: s.y, sx: s.x, sy: s.y, locked: false, restless: true, gold: i % 5 === 0,
+      ph: rand(0, TAU), w: rand(0.6, 1.2), rr: rand(14, 30), cross: 0, wasFree: false, pop: 0, deg: 0 }));
+    edges = net.es.map(([a, b]) => ({ a, b, bad: false }));
+    placeAll(0); computeCross(); initialCross = Math.max(1, crossCount);
+  }
+  demo();
+
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (!paused) {
+      if (state === "start") { globalT += dt; placeAll(globalT); computeCross(); }
+      else update(dt);
+    }
+    draw(); syncHud();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
