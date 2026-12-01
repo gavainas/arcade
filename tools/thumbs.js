@@ -71,6 +71,9 @@ const OVERRIDES = {
   // Un toque sobre el tambor (mueve la ganzúa al pin del medio) para que Playwright scrollee y la miniatura muestre pines, línea de corte y ganzúa.
   "ganzua-neon": { steps: ["#btnStart", { canvas: [0.5, 0.45] }], wait: 900 },
   "nudos-neon": { steps: ["#btnStart"], wait: 2600 },
+  // Ponemos una ficha en el centro de arriba para que la miniatura muestre la
+  // respuesta de la CPU y no sólo el tablero vacío.
+  "molino-neon": { steps: ["#btnStart", { canvas: [0.5, 0.288] }], wait: 2200 },
   "escoba-neon": { steps: ["#startBtn", "#deck"], wait: 1400 },
   "globo-neon": { steps: ["#btnStart", { canvas: [0.3, 0.78] }], wait: 2200 },
   "esqui-neon": { steps: ["#btnStart", { canvas: [0.6, 0.05] }], wait: 2600 },

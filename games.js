@@ -984,6 +984,13 @@
       desc: "Una red de luz quedó toda enredada: arrastrá los nudos hasta que ningún hilo se cruce con otro. Los hilos que se cruzan brillan en rojo y los nudos libres se ponen verdes; siempre tiene solución. Corrés contra reloj y cada red resuelta te devuelve tiempo; resolvela antes del tiempo par para un PERFECTO (racha hasta x5) y un premio. Redes cada vez más grandes, nudos clavados que no se mueven, nudos inquietos que bailan solos y dorados que dan bonus. Pistas, congelar el reloj y mezclar. Récord guardado.",
       controles: "Arrastrá cada nudo con el dedo o el mouse. Teclado: Tab / Q E eligen nudo, flechas / WASD lo mueven (Shift rápido), H pista, F congelar, M mezclar, P pausa",
       fecha: "2026-11-30", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
+    },
+    {
+      id: "molino-neon", titulo: "Molino Neón", archivo: "molino-neon.html",
+      emoji: "⚙️", categoria: "logica", tags: ["molino", "nine men's morris", "tres en línea", "tablero", "estrategia", "vs cpu", "un jugador"],
+      desc: "El clásico juego del Molino contra la CPU: cada uno tiene 9 fichas. Primero las ponen por turnos, después las mueven por las líneas a un punto vecino libre. Armá tres en línea para hacer MOLINO y sacale una ficha al rival (las que están en un molino quedan protegidas). Con sólo 3 fichas podés volar a cualquier punto. Ganás si dejás a la CPU con 2 fichas o encerrada sin movidas. Tres dificultades (x1, x2, x3), racha de victorias que multiplica hasta x5, PERFECTO si ganás sin perder fichas, 3 pistas por partida y récord guardado.",
+      controles: "Tocá un punto libre para poner ficha; para mover tocá tu ficha y después el destino (o arrastrala). Con molino, tocá la ficha rosa a sacar. Teclado: flechas mueven el cursor, Enter / espacio eligen, Esc suelta, H pista",
+      fecha: "2026-12-01", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
     }
   ];
 
