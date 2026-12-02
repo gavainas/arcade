@@ -33,6 +33,8 @@ const SCALE = 1.5;
     []                      -> no clickear nada: se captura la portada
 */
 const OVERRIDES = {
+  // Un toque en el borde de arriba del canvas para que Playwright scrollee al tope y la miniatura muestre el archipiélago entero.
+  "islas-neon": { steps: ["#btnStart", { canvas: [0.5, 0.004] }], wait: 1500 },
   "laser-neon": { steps: [".lvl-card"], wait: 1200 },
   "ajedrez-neon": { steps: [".lvl-card"], wait: 1200 },
   "domino-neon": { steps: ["#goBtn"], wait: 1500 },

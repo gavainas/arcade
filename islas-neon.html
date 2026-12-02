@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ISLAS NEÓN · NEON ARCADE</title>
+<style>
+  :root{--bg:#070a16;--cyan:#27e8ff;--pink:#ff2bd6;--purple:#8a4bff;--gold:#ffd23b;--green:#39ff9e;--red:#ff4d5e;--ink:#e8f6ff;--muted:#7fa6c8;}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  body{background:radial-gradient(120% 70% at 50% -10%,#16204a 0%,var(--bg) 55%,#03040a 100%) fixed;color:var(--ink);
+    font-family:"Segoe UI",system-ui,sans-serif;min-height:100vh;padding:20px 14px 40px;display:flex;flex-direction:column;align-items:center;}
+  .stage{position:relative;width:100%;max-width:480px;}
+  .back{display:inline-block;color:var(--muted);text-decoration:none;font-size:13px;margin-bottom:10px;letter-spacing:.5px;}
+  .back:hover{color:var(--cyan);}
+  header{text-align:center;margin-bottom:10px;}
+  .logo{font-size:clamp(26px,7vw,40px);font-weight:900;letter-spacing:2px;line-height:1;
+    background:linear-gradient(90deg,var(--cyan),var(--pink),var(--gold),var(--cyan));background-size:300% auto;
+    -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite;}
+  @keyframes shine{to{background-position:300% center;}}
+  .sub{margin-top:6px;color:var(--cyan);font-weight:600;letter-spacing:5px;font-size:12px;}
+  .hud{display:flex;gap:8px;margin:4px 0 10px;font-size:11px;letter-spacing:1px;color:var(--muted);}
+  .hud .box{flex:1;text-align:center;background:linear-gradient(180deg,rgba(20,28,58,.7),rgba(10,14,30,.7));border:1px solid rgba(138,75,255,.25);border-radius:12px;padding:7px 4px;}
+  .hud .box b{display:block;font-size:18px;font-weight:900;color:var(--cyan);margin-top:2px;}
+  .hud .box.p b{color:var(--pink);} .hud .box.g b{color:var(--gold);}
+  .hud .box.t.low b{color:var(--red);animation:blink .5s steps(2) infinite;}
+  @keyframes blink{50%{opacity:.35;}}
+  .wrap{position:relative;border-radius:18px;overflow:hidden;border:1px solid rgba(138,75,255,.35);box-shadow:0 14px 40px rgba(0,0,0,.5);touch-action:none;user-select:none;-webkit-user-select:none;}
+  canvas{display:block;width:100%;height:auto;background:#050813;cursor:pointer;touch-action:none;}
+  .tools{display:flex;gap:8px;margin-top:10px;}
+  .tool{flex:1;cursor:pointer;border:1px solid rgba(39,232,255,.35);border-radius:12px;padding:10px 6px;font-size:14px;font-weight:800;letter-spacing:.5px;
+    color:var(--ink);background:linear-gradient(180deg,rgba(20,28,58,.85),rgba(10,14,30,.85));}
+  .tool:disabled{opacity:.35;cursor:default;}
+  .tool:not(:disabled):hover{border-color:var(--cyan);box-shadow:0 0 14px rgba(39,232,255,.25);}
+  .tool small{display:block;font-size:10px;color:var(--muted);font-weight:600;margin-top:2px;letter-spacing:1px;}
+  .hint{margin-top:10px;text-align:center;font-size:12px;color:var(--muted);line-height:1.5;}
+  .overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;
+    background:rgba(5,7,15,.92);backdrop-filter:blur(3px);gap:12px;z-index:5;overflow-y:auto;}
+  .overlay.hidden{display:none;}
+  .overlay h2{font-size:clamp(22px,6vw,30px);font-weight:900;letter-spacing:1px;background:linear-gradient(90deg,var(--cyan),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .overlay p{font-size:13.5px;color:var(--muted);line-height:1.5;max-width:400px;}
+  .overlay .big{font-size:52px;}
+  .btn{cursor:pointer;border:none;border-radius:999px;padding:13px 32px;font-size:15px;font-weight:800;letter-spacing:1px;color:#031018;
+    background:linear-gradient(90deg,var(--cyan),var(--pink));box-shadow:0 8px 24px rgba(255,43,214,.3);}
+  .btn:hover{transform:translateY(-2px);}
+</style>
+</head>
+<body>
+<div class="stage">
+  <a class="back" href="index.html">← Volver al arcade</a>
+  <header><div class="logo">ISLAS NEÓN</div><div class="sub">TENDÉ LOS PUENTES</div></header>
+  <div class="hud">
+    <div class="box">PUNTOS<b id="hScore">0</b></div>
+    <div class="box p">NIVEL<b id="hLevel">1</b></div>
+    <div class="box t" id="hTimeBox">TIEMPO<b id="hTime">150</b></div>
+    <div class="box g">RÉCORD<b id="hBest">0</b></div>
+  </div>
+  <div class="wrap" id="wrap">
+    <canvas id="cv" width="960" height="1080"></canvas>
+    <div class="overlay" id="ovStart">
+      <div class="big">🏝️</div><h2>ISLAS NEÓN</h2>
+      <p>Cada isla tiene un número: es la <b>cantidad de puentes</b> que tienen que salir de ella.<br>
+      Tendé puentes <b>horizontales o verticales</b> entre islas vecinas: <b>uno o dos</b> por par, y <b>nunca se pueden cruzar</b>.<br>
+      Al final, <b>todas las islas tienen que quedar unidas</b> en un solo archipiélago. Las islas completas se ponen <b style="color:#39ff9e">verdes</b>, las pasadas, <b style="color:#ff4d5e">rojas</b>.<br>
+      Corrés <b>contra reloj</b>: cada mapa resuelto te devuelve tiempo. Resolvelo antes del <b style="color:#ffd23b">tiempo par</b> y sin pistas para un <b style="color:#ff2bd6">PERFECTO</b> (racha hasta x5). Las islas <b style="color:#ffd23b">doradas ★</b> dan segundos extra al completarlas.</p>
+      <button class="btn" id="btnStart">¡A TENDER PUENTES!</button>
+    </div>
+    <div class="overlay hidden" id="ovEnd">
+      <div class="big">⌛</div><h2>¡SE ACABÓ EL TIEMPO!</h2>
+      <p id="endText"></p>
+      <button class="btn" id="btnAgain">OTRA VEZ</button>
+    </div>
+    <div class="overlay hidden" id="ovPause">
+      <div class="big">⏸️</div><h2>PAUSA</h2>
+      <p>El mapa queda tapado mientras pensás 😉</p>
+      <button class="btn" id="btnResume">SEGUIR</button>
+    </div>
+  </div>
+  <div class="tools">
+    <button class="tool" id="tUndo" disabled>↩️ DESHACER<small>Z · último puente</small></button>
+    <button class="tool" id="tHint" disabled>💡 PISTA <span id="nHint">3</span><small>H · pone un puente</small></button>
+    <button class="tool" id="tClear" disabled>🧽 BORRAR<small>R · todo de nuevo</small></button>
+  </div>
+  <div class="hint">Táctil / mouse: <b>arrastrá</b> desde una isla hacia su vecina (o tocá una isla y después la otra). Cada vez suma un puente: 1 → 2 → ninguno. Tocar un puente también lo cambia.<br>Teclado: <b>flechas</b> mueven el cursor, <b>WASD</b> tienden un puente desde la isla elegida, <b>Z</b> deshacer, <b>H</b> pista, <b>R</b> borrar, <b>P</b> pausa.</div>
+</div>
+<script>
+(() => {
+  const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+  const W = 480, H = 540, BOARD = 480;
+  ctx.scale(cv.width / W, cv.height / H);
+  const BEST_KEY = "islas-neon-best";
+  const TAU = Math.PI * 2;
+  const $ = id => document.getElementById(id);
+  const hScore = $("hScore"), hLevel = $("hLevel"), hTime = $("hTime"), hTimeBox = $("hTimeBox"), hBest = $("hBest");
+  const ovStart = $("ovStart"), ovEnd = $("ovEnd"), ovPause = $("ovPause"), endText = $("endText");
+  const tUndo = $("tUndo"), tHint = $("tHint"), tClear = $("tClear"), nHint = $("nHint");
+
+  let best = 0;
+  try { best = parseInt(localStorage.getItem(BEST_KEY)) || 0; } catch (e) {}
+  hBest.textContent = best;
+
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const randi = (a, b) => Math.floor(rand(a, b + 1));
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]]; // arriba, derecha, abajo, izquierda (dx, dy)
+
+  // ---------- audio ----------
+  let actx = null;
+  function ensureAudio() {
+    if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { actx = null; } }
+    if (actx && actx.state === "suspended") actx.resume();
+  }
+  function beep(f, d = 0.08, type = "square", v = 0.05, slide = 0, delay = 0) {
+    if (!actx) return;
+    try {
+      const t = actx.currentTime + delay, o = actx.createOscillator(), g = actx.createGain();
+      o.type = type; o.frequency.setValueAtTime(f, t);
+      if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f + slide), t + d);
+      g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + d + 0.02);
+    } catch (e) {}
+  }
+  const vib = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
+  const sBridge = n => beep(n === 2 ? 660 : n === 1 ? 520 : 300, 0.07, "triangle", 0.05, n ? 140 : -100);
+  const sBlock = () => { beep(140, 0.16, "sawtooth", 0.05, -60); vib(40); };
+  const sIsland = () => beep(880, 0.08, "sine", 0.04, 220);
+  const sGold = () => { beep(990, 0.09, "sine", 0.05, 300); beep(1320, 0.12, "sine", 0.04, 200, 0.08); };
+  const sSelect = () => beep(420, 0.04, "sine", 0.03);
+  function sWin(perfect) {
+    const notes = perfect ? [523, 659, 784, 1047, 1319] : [523, 659, 784, 1047];
+    notes.forEach((f, i) => beep(f, 0.13, "triangle", 0.05, 0, i * 0.08));
+  }
+  const sOver = () => [440, 349, 262, 196].forEach((f, i) => beep(f, 0.2, "sawtooth", 0.04, 0, i * 0.14));
+
+  // ---------- estado ----------
+  let state = "start"; // start | play | won | over | pause
+  let level = 1, score = 0, timeLeft = 150, streak = 0;
+  let hints = 3, usedHint = false, elapsed = 0, par = 40;
+  let N = 7, cell = 60, pad = 34, rIsl = 20;
+  let islands = [];   // {r, c, num, gold, goldPaid, done, pulse}
+  let grid = [];      // grid[r][c] = índice de isla o -1
+  let nbr = [];       // nbr[i][d] = isla vecina en dirección d o -1
+  let sol = new Map();   // clave "a-b" -> cantidad
+  let br = new Map();    // puentes del jugador
+  let history = [];
+  let sel = -1, cursor = 0, cursorOn = false;
+  let drag = null; // {from, x, y, to}
+  let particles = [], floaters = [], flash = null, msg = "", msgT = 0, wonT = 0, shake = 0;
+
+  const key = (a, b) => a < b ? a + "-" + b : b + "-" + a;
+  const px = c => pad + c * cell;
+  const py = r => pad + r * cell;
+
+  // ---------- generación ----------
+  function generate(n, target) {
+    let bestTry = null;
+    for (let attempt = 0; attempt < 60; attempt++) {
+      const g = Array.from({ length: n }, () => Array(n).fill(-1));
+      const occ = Array.from({ length: n }, () => Array(n).fill(0)); // 1 horizontal, 2 vertical
+      const isl = [], bridges = new Map();
+      const r0 = randi(0, n - 1), c0 = randi(0, n - 1);
+      g[r0][c0] = 0; isl.push({ r: r0, c: c0 });
+      let tries = 0;
+      while (isl.length < target && tries < 3000) {
+        tries++;
+        const i = Math.floor(Math.random() * isl.length), from = isl[i];
+        const d = randi(0, 3), [dx, dy] = DIRS[d];
+        const dist = randi(2, Math.max(2, Math.min(n - 1, 4 + Math.floor(n / 4))));
+        const r2 = from.r + dy * dist, c2 = from.c + dx * dist;
+        if (r2 < 0 || r2 >= n || c2 < 0 || c2 >= n) continue;
+        if (g[r2][c2] >= 0 || occ[r2][c2]) continue;
+        let ok = true;
+        for (let k = 1; k < dist; k++) { const rr = from.r + dy * k, cc = from.c + dx * k; if (g[rr][cc] >= 0 || occ[rr][cc]) { ok = false; break; } }
+        if (!ok) continue;
+        const adj = DIRS.some(([ex, ey]) => { const rr = r2 + ey, cc = c2 + ex; return rr >= 0 && rr < n && cc >= 0 && cc < n && g[rr][cc] >= 0; });
+        if (adj) continue;
+        const j = isl.length; isl.push({ r: r2, c: c2 }); g[r2][c2] = j;
+        for (let k = 1; k < dist; k++) occ[from.r + dy * k][from.c + dx * k] = dx ? 1 : 2;
+        bridges.set(key(i, j), Math.random() < 0.38 ? 2 : 1);
+      }
+      // bucles extra: conectar islas que se ven y no tienen puente
+      for (let t = 0; t < isl.length * 2; t++) {
+        const i = Math.floor(Math.random() * isl.length), d = randi(0, 3), [dx, dy] = DIRS[d];
+        let r = isl[i].r + dy, c = isl[i].c + dx, j = -1;
+        const path = [];
+        while (r >= 0 && r < n && c >= 0 && c < n) {
+          if (g[r][c] >= 0) { j = g[r][c]; break; }
+          if (occ[r][c]) break;
+          path.push([r, c]); r += dy; c += dx;
+        }
+        if (j < 0 || path.length === 0 || bridges.has(key(i, j))) continue;
+        if (Math.random() < 0.55) {
+          path.forEach(([rr, cc]) => occ[rr][cc] = dx ? 1 : 2);
+          bridges.set(key(i, j), Math.random() < 0.3 ? 2 : 1);
+        }
+      }
+      // algún puente simple pasa a doble
+      bridges.forEach((v, k) => { if (v === 1 && Math.random() < 0.12) bridges.set(k, 2); });
+      if (!bestTry || isl.length > bestTry.isl.length) bestTry = { g, isl, bridges };
+      if (isl.length >= target) break;
+    }
+    return bestTry;
+  }
+
+  function setupLevel() {
+    N = Math.min(7 + Math.floor((level - 1) / 2), 11);
+    const target = Math.min(Math.round(N * N * 0.2) + (level % 2) + Math.floor(level / 3), Math.round(N * N * 0.27));
+    const g = generate(N, target);
+    grid = g.g.map(row => row.map(v => v >= 0 ? v : -1));
+    islands = g.isl.map(o => ({ r: o.r, c: o.c, num: 0, gold: false, goldPaid: false, done: false, pulse: 0 }));
+    sol = g.bridges;
+    sol.forEach((v, k) => { const [a, b] = k.split("-").map(Number); islands[a].num += v; islands[b].num += v; });
+    if (level >= 3) {
+      const golds = level >= 7 ? 2 : 1;
+      for (let k = 0; k < golds; k++) {
+        const big = islands.filter(o => !o.gold && o.num >= 3);
+        pick(big.length ? big : islands.filter(o => !o.gold)).gold = true;
+      }
+    }
+    // vecinos
+    nbr = islands.map(o => DIRS.map(([dx, dy]) => {
+      let r = o.r + dy, c = o.c + dx;
+      while (r >= 0 && r < N && c >= 0 && c < N) { if (grid[r][c] >= 0) return grid[r][c]; r += dy; c += dx; }
+      return -1;
+    }));
+    cell = (BOARD - 2 * 34) / (N - 1); pad = 34;
+    rIsl = Math.min(cell * 0.4, 21);
+    br = new Map(); history = []; sel = -1; drag = null;
+    cursor = 0; usedHint = false; elapsed = 0;
+    par = Math.round(islands.length * 3.4 + 6);
+    msg = "Mapa " + level + " · " + islands.length + " islas · par " + par + " s"; msgT = 2.5;
+    updateHud(); refreshTools();
+  }
+
+  // ---------- reglas ----------
+  function degree(i) {
+    let s = 0;
+    nbr[i].forEach(j => { if (j >= 0) s += br.get(key(i, j)) || 0; });
+    return s;
+  }
+  function crosses(a, b) {
+    const A = islands[a], B = islands[b];
+    const horiz = A.r === B.r;
+    for (const [k, v] of br) {
+      if (!v) continue;
+      const [p, q] = k.split("-").map(Number);
+      const P = islands[p], Q = islands[q];
+      const h2 = P.r === Q.r;
+      if (horiz === h2) continue;
+      if (horiz) {
+        const c1 = Math.min(A.c, B.c), c2 = Math.max(A.c, B.c), r1 = Math.min(P.r, Q.r), r2 = Math.max(P.r, Q.r);
+        if (P.c > c1 && P.c < c2 && A.r > r1 && A.r < r2) return k;
+      } else {
+        const r1 = Math.min(A.r, B.r), r2 = Math.max(A.r, B.r), c1 = Math.min(P.c, Q.c), c2 = Math.max(P.c, Q.c);
+        if (P.r > r1 && P.r < r2 && A.c > c1 && A.c < c2) return k;
+      }
+    }
+    return null;
+  }
+  function connected() {
+    const seen = new Set([0]), st = [0];
+    while (st.length) {
+      const i = st.pop();
+      nbr[i].forEach(j => { if (j >= 0 && !seen.has(j) && (br.get(key(i, j)) || 0) > 0) { seen.add(j); st.push(j); } });
+    }
+    return seen.size === islands.length;
+  }
+  function areNbrs(a, b) { return nbr[a].includes(b); }
+
+  function cycleBridge(a, b, record = true) {
+    if (state !== "play" || a === b || !areNbrs(a, b)) return false;
+    const k = key(a, b), cur = br.get(k) || 0, next = (cur + 1) % 3;
+    if (cur === 0) {
+      const x = crosses(a, b);
+      if (x) {
+        const [p, q] = x.split("-").map(Number);
+        flash = { a, b, p, q, t: 0.5 }; sBlock(); shake = 0.25;
+        msg = "¡Los puentes no se pueden cruzar!"; msgT = 1.6;
+        return false;
+      }
+    }
+    if (record) history.push([k, cur]);
+    if (next) br.set(k, next); else br.delete(k);
+    sBridge(next);
+    const A = islands[a], B = islands[b];
+    burst((px(A.c) + px(B.c)) / 2, (py(A.r) + py(B.r)) / 2, next ? "#27e8ff" : "#7fa6c8", next ? 8 : 4);
+    afterChange();
+    return true;
+  }
+
+  function afterChange() {
+    let allOk = true;
+    islands.forEach((o, i) => {
+      const d = degree(i), was = o.done;
+      o.done = d === o.num;
+      if (!o.done) allOk = false;
+      if (o.done && !was) {
+        o.pulse = 1; sIsland();
+        if (o.gold && !o.goldPaid) {
+          o.goldPaid = true; timeLeft += 6; score += 50 * level; sGold();
+          floaters.push({ x: px(o.c), y: py(o.r) - 26, t: 1.2, text: "+6 s ★", col: "#ffd23b" });
+          burst(px(o.c), py(o.r), "#ffd23b", 18);
+        }
+      }
+    });
+    refreshTools(); updateHud();
+    if (allOk) {
+      if (connected()) win();
+      else { msg = "¡Números listos, pero falta unir todo el archipiélago!"; msgT = 2.4; beep(300, 0.12, "square", 0.04, 80); }
+    }
+  }
+
+  function win() {
+    state = "won"; wonT = 0;
+    const perfect = elapsed <= par && !usedHint;
+    if (perfect) streak = Math.min(streak + 1, 5); else streak = 0;
+    const mult = perfect ? Math.max(1, streak) : 1;
+    const base = islands.length * 20 + level * 30;
+    const tb = Math.max(0, Math.round((par - elapsed) * 4));
+    const gain = (base + tb) * mult;
+    score += gain;
+    const bonusT = Math.round(18 + islands.length * 1.6 + (perfect ? 8 : 0));
+    timeLeft += bonusT;
+    sWin(perfect); vib([30, 40, 30]);
+    msg = (perfect ? "¡PERFECTO! x" + mult + " · " : "¡ARCHIPIÉLAGO UNIDO! · ") + "+" + gain + " pts · +" + bonusT + " s"; msgT = 3;
+    islands.forEach(o => burst(px(o.c), py(o.r), perfect ? "#ff2bd6" : "#39ff9e", 6));
+    if (perfect) floaters.push({ x: W / 2, y: BOARD / 2, t: 1.6, text: "PERFECTO x" + mult, col: "#ff2bd6", big: true });
+    saveBest(); updateHud(); refreshTools();
+  }
+
+  function saveBest() {
+    if (score > best) { best = score; try { localStorage.setItem(BEST_KEY, best); } catch (e) {} }
+    hBest.textContent = best;
+  }
+
+  function undo() {
+    if (state !== "play" || !history.length) return;
+    const [k, prev] = history.pop();
+    if (prev) br.set(k, prev); else br.delete(k);
+    beep(360, 0.06, "triangle", 0.04, -120);
+    afterChange();
+  }
+  function clearAll() {
+    if (state !== "play" || !br.size) return;
+    br.forEach((v, k) => history.push([k, v]));
+    // guardamos como lote: deshacer de a uno igual sirve
+    br = new Map(); beep(250, 0.15, "sawtooth", 0.04, -120);
+    islands.forEach(o => o.done = false);
+    afterChange();
+  }
+  function hint() {
+    if (state !== "play" || hints <= 0) return;
+    // 1) sacar un puente que sobra respecto de la solución; 2) poner uno que falta
+    const wrong = [...br.keys()].filter(k => (sol.get(k) || 0) !== br.get(k));
+    const missing = [...sol.keys()].filter(k => (br.get(k) || 0) !== sol.get(k));
+    let k = null;
+    const extra = wrong.filter(k2 => !sol.has(k2));
+    if (extra.length) k = pick(extra);
+    else if (missing.length) {
+      // preferir los que no requieren borrar otros
+      const free = missing.filter(k2 => { const [a, b] = k2.split("-").map(Number); return (br.get(k2) || 0) > 0 || !crosses(a, b); });
+      k = pick(free.length ? free : missing);
+    }
+    if (!k) return;
+    hints--; usedHint = true;
+    const [a, b] = k.split("-").map(Number);
+    history.push([k, br.get(k) || 0]);
+    const target = sol.get(k) || 0;
+    if (target) {
+      let x;
+      while ((br.get(k) || 0) === 0 && (x = crosses(a, b))) { history.push([x, br.get(x)]); br.delete(x); }
+      br.set(k, target);
+    } else br.delete(k);
+    const A = islands[a], B = islands[b];
+    flash = { a, b, t: 0.9, good: true };
+    burst((px(A.c) + px(B.c)) / 2, (py(A.r) + py(B.r)) / 2, "#ffd23b", 14);
+    beep(740, 0.1, "sine", 0.05, 200);
+    msg = target ? "Pista: " + (target === 2 ? "puente doble" : "puente simple") + " acá" : "Pista: ese puente sobraba"; msgT = 1.8;
+    afterChange();
+  }
+
+  // ---------- partículas ----------
+  function burst(x, y, col, n) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * TAU, s = rand(40, 160);
+      particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, t: rand(0.4, 0.8), col });
+    }
+  }
+
+  // ---------- HUD ----------
+  function updateHud() {
+    hScore.textContent = score; hLevel.textContent = level;
+    hTime.textContent = Math.max(0, Math.ceil(timeLeft));
+    hTimeBox.classList.toggle("low", timeLeft <= 15 && state === "play");
+    nHint.textContent = hints;
+  }
+  function refreshTools() {
+    const on = state === "play";
+    tUndo.disabled = !on || !history.length;
+    tHint.disabled = !on || hints <= 0;
+    tClear.disabled = !on || !br.size;
+  }
+
+  // ---------- flujo ----------
+  function startGame() {
+    ensureAudio();
+    level = 1; score = 0; timeLeft = 150; streak = 0; hints = 3;
+    particles = []; floaters = [];
+    state = "play"; setupLevel();
+    ovStart.classList.add("hidden"); ovEnd.classList.add("hidden");
+    beep(440, 0.08, "triangle", 0.05, 200); beep(660, 0.1, "triangle", 0.05, 200, 0.08);
+  }
+  function nextLevel() {
+    level++;
+    if (level % 3 === 0) { hints = Math.min(hints + 1, 5); }
+    state = "play"; setupLevel();
+  }
+  function gameOver() {
+    state = "over"; saveBest(); sOver(); vib(200);
+    const record = score >= best && score > 0;
+    endText.innerHTML = "Llegaste al <b>mapa " + level + "</b> con <b style='color:#27e8ff'>" + score + "</b> puntos." +
+      (record ? "<br><b style='color:#ffd23b'>¡NUEVO RÉCORD!</b>" : "<br>Récord: <b style='color:#ffd23b'>" + best + "</b>");
+    ovEnd.classList.remove("hidden");
+    updateHud(); refreshTools();
+  }
+  function togglePause() {
+    if (state === "play") { state = "pause"; ovPause.classList.remove("hidden"); }
+    else if (state === "pause") { state = "play"; ovPause.classList.add("hidden"); }
+    refreshTools();
+  }
+
+  // ---------- input ----------
+  function toLocal(e) {
+    const r = cv.getBoundingClientRect();
+    return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H };
+  }
+  function islandAt(x, y) {
+    let bi = -1, bd = Math.max(rIsl + 8, cell * 0.48);
+    islands.forEach((o, i) => { const d = Math.hypot(px(o.c) - x, py(o.r) - y); if (d < bd) { bd = d; bi = i; } });
+    return bi;
+  }
+  function bridgeAt(x, y) {
+    let bk = null, bd = 14;
+    const test = (a, b, k) => {
+      const A = islands[a], B = islands[b];
+      const x1 = px(A.c), y1 = py(A.r), x2 = px(B.c), y2 = py(B.r);
+      let d;
+      if (y1 === y2) d = (x > Math.min(x1, x2) + rIsl && x < Math.max(x1, x2) - rIsl) ? Math.abs(y - y1) : 1e9;
+      else d = (y > Math.min(y1, y2) + rIsl && y < Math.max(y1, y2) - rIsl) ? Math.abs(x - x1) : 1e9;
+      if (d < bd) { bd = d; bk = k; }
+    };
+    br.forEach((v, k) => { const [a, b] = k.split("-").map(Number); test(a, b, k); });
+    return bk;
+  }
+  function dirTarget(i, dx, dy) {
+    if (Math.abs(dx) < cell * 0.3 && Math.abs(dy) < cell * 0.3) return -1;
+    const d = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : (dy > 0 ? 2 : 0);
+    return nbr[i][d];
+  }
+
+  cv.addEventListener("pointerdown", e => {
+    ensureAudio();
+    if (state !== "play") return;
+    e.preventDefault();
+    try { cv.setPointerCapture(e.pointerId); } catch (er) {}
+    cursorOn = false;
+    const p = toLocal(e), i = islandAt(p.x, p.y);
+    if (i >= 0) { drag = { from: i, x0: p.x, y0: p.y, x: p.x, y: p.y, to: -1, moved: false }; return; }
+    const k = bridgeAt(p.x, p.y);
+    if (k) { const [a, b] = k.split("-").map(Number); cycleBridge(a, b); sel = -1; return; }
+    sel = -1;
+  });
+  cv.addEventListener("pointermove", e => {
+    if (!drag) return;
+    const p = toLocal(e);
+    drag.x = p.x; drag.y = p.y;
+    const dx = p.x - drag.x0, dy = p.y - drag.y0;
+    if (Math.hypot(dx, dy) > 10) drag.moved = true;
+    drag.to = dirTarget(drag.from, dx, dy);
+  });
+  function endDrag() {
+    if (!drag) return;
+    const d = drag; drag = null;
+    if (state !== "play") return;
+    if (d.to >= 0) { cycleBridge(d.from, d.to); sel = -1; return; }
+    if (!d.moved) {
+      if (sel >= 0 && sel !== d.from && areNbrs(sel, d.from)) { cycleBridge(sel, d.from); sel = -1; }
+      else if (sel === d.from) sel = -1;
+      else { sel = d.from; sSelect(); }
+    }
+  }
+  cv.addEventListener("pointerup", endDrag);
+  cv.addEventListener("pointercancel", () => { drag = null; });
+
+  function moveCursor(d) {
+    if (!cursorOn) { cursorOn = true; if (sel >= 0) cursor = sel; return; }
+    let j = nbr[cursor][d];
+    if (j < 0) {
+      // buscar la isla más cercana en ese semiplano
+      const [dx, dy] = DIRS[d], o = islands[cursor];
+      let bd = 1e9;
+      islands.forEach((q, k) => {
+        const ex = q.c - o.c, ey = q.r - o.r, along = ex * dx + ey * dy;
+        if (along <= 0) return;
+        const side = Math.abs(ex * dy) + Math.abs(ey * dx);
+        const sc = along + side * 1.6;
+        if (sc < bd) { bd = sc; j = k; }
+      });
+    }
+    if (j >= 0) { cursor = j; sSelect(); }
+  }
+
+  document.addEventListener("keydown", e => {
+    const k = e.key.toLowerCase();
+    if ((k === "enter" || k === " ") && (state === "start" || state === "over")) { e.preventDefault(); startGame(); return; }
+    if (k === "p" || k === "escape") { if (state === "play" || state === "pause") { e.preventDefault(); togglePause(); } return; }
+    if (state !== "play") return;
+    const arrows = { arrowup: 0, arrowright: 1, arrowdown: 2, arrowleft: 3 };
+    const wasd = { w: 0, d: 1, s: 2, a: 3 };
+    if (k in arrows) { e.preventDefault(); moveCursor(arrows[k]); return; }
+    if (k in wasd) {
+      e.preventDefault();
+      if (!cursorOn) { cursorOn = true; if (sel >= 0) cursor = sel; }
+      const j = nbr[cursor][wasd[k]];
+      if (j >= 0) cycleBridge(cursor, j); else sBlock();
+      return;
+    }
+    if (k === "z") undo();
+    else if (k === "h") hint();
+    else if (k === "r") clearAll();
+  });
+
+  $("btnStart").addEventListener("click", startGame);
+  $("btnAgain").addEventListener("click", startGame);
+  $("btnResume").addEventListener("click", togglePause);
+  tUndo.addEventListener("click", undo);
+  tHint.addEventListener("click", hint);
+  tClear.addEventListener("click", clearAll);
+  document.addEventListener("visibilitychange", () => { if (document.hidden && state === "play") togglePause(); });
+
+  // ---------- dibujo ----------
+  function glowLine(x1, y1, x2, y2, col, w, blur) {
+    ctx.save();
+    ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = "round";
+    ctx.shadowColor = col; ctx.shadowBlur = blur;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    ctx.restore();
+  }
+  function drawBridge(a, b, n, col, alpha = 1) {
+    const A = islands[a], B = islands[b];
+    let x1 = px(A.c), y1 = py(A.r), x2 = px(B.c), y2 = py(B.r);
+    const horiz = y1 === y2, s = horiz ? Math.sign(x2 - x1) : Math.sign(y2 - y1);
+    if (horiz) { x1 += s * rIsl; x2 -= s * rIsl; } else { y1 += s * rIsl; y2 -= s * rIsl; }
+    ctx.globalAlpha = alpha;
+    const w = Math.max(2.5, rIsl * 0.18);
+    if (n === 1) glowLine(x1, y1, x2, y2, col, w, 12);
+    else {
+      const o = Math.max(3.5, rIsl * 0.24);
+      if (horiz) { glowLine(x1, y1 - o, x2, y2 - o, col, w, 10); glowLine(x1, y1 + o, x2, y2 + o, col, w, 10); }
+      else { glowLine(x1 - o, y1, x2 - o, y2, col, w, 10); glowLine(x1 + o, y1, x2 + o, y2, col, w, 10); }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  let time = 0;
+  function draw() {
+    ctx.save();
+    ctx.clearRect(0, 0, W, H);
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, "#050a1c"); bg.addColorStop(1, "#04060f");
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    if (shake > 0) ctx.translate(rand(-3, 3) * shake * 4, rand(-3, 3) * shake * 4);
+
+    // olas de fondo
+    ctx.strokeStyle = "rgba(39,232,255,0.05)"; ctx.lineWidth = 1.2;
+    for (let k = 0; k < 9; k++) {
+      ctx.beginPath();
+      const yb = 30 + k * 56;
+      for (let x = 0; x <= W; x += 12) {
+        const y = yb + Math.sin(x * 0.03 + time * 0.8 + k) * 4;
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+    if (state === "start" || !islands.length) { ctx.restore(); return; }
+
+    // grilla de puntos
+    ctx.fillStyle = "rgba(127,166,200,0.14)";
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (grid[r][c] < 0) { ctx.beginPath(); ctx.arc(px(c), py(r), 1.6, 0, TAU); ctx.fill(); }
+
+    if (state === "pause") {
+      ctx.fillStyle = "rgba(5,8,19,0.9)"; ctx.fillRect(0, 0, W, H); ctx.restore(); return;
+    }
+
+    // vista previa del arrastre / selección
+    if (drag && drag.to >= 0) {
+      const cur = br.get(key(drag.from, drag.to)) || 0;
+      const blocked = cur === 0 && crosses(drag.from, drag.to);
+      drawBridge(drag.from, drag.to, cur === 2 ? 1 : cur + 1, blocked ? "#ff4d5e" : "#ffffff", 0.35);
+    }
+    if (sel >= 0) {
+      nbr[sel].forEach(j => { if (j >= 0) { const o = islands[j]; ctx.strokeStyle = "rgba(255,43,214,0.45)"; ctx.setLineDash([4, 5]); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(px(o.c), py(o.r), rIsl + 6, 0, TAU); ctx.stroke(); ctx.setLineDash([]); } });
+    }
+
+    // puentes
+    const winGlow = state === "won";
+    br.forEach((v, k) => {
+      const [a, b] = k.split("-").map(Number);
+      let col = winGlow ? "#39ff9e" : "#27e8ff";
+      if (flash && flash.p !== undefined && key(flash.p, flash.q) === k) col = "#ff4d5e";
+      if (flash && flash.good && key(flash.a, flash.b) === k) col = "#ffd23b";
+      drawBridge(a, b, v, col);
+    });
+    if (flash && !flash.good && flash.p !== undefined) drawBridge(flash.a, flash.b, 1, "#ff4d5e", Math.min(1, flash.t * 2) * 0.6);
+
+    // islas
+    islands.forEach((o, i) => {
+      const x = px(o.c), y = py(o.r), d = degree(i);
+      let col = d === o.num ? "#39ff9e" : d > o.num ? "#ff4d5e" : (o.gold ? "#ffd23b" : "#27e8ff");
+      if (winGlow) col = "#39ff9e";
+      const pr = rIsl * (1 + o.pulse * 0.25);
+      ctx.save();
+      ctx.shadowColor = col; ctx.shadowBlur = d === o.num ? 18 : 10;
+      ctx.fillStyle = "#0a1230";
+      ctx.beginPath(); ctx.arc(x, y, pr, 0, TAU); ctx.fill();
+      ctx.lineWidth = Math.max(2.2, rIsl * 0.14); ctx.strokeStyle = col; ctx.stroke();
+      ctx.restore();
+      if (o.gold && !o.goldPaid) {
+        ctx.strokeStyle = "rgba(255,210,59," + (0.45 + 0.35 * Math.sin(time * 4)) + ")"; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(x, y, pr + 4, 0, TAU); ctx.stroke();
+        ctx.fillStyle = "#ffd23b"; ctx.font = "bold " + Math.round(rIsl * 0.6) + "px Segoe UI, sans-serif";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText("★", x + pr * 0.85, y - pr * 0.85);
+      }
+      ctx.fillStyle = col === "#27e8ff" ? "#e8f6ff" : col;
+      ctx.font = "900 " + Math.round(rIsl * 1.05) + "px Segoe UI, system-ui, sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(o.num, x, y + 1);
+      if (i === sel || (cursorOn && i === cursor)) {
+        ctx.strokeStyle = "#ff2bd6"; ctx.lineWidth = 2.5; ctx.shadowColor = "#ff2bd6"; ctx.shadowBlur = 10;
+        ctx.beginPath(); ctx.arc(x, y, pr + 5 + Math.sin(time * 6) * 1.5, 0, TAU); ctx.stroke(); ctx.shadowBlur = 0;
+      }
+    });
+
+    // partículas
+    particles.forEach(p => { ctx.globalAlpha = Math.max(0, p.t / 0.8); ctx.fillStyle = p.col; ctx.fillRect(p.x - 1.5, p.y - 1.5, 3, 3); });
+    ctx.globalAlpha = 1;
+    floaters.forEach(f => {
+      ctx.globalAlpha = Math.min(1, f.t); ctx.fillStyle = f.col;
+      ctx.font = "900 " + (f.big ? 38 : 16) + "px Segoe UI, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.shadowColor = f.col; ctx.shadowBlur = 14; ctx.fillText(f.text, f.x, f.y); ctx.shadowBlur = 0;
+    });
+    ctx.globalAlpha = 1;
+
+    // franja inferior
+    ctx.fillStyle = "rgba(20,28,58,0.6)"; ctx.fillRect(0, BOARD, W, H - BOARD);
+    ctx.strokeStyle = "rgba(138,75,255,0.35)"; ctx.beginPath(); ctx.moveTo(0, BOARD); ctx.lineTo(W, BOARD); ctx.stroke();
+    const done = islands.filter(o => o.done).length;
+    ctx.textBaseline = "middle"; ctx.textAlign = "left"; ctx.font = "700 13px Segoe UI, sans-serif";
+    ctx.fillStyle = "#7fa6c8"; ctx.fillText("ISLAS", 14, BOARD + 20);
+    ctx.fillStyle = "#39ff9e"; ctx.font = "900 17px Segoe UI, sans-serif"; ctx.fillText(done + "/" + islands.length, 14, BOARD + 40);
+    // barra par
+    const bx = 100, bw = 230, by = BOARD + 34;
+    ctx.fillStyle = "rgba(127,166,200,0.15)"; ctx.fillRect(bx, by, bw, 8);
+    const f = Math.min(1, elapsed / par);
+    ctx.fillStyle = elapsed <= par ? "#ffd23b" : "#7fa6c8"; ctx.fillRect(bx, by, bw * (1 - f), 8);
+    ctx.font = "700 12px Segoe UI, sans-serif"; ctx.fillStyle = "#7fa6c8";
+    ctx.fillText(elapsed <= par && !usedHint ? "PAR " + Math.ceil(par - elapsed) + " s" : (usedHint ? "CON PISTA" : "PAR SUPERADO"), bx, BOARD + 20);
+    ctx.textAlign = "right"; ctx.fillStyle = "#7fa6c8"; ctx.fillText("RACHA", W - 14, BOARD + 20);
+    ctx.fillStyle = "#ff2bd6"; ctx.font = "900 17px Segoe UI, sans-serif"; ctx.fillText("x" + Math.max(1, streak), W - 14, BOARD + 40);
+
+    if (msgT > 0 && msg) {
+      ctx.globalAlpha = Math.min(1, msgT * 2);
+      ctx.font = "800 15px Segoe UI, sans-serif"; ctx.textAlign = "center";
+      let fs = 15;
+      while (ctx.measureText(msg).width > W - 30 && fs > 10) { fs--; ctx.font = "800 " + fs + "px Segoe UI, sans-serif"; }
+      ctx.fillStyle = "#0b1230"; ctx.fillRect(0, BOARD + 1, W, H - BOARD - 1);
+      ctx.fillStyle = "#e8f6ff"; ctx.shadowColor = "#27e8ff"; ctx.shadowBlur = 8;
+      ctx.fillText(msg, W / 2, BOARD + (H - BOARD) / 2); ctx.shadowBlur = 0;
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+  }
+
+  // ---------- loop ----------
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now; time += dt;
+    if (state === "play") {
+      timeLeft -= dt; elapsed += dt;
+      if (timeLeft <= 0) { timeLeft = 0; gameOver(); }
+      if (Math.floor(timeLeft + dt) !== Math.floor(timeLeft)) {
+        updateHud();
+        if (timeLeft <= 10 && timeLeft > 0) beep(880, 0.04, "square", 0.03);
+      }
+    } else if (state === "won") {
+      wonT += dt;
+      if (wonT > 1.7) nextLevel();
+    }
+    if (msgT > 0) msgT -= dt;
+    if (shake > 0) shake -= dt;
+    if (flash) { flash.t -= dt; if (flash.t <= 0) flash = null; }
+    islands.forEach(o => { if (o.pulse > 0) o.pulse = Math.max(0, o.pulse - dt * 3); });
+    particles.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.94; p.vy *= 0.94; p.t -= dt; });
+    particles = particles.filter(p => p.t > 0);
+    floaters.forEach(f => { f.y -= 22 * dt; f.t -= dt; });
+    floaters = floaters.filter(f => f.t > 0);
+    draw();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

@@ -991,6 +991,13 @@
       desc: "El clásico juego del Molino contra la CPU: cada uno tiene 9 fichas. Primero las ponen por turnos, después las mueven por las líneas a un punto vecino libre. Armá tres en línea para hacer MOLINO y sacale una ficha al rival (las que están en un molino quedan protegidas). Con sólo 3 fichas podés volar a cualquier punto. Ganás si dejás a la CPU con 2 fichas o encerrada sin movidas. Tres dificultades (x1, x2, x3), racha de victorias que multiplica hasta x5, PERFECTO si ganás sin perder fichas, 3 pistas por partida y récord guardado.",
       controles: "Tocá un punto libre para poner ficha; para mover tocá tu ficha y después el destino (o arrastrala). Con molino, tocá la ficha rosa a sacar. Teclado: flechas mueven el cursor, Enter / espacio eligen, Esc suelta, H pista",
       fecha: "2026-12-01", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
+    },
+    {
+      id: "islas-neon", titulo: "Islas Neón", archivo: "islas-neon.html",
+      emoji: "🏝️", categoria: "logica", tags: ["islas", "puentes", "hashi", "hashiwokakero", "lógica", "contrarreloj", "combo", "un jugador"],
+      desc: "Un archipiélago de luz para unir con puentes: cada isla dice cuántos puentes tienen que salir de ella. Tendelos horizontales o verticales, de a uno o dos por par, sin que se crucen nunca, y dejá todas las islas conectadas. Mapas generados al azar y cada vez más grandes, contra reloj: cada mapa resuelto te devuelve tiempo. Terminalo antes del tiempo par y sin pistas para un PERFECTO (racha hasta x5); las islas doradas dan segundos extra. Deshacer, pistas, borrar y récord guardado.",
+      controles: "Arrastrá desde una isla hacia su vecina (o tocá una y después la otra): 1 → 2 → ningún puente. Tocar un puente también lo cambia. Teclado: flechas mueven el cursor, WASD tienden puente, Z deshacer, H pista, R borrar, P pausa",
+      fecha: "2026-12-02", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
     }
   ];
 
