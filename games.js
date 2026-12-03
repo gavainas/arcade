@@ -998,6 +998,13 @@
       desc: "Un archipiélago de luz para unir con puentes: cada isla dice cuántos puentes tienen que salir de ella. Tendelos horizontales o verticales, de a uno o dos por par, sin que se crucen nunca, y dejá todas las islas conectadas. Mapas generados al azar y cada vez más grandes, contra reloj: cada mapa resuelto te devuelve tiempo. Terminalo antes del tiempo par y sin pistas para un PERFECTO (racha hasta x5); las islas doradas dan segundos extra. Deshacer, pistas, borrar y récord guardado.",
       controles: "Arrastrá desde una isla hacia su vecina (o tocá una y después la otra): 1 → 2 → ningún puente. Tocar un puente también lo cambia. Teclado: flechas mueven el cursor, WASD tienden puente, Z deshacer, H pista, R borrar, P pausa",
       fecha: "2026-12-02", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
+    },
+    {
+      id: "faro-neon", titulo: "Faro Neón", archivo: "faro-neon.html",
+      emoji: "🗼", categoria: "reflejos", tags: ["faro", "barcos", "haz de luz", "rocas", "piratas", "noche", "combo", "un jugador"],
+      desc: "Sos el farero en una noche cerrada: girá el haz de luz para guiar a los barcos hasta el puerto. Un barco iluminado ve las rocas, las esquiva y navega rápido; a oscuras va lento, a ciegas y se pone nervioso hasta entrar en pánico. Si choca perdés una vida. Entregá seguido para la racha (hasta x5) y llevalos sin que se pongan nerviosos para un PERFECTO. Desde la noche 2 aparecen piratas que acechan en la oscuridad (alumbralos para espantarlos), después niebla que tapa el haz y témpanos que se mueven. Barriles con premios, bengalas para iluminar una zona y récord guardado.",
+      controles: "Mové el dedo o el mouse sobre el mar para apuntar el faro. Teclado: ← → / A D giran el haz, B o espacio tiran una bengala, P pausa",
+      fecha: "2026-12-03", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
     }
   ];
 

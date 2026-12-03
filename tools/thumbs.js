@@ -33,6 +33,8 @@ const SCALE = 1.5;
     []                      -> no clickear nada: se captura la portada
 */
 const OVERRIDES = {
+  // Toque arriba del canvas para que Playwright scrollee al tope y se vean el mar, las rocas y los barcos.
+  "faro-neon": { steps: ["#btnStart", { canvas: [0.35, 0.004] }], wait: 9000 },
   // Un toque en el borde de arriba del canvas para que Playwright scrollee al tope y la miniatura muestre el archipiélago entero.
   "islas-neon": { steps: ["#btnStart", { canvas: [0.5, 0.004] }], wait: 1500 },
   "laser-neon": { steps: [".lvl-card"], wait: 1200 },
