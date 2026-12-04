@@ -1005,6 +1005,13 @@
       desc: "Sos el farero en una noche cerrada: girá el haz de luz para guiar a los barcos hasta el puerto. Un barco iluminado ve las rocas, las esquiva y navega rápido; a oscuras va lento, a ciegas y se pone nervioso hasta entrar en pánico. Si choca perdés una vida. Entregá seguido para la racha (hasta x5) y llevalos sin que se pongan nerviosos para un PERFECTO. Desde la noche 2 aparecen piratas que acechan en la oscuridad (alumbralos para espantarlos), después niebla que tapa el haz y témpanos que se mueven. Barriles con premios, bengalas para iluminar una zona y récord guardado.",
       controles: "Mové el dedo o el mouse sobre el mar para apuntar el faro. Teclado: ← → / A D giran el haz, B o espacio tiran una bengala, P pausa",
       fecha: "2026-12-03", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
+    },
+    {
+      id: "gravedad-neon", titulo: "Gravedad Neón", archivo: "gravedad-neon.html",
+      emoji: "🔃", categoria: "reflejos", tags: ["gravedad", "runner", "invertir", "pinchos", "abismo", "un botón", "combo", "un jugador"],
+      desc: "Tu cubo corre solo por un túnel de luz y no puede saltar: lo único que podés hacer es invertir la gravedad para caer al techo o volver al piso. Esquivá pinchos, abismos y bloques flotantes; juntá orbes seguidos para la racha (hasta x5) y cruzá un sector entero sin golpes para un PERFECTO. Cada sector es más rápido y suma trampas: puentes sobre el vacío, sierras que suben y bajan y placas que te dan vuelta solas. Cajas con escudo, imán, cámara lenta y vida, y récord guardado.",
+      controles: "Tocá el túnel o el botón INVERTIR (o clic, espacio, ↑ ↓, W S) para dar vuelta la gravedad; sólo funciona apoyado. P pausa, M silencia",
+      fecha: "2026-12-04", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
     }
   ];
 
