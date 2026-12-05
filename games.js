@@ -1012,6 +1012,13 @@
       desc: "Tu cubo corre solo por un túnel de luz y no puede saltar: lo único que podés hacer es invertir la gravedad para caer al techo o volver al piso. Esquivá pinchos, abismos y bloques flotantes; juntá orbes seguidos para la racha (hasta x5) y cruzá un sector entero sin golpes para un PERFECTO. Cada sector es más rápido y suma trampas: puentes sobre el vacío, sierras que suben y bajan y placas que te dan vuelta solas. Cajas con escudo, imán, cámara lenta y vida, y récord guardado.",
       controles: "Tocá el túnel o el botón INVERTIR (o clic, espacio, ↑ ↓, W S) para dar vuelta la gravedad; sólo funciona apoyado. P pausa, M silencia",
       fecha: "2026-12-04", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
+    },
+    {
+      id: "kakuro-neon", titulo: "Kakuro Neón", archivo: "kakuro-neon.html",
+      emoji: "➕", categoria: "logica", tags: ["kakuro", "sumas", "números", "crucigrama", "lógica", "contrarreloj", "combo", "un jugador"],
+      desc: "Un crucigrama de números: completá cada casillero con un dígito del 1 al 9 para que cada fila y columna sume lo que dice su pista, sin repetir dígitos dentro de una misma suma. Tableros generados al azar con solución única, cada vez más grandes (de 4×4 a 8×8). Corrés contra reloj: resolvé antes del tiempo par y sin pistas para un PERFECTO con racha hasta x5. Sumas doradas que dan segundos extra, modo notas, ayudita de combinaciones posibles, pistas, deshacer y récord guardado.",
+      controles: "Tocá un casillero y elegí el número en el teclado de abajo (NOTAS para anotar candidatos). Teclado: flechas/WASD mueven, 1-9 escriben, 0 o ⌫ borran, N notas, C combos, Z deshacer, H pista, P pausa",
+      fecha: "2026-12-05", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
     }
   ];
 

@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>KAKURO NEÓN · NEON ARCADE</title>
+<style>
+  :root{--bg:#070a16;--cyan:#27e8ff;--pink:#ff2bd6;--purple:#8a4bff;--gold:#ffd23b;--green:#39ff9e;--red:#ff4d5e;--ink:#e8f6ff;--muted:#7fa6c8;}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  body{background:radial-gradient(120% 70% at 50% -10%,#16204a 0%,var(--bg) 55%,#03040a 100%) fixed;color:var(--ink);
+    font-family:"Segoe UI",system-ui,sans-serif;min-height:100vh;padding:20px 14px 40px;display:flex;flex-direction:column;align-items:center;}
+  .stage{position:relative;width:100%;max-width:480px;}
+  .back{display:inline-block;color:var(--muted);text-decoration:none;font-size:13px;margin-bottom:10px;letter-spacing:.5px;}
+  .back:hover{color:var(--cyan);}
+  header{text-align:center;margin-bottom:10px;}
+  .logo{font-size:clamp(26px,7vw,40px);font-weight:900;letter-spacing:2px;line-height:1;
+    background:linear-gradient(90deg,var(--cyan),var(--pink),var(--gold),var(--cyan));background-size:300% auto;
+    -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite;}
+  @keyframes shine{to{background-position:300% center;}}
+  .sub{margin-top:6px;color:var(--cyan);font-weight:600;letter-spacing:5px;font-size:12px;}
+  .hud{display:flex;gap:8px;margin:4px 0 8px;font-size:11px;letter-spacing:1px;color:var(--muted);}
+  .hud .box{flex:1;text-align:center;background:linear-gradient(180deg,rgba(20,28,58,.7),rgba(10,14,30,.7));border:1px solid rgba(138,75,255,.25);border-radius:12px;padding:7px 4px;}
+  .hud .box b{display:block;font-size:18px;font-weight:900;color:var(--cyan);margin-top:2px;}
+  .hud .box.p b{color:var(--pink);} .hud .box.g b{color:var(--gold);}
+  .hud .box.t.low b{color:var(--red);animation:blink .5s steps(2) infinite;}
+  @keyframes blink{50%{opacity:.35;}}
+  .status{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin:0 4px 8px;letter-spacing:.5px;}
+  .status b{color:var(--ink);} .status .streak b{color:var(--pink);} .status .par b{color:var(--gold);}
+  .wrap{position:relative;border-radius:18px;overflow:hidden;border:1px solid rgba(138,75,255,.35);box-shadow:0 14px 40px rgba(0,0,0,.5);touch-action:none;user-select:none;-webkit-user-select:none;}
+  canvas{display:block;width:100%;height:auto;background:#050813;cursor:pointer;touch-action:none;}
+  .pad{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:10px;}
+  .key{cursor:pointer;border:1px solid rgba(39,232,255,.35);border-radius:12px;padding:10px 0;font-size:20px;font-weight:900;
+    color:var(--cyan);background:linear-gradient(180deg,rgba(20,28,58,.85),rgba(10,14,30,.85));font-family:inherit;}
+  .key:active{transform:scale(.95);}
+  .key:hover{border-color:var(--cyan);box-shadow:0 0 14px rgba(39,232,255,.25);}
+  .key.fn{font-size:13px;color:var(--ink);letter-spacing:.5px;}
+  .key.on{background:linear-gradient(180deg,rgba(255,43,214,.45),rgba(138,75,255,.35));border-color:var(--pink);color:#fff;}
+  .key.dim{opacity:.35;}
+  .tools{display:flex;gap:8px;margin-top:8px;}
+  .tool{flex:1;cursor:pointer;border:1px solid rgba(39,232,255,.35);border-radius:12px;padding:10px 6px;font-size:14px;font-weight:800;letter-spacing:.5px;
+    color:var(--ink);background:linear-gradient(180deg,rgba(20,28,58,.85),rgba(10,14,30,.85));font-family:inherit;}
+  .tool:disabled{opacity:.35;cursor:default;}
+  .tool:not(:disabled):hover{border-color:var(--cyan);box-shadow:0 0 14px rgba(39,232,255,.25);}
+  .tool small{display:block;font-size:10px;color:var(--muted);font-weight:600;margin-top:2px;letter-spacing:1px;}
+  .hint{margin-top:10px;text-align:center;font-size:12px;color:var(--muted);line-height:1.5;}
+  .overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;
+    background:rgba(5,7,15,.93);backdrop-filter:blur(3px);gap:12px;z-index:5;overflow-y:auto;}
+  .overlay.hidden{display:none;}
+  .overlay h2{font-size:clamp(22px,6vw,30px);font-weight:900;letter-spacing:1px;background:linear-gradient(90deg,var(--cyan),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .overlay p{font-size:13.5px;color:var(--muted);line-height:1.5;max-width:400px;}
+  .overlay .big{font-size:52px;}
+  .btn{cursor:pointer;border:none;border-radius:999px;padding:13px 32px;font-size:15px;font-weight:800;letter-spacing:1px;color:#031018;font-family:inherit;
+    background:linear-gradient(90deg,var(--cyan),var(--pink));box-shadow:0 8px 24px rgba(255,43,214,.3);}
+  .btn:hover{transform:translateY(-2px);}
+</style>
+</head>
+<body>
+<div class="stage">
+  <a class="back" href="index.html">← Volver al arcade</a>
+  <header><div class="logo">KAKURO NEÓN</div><div class="sub">CRUCIGRAMA DE SUMAS</div></header>
+  <div class="hud">
+    <div class="box">PUNTOS<b id="hScore">0</b></div>
+    <div class="box p">NIVEL<b id="hLevel">1</b></div>
+    <div class="box t" id="hTimeBox">TIEMPO<b id="hTime">3:00</b></div>
+    <div class="box g">RÉCORD<b id="hBest">0</b></div>
+  </div>
+  <div class="status">
+    <span class="par">⏱ Par: <b id="sPar">0:00</b> · <b id="sElapsed">0:00</b></span>
+    <span class="streak">🔥 Racha <b id="sStreak">x1</b></span>
+  </div>
+  <div class="wrap" id="wrap">
+    <canvas id="cv" width="960" height="960"></canvas>
+    <div class="overlay" id="ovStart">
+      <div class="big">➕</div><h2>KAKURO NEÓN</h2>
+      <p>Un crucigrama con <b>números</b>: completá cada casillero con un dígito del <b>1 al 9</b>.<br>
+      Cada pista dice cuánto tiene que <b>sumar</b> la fila de casilleros que tiene a su derecha (número de <b style="color:#27e8ff">arriba</b>) o la columna que tiene debajo (número de <b style="color:#ff2bd6">abajo</b>).<br>
+      Dentro de una misma suma <b>no se puede repetir</b> ningún dígito. Las sumas completas se prenden <b style="color:#39ff9e">verdes</b>; las erradas, <b style="color:#ff4d5e">rojas</b>.<br>
+      Corrés <b>contra reloj</b>: cada tablero resuelto te devuelve tiempo. Resolvelo antes del <b style="color:#ffd23b">tiempo par</b> y sin pistas para un <b style="color:#ff2bd6">PERFECTO</b> (racha hasta x5). Las sumas <b style="color:#ffd23b">doradas ★</b> dan segundos extra al cerrarlas bien.</p>
+      <button class="btn" id="btnStart">¡A SUMAR!</button>
+    </div>
+    <div class="overlay hidden" id="ovEnd">
+      <div class="big">⌛</div><h2>¡SE ACABÓ EL TIEMPO!</h2>
+      <p id="endText"></p>
+      <button class="btn" id="btnAgain">OTRA VEZ</button>
+    </div>
+    <div class="overlay hidden" id="ovPause">
+      <div class="big">⏸️</div><h2>PAUSA</h2>
+      <p>El tablero queda tapado mientras pensás 😉</p>
+      <button class="btn" id="btnResume">SEGUIR</button>
+    </div>
+  </div>
+  <div class="pad" id="pad">
+    <button class="key" data-d="1">1</button><button class="key" data-d="2">2</button><button class="key" data-d="3">3</button>
+    <button class="key" data-d="4">4</button><button class="key" data-d="5">5</button><button class="key fn" id="kNotes">✏️ NOTAS</button>
+    <button class="key" data-d="6">6</button><button class="key" data-d="7">7</button><button class="key" data-d="8">8</button>
+    <button class="key" data-d="9">9</button><button class="key fn" data-d="0">⌫ BORRAR</button><button class="key fn" id="kPause">⏸ PAUSA</button>
+  </div>
+  <div class="tools">
+    <button class="tool" id="tUndo" disabled>↩️ DESHACER<small>Z · última jugada</small></button>
+    <button class="tool" id="tHint" disabled>💡 PISTA <span id="nHint">3</span><small>H · revela un casillero</small></button>
+    <button class="tool" id="tCombo" disabled>🧮 COMBOS<small>C · sumas posibles</small></button>
+  </div>
+  <div class="hint">Táctil / mouse: <b>tocá</b> un casillero y elegí el número abajo. Con <b>NOTAS</b> anotás candidatos chiquitos.<br>Teclado: <b>flechas</b> / WASD mueven, <b>1-9</b> escriben, <b>0</b> o ⌫ borran, <b>N</b> notas, <b>Z</b> deshacer, <b>H</b> pista, <b>C</b> combos, <b>P</b> pausa.</div>
+</div>
+<script>
+(() => {
+  "use strict";
+  const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+  const W = 480, H = 480;
+  ctx.scale(cv.width / W, cv.height / H);
+  const BEST_KEY = "kakuro-neon-best";
+  const $ = id => document.getElementById(id);
+  const hScore = $("hScore"), hLevel = $("hLevel"), hTime = $("hTime"), hTimeBox = $("hTimeBox"), hBest = $("hBest");
+  const sPar = $("sPar"), sElapsed = $("sElapsed"), sStreak = $("sStreak");
+  const ovStart = $("ovStart"), ovEnd = $("ovEnd"), ovPause = $("ovPause"), endText = $("endText");
+  const tUndo = $("tUndo"), tHint = $("tHint"), tCombo = $("tCombo"), nHint = $("nHint"), kNotes = $("kNotes");
+
+  let best = 0;
+  try { best = parseInt(localStorage.getItem(BEST_KEY)) || 0; } catch (e) {}
+  hBest.textContent = best;
+
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const fmt = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+  const popcount = m => { let c = 0; while (m) { c += m & 1; m >>= 1; } return c; };
+
+  // ---------- audio ----------
+  let actx = null;
+  function ensureAudio() {
+    if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { actx = null; } }
+    if (actx && actx.state === "suspended") actx.resume();
+  }
+  function beep(f, d = 0.08, type = "square", v = 0.05, slide = 0, delay = 0) {
+    if (!actx) return;
+    try {
+      const t = actx.currentTime + delay, o = actx.createOscillator(), g = actx.createGain();
+      o.type = type; o.frequency.setValueAtTime(f, t);
+      if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f + slide), t + d);
+      g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + d + 0.02);
+    } catch (e) {}
+  }
+  const sfx = {
+    tap: () => beep(520, 0.04, "triangle", 0.04),
+    put: d => beep(300 + d * 45, 0.07, "triangle", 0.06),
+    note: () => beep(900, 0.03, "sine", 0.03),
+    erase: () => beep(220, 0.06, "sawtooth", 0.03, -80),
+    good: () => { beep(660, 0.08, "triangle", 0.06); beep(990, 0.12, "triangle", 0.05, 0, 0.07); },
+    bad: () => beep(160, 0.18, "sawtooth", 0.05, -60),
+    gold: () => [784, 988, 1319].forEach((f, i) => beep(f, 0.12, "square", 0.04, 0, i * 0.07)),
+    win: () => [523, 659, 784, 1047, 1319].forEach((f, i) => beep(f, 0.16, "triangle", 0.06, 0, i * 0.09)),
+    over: () => [440, 330, 247, 165].forEach((f, i) => beep(f, 0.25, "sawtooth", 0.05, 0, i * 0.16)),
+    tick: () => beep(1200, 0.03, "square", 0.025)
+  };
+
+  // ---------- generador ----------
+  // Tablero N×N: fila 0 y columna 0 son siempre pistas. Celdas: black[r][c] true = casillero de pista/bloqueado.
+  function buildRuns(N, black) {
+    const runs = [], hr = [], vr = [];
+    for (let r = 0; r < N; r++) { hr.push(new Array(N).fill(-1)); vr.push(new Array(N).fill(-1)); }
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+      if (black[r][c]) continue;
+      if (black[r][c - 1]) { // inicio de corrida horizontal
+        const cells = []; let k = c;
+        while (k < N && !black[r][k]) { cells.push([r, k]); hr[r][k] = runs.length; k++; }
+        runs.push({ dir: "h", cells, clue: [r, c - 1], sum: 0 });
+      }
+      if (black[r - 1][c]) {
+        const cells = []; let k = r;
+        while (k < N && !black[k][c]) { cells.push([k, c]); vr[k][c] = runs.length; k++; }
+        runs.push({ dir: "v", cells, clue: [r - 1, c], sum: 0 });
+      }
+    }
+    return { runs, hr, vr };
+  }
+
+  function genLayout(N, density) {
+    for (let tries = 0; tries < 400; tries++) {
+      const black = [];
+      for (let r = 0; r < N; r++) black.push(new Array(N).fill(false));
+      for (let i = 0; i < N; i++) { black[0][i] = true; black[i][0] = true; }
+      const setB = (r, c) => { black[r][c] = true; black[N - r][N - c] = true; };
+      for (let r = 1; r < N; r++) for (let c = 1; c < N; c++) if (Math.random() < density) setB(r, c);
+      // Cortar corridas largas (máx 9) y eliminar celdas sueltas (corridas de 1).
+      let changed = true;
+      while (changed) {
+        changed = false;
+        for (let r = 1; r < N; r++) for (let c = 1; c < N; c++) {
+          if (black[r][c]) continue;
+          let h = 1, v = 1, k;
+          k = c - 1; while (k >= 1 && !black[r][k]) { h++; k--; }
+          k = c + 1; while (k < N && !black[r][k]) { h++; k++; }
+          k = r - 1; while (k >= 1 && !black[k][c]) { v++; k--; }
+          k = r + 1; while (k < N && !black[k][c]) { v++; k++; }
+          if (h < 2 || v < 2) { setB(r, c); changed = true; }
+        }
+      }
+      // Cantidad de blancas y conectividad.
+      let white = 0, start = null;
+      for (let r = 1; r < N; r++) for (let c = 1; c < N; c++) if (!black[r][c]) { white++; if (!start) start = [r, c]; }
+      const inner = (N - 1) * (N - 1);
+      if (white < inner * 0.5) continue;
+      const seen = new Set([start[0] * N + start[1]]), st = [start];
+      while (st.length) {
+        const [r, c] = st.pop();
+        for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const rr = r + dr, cc = c + dc;
+          if (rr < 1 || cc < 1 || rr >= N || cc >= N || black[rr][cc]) continue;
+          const key = rr * N + cc; if (seen.has(key)) continue;
+          seen.add(key); st.push([rr, cc]);
+        }
+      }
+      if (seen.size !== white) continue;
+      // Corridas de largo ≤ 9 (para N ≤ 10 siempre se cumple).
+      return black;
+    }
+    return null;
+  }
+
+  function fillDigits(N, black, info) {
+    const cells = [];
+    for (let r = 1; r < N; r++) for (let c = 1; c < N; c++) if (!black[r][c]) cells.push([r, c]);
+    const used = info.runs.map(() => 0);
+    const val = [];
+    for (let r = 0; r < N; r++) val.push(new Array(N).fill(0));
+    let nodes = 0;
+    function rec(i) {
+      if (i === cells.length) return true;
+      if (++nodes > 60000) return false;
+      const [r, c] = cells[i], a = info.hr[r][c], b = info.vr[r][c];
+      for (const d of shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9])) {
+        const bit = 1 << d;
+        if ((used[a] | used[b]) & bit) continue;
+        used[a] |= bit; used[b] |= bit; val[r][c] = d;
+        if (rec(i + 1)) return true;
+        used[a] &= ~bit; used[b] &= ~bit;
+      }
+      val[r][c] = 0;
+      return false;
+    }
+    if (!rec(0)) return null;
+    info.runs.forEach(run => { run.sum = run.cells.reduce((s, [r, c]) => s + val[r][c], 0); });
+    return val;
+  }
+
+  // ¿Se pueden elegir k dígitos distintos fuera de `mask` que sumen s?
+  const feasMemo = new Map();
+  function feasible(mask, k, s) {
+    if (k === 0) return s === 0;
+    if (s <= 0) return false;
+    const key = (mask << 10 | k << 6) * 64 + s;
+    const m = feasMemo.get(key); if (m !== undefined) return m;
+    let res = false;
+    for (let d = 1; d <= 9 && d <= s && !res; d++) {
+      if (mask & (1 << d)) continue;
+      // Para no contar permutaciones, tomamos dígitos en orden creciente.
+      res = feasibleFrom(mask | (1 << d), k - 1, s - d, d + 1);
+    }
+    feasMemo.set(key, res);
+    return res;
+  }
+  function feasibleFrom(mask, k, s, from) {
+    if (k === 0) return s === 0;
+    for (let d = from; d <= 9 && d <= s; d++) {
+      if (mask & (1 << d)) continue;
+      if (feasibleFrom(mask | (1 << d), k - 1, s - d, d + 1)) return true;
+    }
+    return false;
+  }
+
+  // Cuenta soluciones (hasta 2). givens: matriz con dígitos fijos (0 = libre).
+  function solveCount(N, black, info, givens, cap) {
+    const cells = [];
+    for (let r = 1; r < N; r++) for (let c = 1; c < N; c++) if (!black[r][c]) cells.push([r, c]);
+    const used = info.runs.map(() => 0), left = info.runs.map(r => r.cells.length), rem = info.runs.map(r => r.sum);
+    const val = [];
+    for (let r = 0; r < N; r++) val.push(new Array(N).fill(0));
+    const place = (r, c, d) => { const a = info.hr[r][c], b = info.vr[r][c]; val[r][c] = d; used[a] |= 1 << d; used[b] |= 1 << d; left[a]--; left[b]--; rem[a] -= d; rem[b] -= d; };
+    const unplace = (r, c, d) => { const a = info.hr[r][c], b = info.vr[r][c]; val[r][c] = 0; used[a] &= ~(1 << d); used[b] &= ~(1 << d); left[a]++; left[b]++; rem[a] += d; rem[b] += d; };
+    for (const [r, c] of cells) if (givens[r][c]) place(r, c, givens[r][c]);
+    for (let i = 0; i < info.runs.length; i++) if (!feasible(used[i], left[i], rem[i])) return { count: 0, sols: [] };
+    const free = cells.filter(([r, c]) => !givens[r][c]);
+    const sols = []; let nodes = 0, aborted = false;
+    function cands(r, c) {
+      const a = info.hr[r][c], b = info.vr[r][c], out = [];
+      for (let d = 1; d <= 9; d++) {
+        const bit = 1 << d;
+        if ((used[a] | used[b]) & bit) continue;
+        if (!feasible(used[a] | bit, left[a] - 1, rem[a] - d)) continue;
+        if (!feasible(used[b] | bit, left[b] - 1, rem[b] - d)) continue;
+        out.push(d);
+      }
+      return out;
+    }
+    function rec(nleft) {
+      if (aborted) return;
+      if (nleft === 0) { sols.push(val.map(row => row.slice())); return; }
+      if (++nodes > cap) { aborted = true; return; }
+      let bestCell = null, bestC = null;
+      for (const [r, c] of free) {
+        if (val[r][c]) continue;
+        const cs = cands(r, c);
+        if (cs.length === 0) return;
+        if (!bestC || cs.length < bestC.length) { bestC = cs; bestCell = [r, c]; if (cs.length === 1) break; }
+      }
+      const [r, c] = bestCell;
+      for (const d of bestC) {
+        place(r, c, d);
+        rec(nleft - 1);
+        unplace(r, c, d);
+        if (sols.length >= 2 || aborted) return;
+      }
+    }
+    rec(free.length);
+    return { count: sols.length, sols, aborted };
+  }
+
+  // Genera varios candidatos (con tope de tiempo) y se queda con el que necesita menos casilleros fijos.
+  function generate(N, density) {
+    const t0 = performance.now();
+    let bestP = null;
+    for (let i = 0; i < 12; i++) {
+      const p = generateOne(N, density);
+      if (p && (!bestP || p.nGiven < bestP.nGiven)) bestP = p;
+      if (bestP && (bestP.nGiven === 0 || performance.now() - t0 > 260)) break;
+    }
+    return bestP;
+  }
+  function generateOne(N, density) {
+    for (let attempt = 0; attempt < 30; attempt++) {
+      const black = genLayout(N, density);
+      if (!black) continue;
+      const info = buildRuns(N, black);
+      const sol = fillDigits(N, black, info);
+      if (!sol) continue;
+      const givens = [];
+      for (let r = 0; r < N; r++) givens.push(new Array(N).fill(0));
+      let ok = false, nGiven = 0;
+      for (let g = 0; g < 20; g++) {
+        const res = solveCount(N, black, info, givens, 25000);
+        if (res.aborted) break;
+        if (res.count === 1) { ok = true; break; }
+        // Dos soluciones distintas: fijamos un casillero donde difieren.
+        const [A, B] = res.sols, diff = [];
+        for (let r = 1; r < N; r++) for (let c = 1; c < N; c++) if (!black[r][c] && A[r][c] !== B[r][c]) diff.push([r, c]);
+        if (!diff.length) break;
+        const [r, c] = diff[Math.floor(Math.random() * diff.length)];
+        givens[r][c] = sol[r][c]; nGiven++;
+      }
+      if (!ok) continue;
+      return { N, black, info, sol, givens, nGiven };
+    }
+    return null;
+  }
+
+  // ---------- combos posibles para una suma ----------
+  function combosFor(k, s) {
+    const out = [];
+    (function rec(from, k, s, acc) {
+      if (k === 0) { if (s === 0) out.push(acc.slice()); return; }
+      for (let d = from; d <= 9 && d <= s; d++) { acc.push(d); rec(d + 1, k - 1, s - d, acc); acc.pop(); }
+    })(1, k, s, []);
+    return out;
+  }
+
+  // ---------- estado ----------
+  let state = "start"; // start | play | pause | over | solved
+  let lvl = 1, score = 0, timeLeft = 180, streak = 0, hints = 3;
+  let P = null; // puzzle
+  let val = [], notes = [], hinted = [], undo = [];
+  let sel = null, notesMode = false;
+  let elapsed = 0, par = 60, usedHint = false;
+  let runState = [], goldRuns = new Set(), goldTaken = new Set();
+  let parts = [], floats = [], flash = 0, solvedT = 0, comboShow = null;
+  let lastTick = -1;
+
+  function levelSize(l) { return l <= 1 ? 5 : l <= 3 ? 6 : l <= 5 ? 7 : l <= 8 ? 8 : 9; }
+  function levelDensity(l) { return l <= 2 ? 0.14 : l <= 5 ? 0.2 : 0.24; }
+
+  function newBoard() {
+    const N = levelSize(lvl);
+    let p = null;
+    while (!p) p = generate(N, levelDensity(lvl));
+    P = p;
+    val = []; notes = []; hinted = [];
+    for (let r = 0; r < N; r++) { val.push(new Array(N).fill(0)); notes.push(new Array(N).fill(0)); hinted.push(new Array(N).fill(false)); }
+    for (let r = 1; r < N; r++) for (let c = 1; c < N; c++) if (P.givens[r][c]) val[r][c] = P.givens[r][c];
+    undo = []; usedHint = false; elapsed = 0;
+    const free = countFree();
+    par = Math.round(free * (lvl <= 2 ? 3.2 : 3.8) + 10);
+    // Sumas doradas: corridas largas, 1 a 3 según nivel.
+    goldRuns = new Set(); goldTaken = new Set();
+    const cand = P.info.runs.map((r, i) => i).filter(i => P.info.runs[i].cells.length >= 3);
+    shuffle(cand);
+    const ng = Math.min(cand.length, 1 + Math.floor(lvl / 3), 3);
+    for (let i = 0; i < ng; i++) goldRuns.add(cand[i]);
+    sel = null;
+    for (let r = 1; r < N && !sel; r++) for (let c = 1; c < N && !sel; c++) if (!P.black[r][c] && !P.givens[r][c]) sel = [r, c];
+    comboShow = null;
+    updateRuns(true);
+    updateHud();
+  }
+
+  function countFree() {
+    let n = 0;
+    for (let r = 1; r < P.N; r++) for (let c = 1; c < P.N; c++) if (!P.black[r][c] && !P.givens[r][c]) n++;
+    return n;
+  }
+
+  // Estado de cada corrida: 0 incompleta, 1 correcta, -1 con error (repetidos, se pasó o completa mal).
+  function updateRuns(silent) {
+    const prev = runState;
+    runState = P.info.runs.map((run, i) => {
+      let s = 0, full = true, mask = 0, dup = false;
+      for (const [r, c] of run.cells) {
+        const v = val[r][c];
+        if (!v) { full = false; continue; }
+        if (mask & (1 << v)) dup = true;
+        mask |= 1 << v; s += v;
+      }
+      if (dup || s > run.sum) return -1;
+      if (full) return s === run.sum ? 1 : -1;
+      return 0;
+    });
+    if (silent) return;
+    let newGood = false, newBad = false;
+    runState.forEach((st, i) => {
+      if (st === 1 && prev[i] !== 1) {
+        newGood = true;
+        const [cr, cc] = P.info.runs[i].clue, cs = W / P.N;
+        burst((cc + 0.5) * cs, (cr + 0.5) * cs, "#39ff9e", 10);
+        if (goldRuns.has(i) && !goldTaken.has(i)) {
+          goldTaken.add(i); timeLeft += 8; sfx.gold();
+          floats.push({ x: (cc + 0.5) * cs, y: (cr + 0.5) * cs, t: 1.4, txt: "+8s ★", col: "#ffd23b" });
+          burst((cc + 0.5) * cs, (cr + 0.5) * cs, "#ffd23b", 18);
+        }
+      }
+      if (st === -1 && prev[i] !== -1) newBad = true;
+    });
+    if (newBad) sfx.bad(); else if (newGood) sfx.good();
+  }
+
+  function isSolved() {
+    for (let r = 1; r < P.N; r++) for (let c = 1; c < P.N; c++) if (!P.black[r][c] && !val[r][c]) return false;
+    return runState.every(s => s === 1);
+  }
+
+  function burst(x, y, col, n) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, sp = rand(40, 180);
+      parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, t: rand(0.4, 0.9), col });
+    }
+  }
+
+  function updateHud() {
+    hScore.textContent = score;
+    hLevel.textContent = lvl;
+    hTime.textContent = fmt(timeLeft);
+    hTimeBox.classList.toggle("low", timeLeft <= 20 && state === "play");
+    sPar.textContent = fmt(par);
+    sElapsed.textContent = fmt(elapsed);
+    sElapsed.style.color = elapsed > par ? "#ff4d5e" : "#39ff9e";
+    sStreak.textContent = "x" + Math.max(1, streak);
+    nHint.textContent = hints;
+    const playing = state === "play";
+    tUndo.disabled = !playing || !undo.length;
+    tHint.disabled = !playing || hints <= 0;
+    tCombo.disabled = !playing || !sel;
+    kNotes.classList.toggle("on", notesMode);
+    if (score > best) { best = score; hBest.textContent = best; try { localStorage.setItem(BEST_KEY, best); } catch (e) {} }
+  }
+
+  // ---------- acciones ----------
+  function editable(r, c) { return P && !P.black[r][c] && !P.givens[r][c] && !hinted[r][c]; }
+
+  function input(d) {
+    if (state !== "play" || !sel) return;
+    const [r, c] = sel;
+    if (!editable(r, c)) { sfx.bad(); return; }
+    if (notesMode && d > 0) {
+      if (val[r][c]) return;
+      undo.push({ r, c, v: val[r][c], n: notes[r][c] });
+      notes[r][c] ^= 1 << d; sfx.note();
+    } else {
+      if (d === 0) {
+        if (!val[r][c] && !notes[r][c]) return;
+        undo.push({ r, c, v: val[r][c], n: notes[r][c] });
+        val[r][c] = 0; notes[r][c] = 0; sfx.erase();
+      } else {
+        if (val[r][c] === d) return;
+        undo.push({ r, c, v: val[r][c], n: notes[r][c] });
+        val[r][c] = d; sfx.put(d);
+        // Limpia esa nota de los vecinos de corrida.
+        const a = P.info.hr[r][c], b = P.info.vr[r][c];
+        for (const [rr, cc] of P.info.runs[a].cells.concat(P.info.runs[b].cells)) notes[rr][cc] &= ~(1 << d);
+      }
+    }
+    if (undo.length > 300) undo.shift();
+    afterChange();
+  }
+
+  function afterChange() {
+    updateRuns(false);
+    if (isSolved()) boardSolved();
+    updateHud();
+  }
+
+  function doUndo() {
+    if (state !== "play" || !undo.length) return;
+    const u = undo.pop();
+    val[u.r][u.c] = u.v; notes[u.r][u.c] = u.n; sel = [u.r, u.c];
+    sfx.erase();
+    updateRuns(true);
+    updateHud();
+  }
+
+  function doHint() {
+    if (state !== "play" || hints <= 0) return;
+    // Preferimos el casillero elegido si está vacío o mal; si no, uno al azar que esté vacío o mal.
+    let target = null;
+    if (sel && editable(sel[0], sel[1]) && val[sel[0]][sel[1]] !== P.sol[sel[0]][sel[1]]) target = sel;
+    if (!target) {
+      const list = [];
+      for (let r = 1; r < P.N; r++) for (let c = 1; c < P.N; c++) if (editable(r, c) && val[r][c] !== P.sol[r][c]) list.push([r, c]);
+      if (!list.length) return;
+      target = list[Math.floor(Math.random() * list.length)];
+    }
+    const [r, c] = target;
+    hints--; usedHint = true;
+    val[r][c] = P.sol[r][c]; notes[r][c] = 0; hinted[r][c] = true; sel = [r, c];
+    undo = undo.filter(u => !(u.r === r && u.c === c));
+    const cs = W / P.N;
+    burst((c + 0.5) * cs, (r + 0.5) * cs, "#ffd23b", 14);
+    beep(880, 0.1, "sine", 0.05); beep(1320, 0.14, "sine", 0.04, 0, 0.08);
+    afterChange();
+  }
+
+  function toggleCombos() {
+    if (state !== "play" || !sel) return;
+    comboShow = comboShow ? null : { t: 0 };
+    sfx.tap();
+  }
+
+  function boardSolved() {
+    state = "solved"; solvedT = 0;
+    const free = countFree();
+    const perfect = elapsed <= par && !usedHint;
+    if (perfect) streak = Math.min(5, streak + 1); else streak = 0;
+    const mult = perfect ? streak : 1;
+    const base = 60 + free * 12 + (lvl - 1) * 25;
+    const tb = Math.max(0, Math.round(par - elapsed)) * 4;
+    const gain = (base + tb) * mult;
+    score += gain;
+    const timeGain = Math.round(25 + free * 2.2);
+    timeLeft = Math.min(timeLeft + timeGain, 600);
+    if (lvl % 2 === 0) hints = Math.min(hints + 1, 5);
+    sfx.win(); flash = 1;
+    for (let i = 0; i < 6; i++) burst(rand(60, 420), rand(60, 420), ["#27e8ff", "#ff2bd6", "#ffd23b", "#39ff9e"][i % 4], 14);
+    floats.push({ x: W / 2, y: H / 2 - 30, t: 2.2, txt: perfect ? "¡PERFECTO! x" + mult : "¡RESUELTO!", col: perfect ? "#ff2bd6" : "#39ff9e", big: true });
+    floats.push({ x: W / 2, y: H / 2 + 14, t: 2.2, txt: "+" + gain + " pts · +" + timeGain + "s", col: "#ffd23b" });
+    updateHud();
+  }
+
+  function moveSel(dx, dy) {
+    if (!P || state !== "play") return;
+    if (!sel) { sel = [1, 1]; }
+    let [r, c] = sel;
+    for (let i = 0; i < P.N; i++) {
+      r += dy; c += dx;
+      if (r < 1) r = P.N - 1; if (r >= P.N) r = 1;
+      if (c < 1) c = P.N - 1; if (c >= P.N) c = 1;
+      if (!P.black[r][c]) { sel = [r, c]; comboShow = null; sfx.tap(); updateHud(); return; }
+    }
+  }
+
+  // ---------- flujo ----------
+  function startGame() {
+    ensureAudio();
+    lvl = 1; score = 0; timeLeft = 180; streak = 0; hints = 3; notesMode = false;
+    parts = []; floats = [];
+    state = "play";
+    newBoard();
+    ovStart.classList.add("hidden"); ovEnd.classList.add("hidden"); ovPause.classList.add("hidden");
+    updateHud();
+  }
+  function gameOver() {
+    state = "over"; sfx.over();
+    const rec = score >= best && score > 0;
+    endText.innerHTML = `Llegaste al <b style="color:#ff2bd6">nivel ${lvl}</b> con <b style="color:#27e8ff">${score} puntos</b>.<br>` +
+      (rec ? `<b style="color:#ffd23b">¡NUEVO RÉCORD! 🏆</b>` : `Récord: <b style="color:#ffd23b">${best}</b>`);
+    ovEnd.classList.remove("hidden");
+    updateHud();
+  }
+  function togglePause() {
+    if (state === "play") { state = "pause"; ovPause.classList.remove("hidden"); }
+    else if (state === "pause") { state = "play"; ovPause.classList.add("hidden"); }
+    updateHud();
+  }
+
+  $("btnStart").onclick = startGame;
+  $("btnAgain").onclick = startGame;
+  $("btnResume").onclick = togglePause;
+  $("kPause").onclick = () => { ensureAudio(); togglePause(); };
+  tUndo.onclick = doUndo; tHint.onclick = doHint; tCombo.onclick = toggleCombos;
+  kNotes.onclick = () => { notesMode = !notesMode; sfx.tap(); updateHud(); };
+  document.querySelectorAll(".key[data-d]").forEach(b => b.onclick = () => { ensureAudio(); input(+b.dataset.d); });
+
+  cv.addEventListener("pointerdown", e => {
+    ensureAudio();
+    if (state !== "play" || !P) return;
+    const rect = cv.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width * W, y = (e.clientY - rect.top) / rect.height * H;
+    const cs = W / P.N, c = Math.floor(x / cs), r = Math.floor(y / cs);
+    if (r < 1 || c < 1 || r >= P.N || c >= P.N || P.black[r][c]) return;
+    if (sel && sel[0] === r && sel[1] === c) { comboShow = comboShow ? null : { t: 0 }; }
+    else { sel = [r, c]; comboShow = null; }
+    sfx.tap(); updateHud();
+  });
+
+  document.addEventListener("keydown", e => {
+    const k = e.key;
+    if (state === "start" && (k === "Enter" || k === " ")) { startGame(); e.preventDefault(); return; }
+    if (state === "over" && k === "Enter") { startGame(); e.preventDefault(); return; }
+    if (k === "p" || k === "P" || k === "Escape") { togglePause(); return; }
+    if (state !== "play") return;
+    if (/^[1-9]$/.test(k)) { input(+k); e.preventDefault(); return; }
+    if (k === "0" || k === "Backspace" || k === "Delete") { input(0); e.preventDefault(); return; }
+    const mv = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0], W: [0, -1], S: [0, 1], A: [-1, 0], D: [1, 0] }[k];
+    if (mv) { moveSel(mv[0], mv[1]); e.preventDefault(); return; }
+    if (k === "n" || k === "N") { notesMode = !notesMode; sfx.tap(); updateHud(); return; }
+    if (k === "z" || k === "Z") { doUndo(); return; }
+    if (k === "h" || k === "H") { doHint(); return; }
+    if (k === "c" || k === "C") { toggleCombos(); return; }
+  });
+  document.addEventListener("visibilitychange", () => { if (document.hidden && state === "play") togglePause(); });
+
+  // ---------- dibujo ----------
+  function roundRect(x, y, w, h, rr) {
+    ctx.beginPath(); ctx.moveTo(x + rr, y); ctx.arcTo(x + w, y, x + w, y + h, rr); ctx.arcTo(x + w, y + h, x, y + h, rr);
+    ctx.arcTo(x, y + h, x, y, rr); ctx.arcTo(x, y, x + w, y, rr); ctx.closePath();
+  }
+
+  let T = 0;
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#0a0f26"); g.addColorStop(1, "#04060f");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    if (!P) { drawIdle(); return; }
+    if (state === "pause") { drawIdle(); return; }
+    const N = P.N, cs = W / N, pad = Math.max(1.5, cs * 0.04);
+    const selRuns = sel ? [P.info.hr[sel[0]][sel[1]], P.info.vr[sel[0]][sel[1]]] : [];
+    const selDigit = sel ? val[sel[0]][sel[1]] : 0;
+
+    // Casilleros de pista y bloqueados
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+      if (!P.black[r][c]) continue;
+      const x = c * cs, y = r * cs;
+      const hasA = !P.black[r][c + 1] && c + 1 < N, hasD = r + 1 < N && !P.black[r + 1][c];
+      if (!hasA && !hasD) {
+        ctx.fillStyle = "#060915"; ctx.fillRect(x, y, cs, cs);
+        ctx.strokeStyle = "rgba(138,75,255,.08)"; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(x + cs * 0.3, y + cs * 0.7); ctx.lineTo(x + cs * 0.7, y + cs * 0.3); ctx.stroke();
+        continue;
+      }
+      ctx.fillStyle = "#0c1130"; roundRect(x + pad, y + pad, cs - pad * 2, cs - pad * 2, cs * 0.12); ctx.fill();
+      ctx.strokeStyle = "rgba(138,75,255,.45)"; ctx.lineWidth = 1; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x + pad * 2, y + pad * 2); ctx.lineTo(x + cs - pad * 2, y + cs - pad * 2);
+      ctx.strokeStyle = "rgba(138,75,255,.6)"; ctx.stroke();
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      const fs = Math.round(cs * 0.27);
+      if (hasA) {
+        const ri = P.info.hr[r][c + 1];
+        drawClue(ri, x + cs * 0.7, y + cs * 0.3, fs, "#27e8ff", selRuns.includes(ri));
+      }
+      if (hasD) {
+        const ri = P.info.vr[r + 1][c];
+        drawClue(ri, x + cs * 0.3, y + cs * 0.7, fs, "#ff2bd6", selRuns.includes(ri));
+      }
+    }
+
+    // Casilleros blancos
+    for (let r = 1; r < N; r++) for (let c = 1; c < N; c++) {
+      if (P.black[r][c]) continue;
+      const x = c * cs, y = r * cs;
+      const a = P.info.hr[r][c], b = P.info.vr[r][c];
+      const inRun = selRuns.includes(a) || selRuns.includes(b);
+      const isSel = sel && sel[0] === r && sel[1] === c;
+      const bad = runState[a] === -1 || runState[b] === -1;
+      const v = val[r][c];
+      let fill = inRun ? "#142050" : "#0e1736";
+      if (state === "solved") fill = `hsl(${(r * 30 + c * 25 + T * 120) % 360},60%,16%)`;
+      ctx.fillStyle = fill; roundRect(x + pad, y + pad, cs - pad * 2, cs - pad * 2, cs * 0.14); ctx.fill();
+      ctx.lineWidth = isSel ? 2.5 : 1;
+      ctx.strokeStyle = isSel ? "#27e8ff" : "rgba(39,232,255,.22)";
+      if (isSel) { ctx.shadowColor = "#27e8ff"; ctx.shadowBlur = 14; }
+      ctx.stroke(); ctx.shadowBlur = 0;
+      if (v) {
+        let col = "#e8f6ff";
+        if (P.givens[r][c]) col = "#b48cff";
+        else if (hinted[r][c]) col = "#ffd23b";
+        else if (bad && dupInRuns(r, c)) col = "#ff4d5e";
+        else col = "#27e8ff";
+        if (selDigit && v === selDigit && !isSel) { ctx.fillStyle = "rgba(39,232,255,.12)"; roundRect(x + pad, y + pad, cs - pad * 2, cs - pad * 2, cs * 0.14); ctx.fill(); }
+        ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 10;
+        ctx.font = `900 ${Math.round(cs * 0.55)}px "Segoe UI",system-ui,sans-serif`;
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(v, x + cs / 2, y + cs / 2 + cs * 0.03);
+        ctx.shadowBlur = 0;
+        if (P.givens[r][c]) { ctx.fillStyle = "rgba(180,140,255,.6)"; ctx.font = `${Math.round(cs * 0.18)}px sans-serif`; ctx.fillText("🔒", x + cs * 0.8, y + cs * 0.22); }
+      } else if (notes[r][c]) {
+        ctx.font = `700 ${Math.round(cs * 0.21)}px "Segoe UI",system-ui,sans-serif`;
+        ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#9fb6e0";
+        for (let d = 1; d <= 9; d++) if (notes[r][c] & (1 << d)) {
+          const nx = x + cs * (0.24 + ((d - 1) % 3) * 0.26), ny = y + cs * (0.25 + Math.floor((d - 1) / 3) * 0.26);
+          ctx.fillText(d, nx, ny);
+        }
+      }
+    }
+
+    if (comboShow && sel && state === "play") drawCombos(cs);
+
+    // Partículas y textos flotantes
+    for (const p of parts) { ctx.globalAlpha = Math.max(0, p.t * 1.4); ctx.fillStyle = p.col; ctx.fillRect(p.x - 2, p.y - 2, 4, 4); }
+    ctx.globalAlpha = 1;
+    for (const f of floats) {
+      ctx.globalAlpha = Math.min(1, f.t);
+      ctx.font = `900 ${f.big ? 34 : 18}px "Segoe UI",system-ui,sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.lineWidth = 5; ctx.strokeStyle = "rgba(0,0,0,.7)"; ctx.strokeText(f.txt, f.x, f.y);
+      ctx.fillStyle = f.col; ctx.shadowColor = f.col; ctx.shadowBlur = 14; ctx.fillText(f.txt, f.x, f.y); ctx.shadowBlur = 0;
+    }
+    ctx.globalAlpha = 1;
+    if (flash > 0) { ctx.fillStyle = `rgba(255,255,255,${flash * 0.25})`; ctx.fillRect(0, 0, W, H); }
+    if (notesMode && state === "play") {
+      ctx.fillStyle = "rgba(255,43,214,.85)"; ctx.font = "800 11px 'Segoe UI',sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "top";
+      ctx.fillText("✏️ MODO NOTAS", 6, 4);
+    }
+  }
+
+  function drawClue(ri, x, y, fs, base, hl) {
+    const run = P.info.runs[ri], st = runState[ri];
+    const gold = goldRuns.has(ri) && !goldTaken.has(ri);
+    let col = base;
+    if (st === 1) col = "#39ff9e"; else if (st === -1) col = "#ff4d5e"; else if (gold) col = "#ffd23b";
+    ctx.font = `900 ${fs}px "Segoe UI",system-ui,sans-serif`;
+    ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = hl ? 14 : 6;
+    ctx.fillText(run.sum, x, y);
+    ctx.shadowBlur = 0;
+    if (gold) {
+      ctx.font = `${Math.round(fs * 0.6)}px sans-serif`;
+      ctx.fillStyle = "#ffd23b";
+      const off = fs * 0.75 * (run.dir === "h" ? 1 : -1);
+      ctx.globalAlpha = 0.6 + 0.4 * Math.sin(T * 5);
+      ctx.fillText("★", x + (run.dir === "h" ? -off * 0.95 : -off * 0.1), y + (run.dir === "h" ? off * 0.1 : -off * 0.95));
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  function dupInRuns(r, c) {
+    const v = val[r][c];
+    for (const ri of [P.info.hr[r][c], P.info.vr[r][c]]) {
+      for (const [rr, cc] of P.info.runs[ri].cells) if ((rr !== r || cc !== c) && val[rr][cc] === v) return true;
+      const st = runState[ri];
+      if (st === -1) {
+        const run = P.info.runs[ri]; let s = 0, full = true;
+        for (const [rr, cc] of run.cells) { if (!val[rr][cc]) full = false; s += val[rr][cc]; }
+        if (s > run.sum || full) return true;
+      }
+    }
+    return false;
+  }
+
+  function drawCombos(cs) {
+    const lines = [];
+    for (const ri of [P.info.hr[sel[0]][sel[1]], P.info.vr[sel[0]][sel[1]]]) {
+      const run = P.info.runs[ri];
+      const combos = combosFor(run.cells.length, run.sum);
+      const shown = combos.slice(0, 6).map(cmb => cmb.join("")).join(" · ") + (combos.length > 6 ? " …" : "");
+      lines.push({ txt: `${run.dir === "h" ? "→" : "↓"} ${run.sum} en ${run.cells.length}: ${shown}`, col: run.dir === "h" ? "#27e8ff" : "#ff2bd6" });
+    }
+    const bh = 56, by = sel[0] * cs > H * 0.55 ? 6 : H - bh - 6;
+    ctx.fillStyle = "rgba(5,8,20,.92)"; roundRect(6, by, W - 12, bh, 10); ctx.fill();
+    ctx.strokeStyle = "rgba(255,210,59,.6)"; ctx.lineWidth = 1; ctx.stroke();
+    ctx.font = "700 13px 'Segoe UI',system-ui,sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    lines.forEach((l, i) => { ctx.fillStyle = l.col; ctx.fillText(l.txt.length > 64 ? l.txt.slice(0, 63) + "…" : l.txt, 16, by + 17 + i * 22); });
+  }
+
+  // Tablero decorativo para la portada/pausa
+  function drawIdle() {
+    const N = 6, cs = W / N;
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+      const x = c * cs, y = r * cs, k = Math.sin(T * 1.5 + r * 0.7 + c * 0.5) * 0.5 + 0.5;
+      ctx.fillStyle = (r === 0 || c === 0 || (r + c) % 4 === 0) ? "#0b1030" : `rgba(20,32,80,${0.3 + k * 0.3})`;
+      roundRect(x + 3, y + 3, cs - 6, cs - 6, 10); ctx.fill();
+      ctx.strokeStyle = `rgba(138,75,255,${0.15 + k * 0.25})`; ctx.lineWidth = 1; ctx.stroke();
+    }
+  }
+
+  // ---------- loop ----------
+  let lastT = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now; T += dt;
+    if (state === "play") {
+      timeLeft -= dt; elapsed += dt;
+      const sec = Math.ceil(timeLeft);
+      if (sec !== lastTick) { lastTick = sec; if (sec <= 10 && sec > 0) sfx.tick(); updateHud(); }
+      if (timeLeft <= 0) { timeLeft = 0; gameOver(); }
+    } else if (state === "solved") {
+      solvedT += dt;
+      if (solvedT > 2.1) { lvl++; state = "play"; newBoard(); }
+    }
+    for (const p of parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 220 * dt; p.t -= dt; }
+    parts = parts.filter(p => p.t > 0);
+    for (const f of floats) { f.t -= dt; f.y -= 18 * dt; }
+    floats = floats.filter(f => f.t > 0);
+    if (flash > 0) flash = Math.max(0, flash - dt * 2);
+    draw();
+    requestAnimationFrame(frame);
+  }
+  updateHud();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

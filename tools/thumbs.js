@@ -33,6 +33,8 @@ const SCALE = 1.5;
     []                      -> no clickear nada: se captura la portada
 */
 const OVERRIDES = {
+  // Toque arriba del canvas (fila de pistas) para que Playwright scrollee al tope y se vea el tablero entero.
+  "kakuro-neon": { steps: ["#btnStart", { canvas: [0.5, 0.004] }], wait: 1500 },
   // Toque arriba del canvas para que Playwright scrollee al tope; también da vuelta la gravedad y el cubo queda en el techo.
   "gravedad-neon": { steps: ["#btnStart", { canvas: [0.5, 0.004] }], wait: 6500 },
   // Toque arriba del canvas para que Playwright scrollee al tope y se vean el mar, las rocas y los barcos.
