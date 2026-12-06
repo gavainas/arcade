@@ -1019,6 +1019,13 @@
       desc: "Un crucigrama de números: completá cada casillero con un dígito del 1 al 9 para que cada fila y columna sume lo que dice su pista, sin repetir dígitos dentro de una misma suma. Tableros generados al azar con solución única, cada vez más grandes (de 4×4 a 8×8). Corrés contra reloj: resolvé antes del tiempo par y sin pistas para un PERFECTO con racha hasta x5. Sumas doradas que dan segundos extra, modo notas, ayudita de combinaciones posibles, pistas, deshacer y récord guardado.",
       controles: "Tocá un casillero y elegí el número en el teclado de abajo (NOTAS para anotar candidatos). Teclado: flechas/WASD mueven, 1-9 escriben, 0 o ⌫ borran, N notas, C combos, Z deshacer, H pista, P pausa",
       fecha: "2026-12-05", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
+    },
+    {
+      id: "fuegos-neon", titulo: "Fuegos Neón", archivo: "fuegos-neon.html",
+      emoji: "🎆", categoria: "reflejos", tags: ["fuegos artificiales", "timing", "reflejos", "puntería", "combo", "un jugador"],
+      desc: "Sos el pirotécnico del show: los cohetes salen de 5 morteros y suben hacia su aro marcado en el cielo; tocá su columna para hacerlos explotar justo adentro. En el centro es PERFECTO y la racha multiplica hasta x5; si un cohete se apaga sin explotar o lo detonás fuera del aro, perdés una mecha. Cohetes rojos fallados que hay que dejar pasar, dobles con dos aros, zigzag, rápidos y aros que se mueven. Cada show cierra con un GRAN FINAL; los cohetes dorados sueltan cámara lenta, aros grandes, puntos dobles o una mecha extra. Récord guardado.",
+      controles: "Tocá la columna del cohete (o 1-5 / A S D F G) para detonarlo; ESPACIO detona el que está más cerca de su aro. P pausa, M silencia",
+      fecha: "2026-12-06", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
     }
   ];
 

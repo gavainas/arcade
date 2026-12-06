@@ -33,6 +33,8 @@ const SCALE = 1.5;
     []                      -> no clickear nada: se captura la portada
 */
 const OVERRIDES = {
+  // Toque arriba del canvas apenas arranca (el primer cohete sale a los 2,2 s, así que no detona nada) para que Playwright scrollee al tope y la miniatura agarre la salva de apertura del show.
+  "fuegos-neon": { steps: ["#btnStart", { canvas: [0.9, 0.004] }], wait: 600 },
   // Toque arriba del canvas (fila de pistas) para que Playwright scrollee al tope y se vea el tablero entero.
   "kakuro-neon": { steps: ["#btnStart", { canvas: [0.5, 0.004] }], wait: 1500 },
   // Toque arriba del canvas para que Playwright scrollee al tope; también da vuelta la gravedad y el cubo queda en el techo.
