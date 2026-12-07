@@ -1026,6 +1026,13 @@
       desc: "Sos el pirotécnico del show: los cohetes salen de 5 morteros y suben hacia su aro marcado en el cielo; tocá su columna para hacerlos explotar justo adentro. En el centro es PERFECTO y la racha multiplica hasta x5; si un cohete se apaga sin explotar o lo detonás fuera del aro, perdés una mecha. Cohetes rojos fallados que hay que dejar pasar, dobles con dos aros, zigzag, rápidos y aros que se mueven. Cada show cierra con un GRAN FINAL; los cohetes dorados sueltan cámara lenta, aros grandes, puntos dobles o una mecha extra. Récord guardado.",
       controles: "Tocá la columna del cohete (o 1-5 / A S D F G) para detonarlo; ESPACIO detona el que está más cerca de su aro. P pausa, M silencia",
       fecha: "2026-12-06", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
+    },
+    {
+      id: "vortice-neon", titulo: "Vórtice Neón", archivo: "vortice-neon.html",
+      emoji: "🌀", categoria: "reflejos", tags: ["vórtice", "órbita", "anillos", "esquivar", "supervivencia", "combo", "un jugador"],
+      desc: "Tu nave gira en órbita alrededor del núcleo mientras desde afuera se cierran anillos de luz con huecos: dá la vuelta y metete por el hueco antes de que te encierren. Juntá los orbes de los huecos para la racha (hasta x5), pasá rozando los bordes para un ROCE y aguantá 30 s por fase; sin golpes es FASE PERFECTA. Escaleras, anillos alternados, muros gruesos, anillos que giran y una cámara que cambia de sentido. Orbes dorados con cámara lenta, escudo, puntos dobles o vida, y récord guardado.",
+      controles: "Mantené apretada la mitad izquierda o derecha de la pantalla (o ← → / A D) para girar alrededor del núcleo. P pausa, M silencia",
+      fecha: "2026-12-07", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
     }
   ];
 

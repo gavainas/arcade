@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>VÓRTICE NEÓN · NEON ARCADE</title>
+<style>
+  :root{--bg:#070a16;--cyan:#27e8ff;--pink:#ff2bd6;--purple:#8a4bff;--gold:#ffd23b;--green:#39ff9e;--red:#ff4d5e;--ink:#e8f6ff;--muted:#7fa6c8;}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  body{background:radial-gradient(120% 70% at 50% -10%,#16204a 0%,var(--bg) 55%,#03040a 100%) fixed;color:var(--ink);
+    font-family:"Segoe UI",system-ui,sans-serif;min-height:100vh;padding:20px 14px 40px;display:flex;flex-direction:column;align-items:center;}
+  .stage{position:relative;width:100%;max-width:460px;}
+  .back{display:inline-block;color:var(--muted);text-decoration:none;font-size:13px;margin-bottom:10px;letter-spacing:.5px;}
+  .back:hover{color:var(--cyan);}
+  header{text-align:center;margin-bottom:10px;}
+  .logo{font-size:clamp(26px,7vw,40px);font-weight:900;letter-spacing:2px;line-height:1;
+    background:linear-gradient(90deg,var(--cyan),var(--purple),var(--pink),var(--cyan));background-size:300% auto;
+    -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite;}
+  @keyframes shine{to{background-position:300% center;}}
+  .sub{margin-top:6px;color:var(--pink);font-weight:600;letter-spacing:5px;font-size:12px;}
+  .hud{display:flex;gap:8px;margin:4px 0 10px;font-size:11px;letter-spacing:1px;color:var(--muted);}
+  .hud .box{flex:1;text-align:center;background:linear-gradient(180deg,rgba(20,28,58,.7),rgba(10,14,30,.7));border:1px solid rgba(138,75,255,.25);border-radius:12px;padding:7px 4px;}
+  .hud .box b{display:block;font-size:18px;font-weight:900;color:var(--cyan);margin-top:2px;}
+  .hud .box.p b{color:var(--pink);} .hud .box.g b{color:var(--gold);} .hud .box.r b{color:var(--red);}
+  .wrap{position:relative;border-radius:18px;overflow:hidden;border:1px solid rgba(138,75,255,.35);box-shadow:0 14px 40px rgba(0,0,0,.5);touch-action:none;user-select:none;-webkit-user-select:none;}
+  canvas{display:block;width:100%;height:auto;background:#040817;cursor:pointer;touch-action:none;}
+  .tools{display:flex;gap:8px;margin-top:10px;}
+  .tool{flex:1;cursor:pointer;border:1px solid rgba(39,232,255,.35);border-radius:12px;padding:10px 6px;font-size:14px;font-weight:800;letter-spacing:.5px;
+    color:var(--ink);background:linear-gradient(180deg,rgba(20,28,58,.85),rgba(10,14,30,.85));}
+  .tool:disabled{opacity:.35;cursor:default;}
+  .tool:not(:disabled):hover{border-color:var(--cyan);box-shadow:0 0 14px rgba(39,232,255,.25);}
+  .tool small{display:block;font-size:10px;color:var(--muted);font-weight:600;margin-top:2px;letter-spacing:1px;}
+  .hint{margin-top:10px;text-align:center;font-size:12px;color:var(--muted);line-height:1.5;}
+  .overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;
+    background:rgba(5,7,15,.88);backdrop-filter:blur(3px);gap:12px;z-index:5;overflow-y:auto;}
+  .overlay.hidden{display:none;}
+  .overlay h2{font-size:clamp(22px,6vw,30px);font-weight:900;letter-spacing:1px;background:linear-gradient(90deg,var(--cyan),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .overlay p{font-size:13.5px;color:var(--muted);line-height:1.5;max-width:400px;}
+  .overlay .big{font-size:52px;}
+  .btn{cursor:pointer;border:none;border-radius:999px;padding:13px 32px;font-size:15px;font-weight:800;letter-spacing:1px;color:#031018;
+    background:linear-gradient(90deg,var(--cyan),var(--pink));box-shadow:0 8px 24px rgba(255,43,214,.3);}
+  .btn:hover{transform:translateY(-2px);}
+</style>
+</head>
+<body>
+<div class="stage">
+  <a class="back" href="index.html">← Volver al arcade</a>
+  <header><div class="logo">VÓRTICE NEÓN</div><div class="sub">NO TE DEJES ENCERRAR</div></header>
+  <div class="hud">
+    <div class="box">PUNTOS<b id="hScore">0</b></div>
+    <div class="box p">FASE<b id="hFase">1</b></div>
+    <div class="box r">VIDAS<b id="hLives">3</b></div>
+    <div class="box g">RÉCORD<b id="hBest">0</b></div>
+  </div>
+  <div class="wrap" id="wrap">
+    <canvas id="cv" width="540" height="780"></canvas>
+    <div class="overlay" id="ovStart">
+      <div class="big">🌀</div><h2>VÓRTICE NEÓN</h2>
+      <p>Tu nave gira en órbita alrededor del núcleo y desde afuera se cierran <b style="color:#27e8ff">anillos de luz</b> con huecos. <b>Mantené apretado a la izquierda o a la derecha</b> (o ← →) para dar la vuelta y meterte por el hueco antes de que el anillo te encierre. Si te pega de frente <b style="color:#ff4d5e">perdés una vida</b>; de costado sólo te frena.<br>
+      Juntá los <b style="color:#ff2bd6">orbes</b> que vienen en los huecos para la racha (hasta x5) y pasá rozando los bordes para un <b>ROCE</b>. Aguantá 30 s por fase; sin golpes es <b style="color:#ffd23b">FASE PERFECTA</b>.<br>
+      Después vienen escaleras, anillos alternados, muros gruesos, anillos que giran y la cámara que cambia de sentido. Los orbes <b style="color:#ffd23b">dorados</b> sueltan ⏳ cámara lenta, 🛡 escudo, ✖2 puntos o ❤ vida.</p>
+      <button class="btn" id="btnStart">¡A ORBITAR!</button>
+    </div>
+    <div class="overlay hidden" id="ovEnd">
+      <div class="big">💫</div><h2>¡TE ENCERRÓ EL VÓRTICE!</h2>
+      <p id="endText"></p>
+      <button class="btn" id="btnAgain">OTRA VUELTA</button>
+    </div>
+    <div class="overlay hidden" id="ovPause">
+      <div class="big">⏸️</div><h2>PAUSA</h2>
+      <p>El vórtice te espera girando.</p>
+      <button class="btn" id="btnResume">SEGUIR</button>
+    </div>
+  </div>
+  <div class="tools">
+    <button class="tool" id="tPause" disabled>⏸️ PAUSA<small>P · frena todo</small></button>
+    <button class="tool" id="tSound">🔊 SONIDO<small>M · silenciar</small></button>
+  </div>
+  <div class="hint">Mantené apretada la mitad izquierda o derecha de la pantalla (o ← → / A D) para girar · P pausa · M sonido</div>
+</div>
+<script>
+(function () {
+  "use strict";
+  var cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+  var W = cv.width, H = cv.height, CX = W / 2, CY = 410;
+  var N = 6, S = Math.PI * 2 / N, TAU = Math.PI * 2;
+  var CORE = 40, PR = 76, P_IN = 6, P_OUT = 10, SPAWN = 540, TH = 22, FASE_LEN = 30;
+  var BEST_KEY = "vorticeNeonBest", MUTE_KEY = "vorticeNeonMute";
+  var PALETTE = ["#27e8ff", "#ff2bd6", "#8a4bff", "#39ff9e", "#ff9b3b", "#4b7bff"];
+  var GOLD = "#ffd23b", RED = "#ff4d5e";
+
+  var hScore = document.getElementById("hScore"), hFase = document.getElementById("hFase"),
+      hLives = document.getElementById("hLives"), hBest = document.getElementById("hBest");
+  var ovStart = document.getElementById("ovStart"), ovEnd = document.getElementById("ovEnd"), ovPause = document.getElementById("ovPause");
+  var tPause = document.getElementById("tPause"), tSound = document.getElementById("tSound");
+
+  var best = 0, muted = false;
+  try { best = parseInt(localStorage.getItem(BEST_KEY)) || 0; } catch (e) {}
+  try { muted = localStorage.getItem(MUTE_KEY) === "1"; } catch (e) {}
+  hBest.textContent = best;
+
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function ri(a, b) { return Math.floor(rnd(a, b + 1)); }
+  function norm(a) { a %= TAU; return a < 0 ? a + TAU : a; }
+  function angDist(a, b) { var d = norm(a - b); return d > Math.PI ? TAU - d : d; }
+  function mod(n, m) { return ((n % m) + m) % m; }
+
+  /* ---------- Audio ---------- */
+  var AC = null, noiseBuf = null;
+  function ac() {
+    if (muted) return null;
+    if (!AC) {
+      try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; }
+      noiseBuf = AC.createBuffer(1, AC.sampleRate, AC.sampleRate);
+      var d = noiseBuf.getChannelData(0);
+      for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    if (AC.state === "suspended") AC.resume();
+    return AC;
+  }
+  function tone(f, dur, type, vol, f2, delay) {
+    var a = ac(); if (!a) return;
+    var o = a.createOscillator(), g = a.createGain(), t = a.currentTime + (delay || 0);
+    o.type = type || "sine"; o.frequency.setValueAtTime(f, t);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(0.0001, a.currentTime);
+    g.gain.setValueAtTime(vol || 0.1, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + dur + 0.02);
+  }
+  function noise(vol, freq, dur) {
+    var a = ac(); if (!a) return;
+    var s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime;
+    s.buffer = noiseBuf; f.type = "lowpass"; f.frequency.setValueAtTime(freq || 900, t);
+    f.frequency.exponentialRampToValueAtTime(60, t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(f); f.connect(g); g.connect(a.destination); s.start(t); s.stop(t + dur + 0.05);
+  }
+  var sfx = {
+    orb: function (n) { tone(520 * Math.pow(1.06, Math.min(n, 16)), 0.12, "triangle", 0.09); },
+    gold: function () { [660, 880, 1100, 1320].forEach(function (f, i) { tone(f, 0.12, "triangle", 0.08, 0, i * 0.06); }); },
+    roce: function () { tone(1800, 0.05, "square", 0.035, 2600); },
+    hit: function () { noise(0.4, 1400, 0.5); tone(160, 0.4, "sawtooth", 0.12, 50); },
+    shield: function () { tone(900, 0.25, "sine", 0.1, 300); noise(0.15, 3000, 0.2); },
+    fase: function () { [392, 494, 587, 784].forEach(function (f, i) { tone(f, 0.2, "triangle", 0.09, 0, i * 0.09); }); },
+    perfect: function () { [523, 659, 784, 1047, 1319].forEach(function (f, i) { tone(f, 0.22, "triangle", 0.09, 0, i * 0.08); }); },
+    beat: function (k) { tone(k ? 110 : 82, 0.12, "sine", 0.07, 45); },
+    flip: function () { tone(300, 0.18, "sawtooth", 0.05, 900); },
+    over: function () { [440, 330, 247, 165].forEach(function (f, i) { tone(f, 0.3, "sawtooth", 0.07, 0, i * 0.14); }); }
+  };
+
+  /* ---------- Estado ---------- */
+  var state = "menu", paused = false;
+  var walls, orbs, parts, texts, pa, camAng, camSpin, camTimer, lives, score, fase, faseT, faseDone, cursor,
+      speed, omega, inv, shield, pw, streak, bestStreak, hitsFase, perfects, orbsTotal, roces, prevOpen, T,
+      shake, flash, banner, beatT, beatK, color, endTimer, faseCleared, totalTime;
+  var keys = { l: false, r: false }, pointers = {};
+
+  function reset() {
+    walls = []; orbs = []; parts = []; texts = [];
+    pa = -Math.PI / 2; camAng = 0; camSpin = 0.5; camTimer = 4;
+    lives = 3; score = 0; fase = 1; faseT = 0; faseDone = false; cursor = SPAWN;
+    inv = 0; shield = false; pw = { slow: 0, x2: 0 }; streak = 0; bestStreak = 0; hitsFase = 0; perfects = 0;
+    orbsTotal = 0; roces = 0; prevOpen = null; T = 0; shake = 0; flash = 0; beatT = 0; beatK = 0;
+    endTimer = 0; faseCleared = 0; totalTime = 0;
+    setFase(1);
+  }
+  function setFase(f) {
+    fase = f; faseT = 0; faseDone = false; hitsFase = 0;
+    speed = Math.min(340, 170 + 17 * (f - 1));
+    omega = Math.min(9.4, 7.4 + 0.2 * (f - 1));
+    color = PALETTE[(f - 1) % PALETTE.length];
+    banner = { text: "FASE " + f, sub: faseSub(f), t: 1.8 };
+    cursor = Math.max(cursor, SPAWN + 60);
+    prevOpen = null;
+  }
+  function faseSub(f) {
+    return ["Metete por los huecos", "Escaleras y anillos alternados", "Muros gruesos · la cámara se da vuelta",
+            "Anillos que giran", "Tenazas dobles", "Todo junto y más rápido"][Math.min(f, 6) - 1];
+  }
+  function mult() { return Math.min(5, 1 + Math.floor(streak / 4)); }
+  function addScore(n) { score += n * (pw.x2 > 0 ? 2 : 1); }
+
+  /* ---------- Patrones ---------- */
+  function react() { return Math.max(0.15, 0.3 - fase * 0.018); }
+  function openOf(sec) { var o = []; for (var i = 0; i < N; i++) if (!sec[i]) o.push(i); return o; }
+  function minMove(a, b) {
+    if (!a) return 2;
+    var m = N;
+    a.forEach(function (x) { b.forEach(function (y) { var d = Math.abs(x - y); m = Math.min(m, d, N - d); }); });
+    return m;
+  }
+  function blocked(open) { var s = []; for (var i = 0; i < N; i++) s.push(open.indexOf(i) < 0); return s; }
+  function place(sec, opt) {
+    opt = opt || {};
+    var open = openOf(sec), th = opt.th || TH;
+    var m = minMove(prevOpen, open);
+    var gap = speed * (m * S / omega + react() + (opt.spin ? 0.35 : 0)) + (opt.prevTh || TH);
+    gap = Math.max(gap, opt.min || 0);
+    cursor += gap;
+    var w = { r: cursor, th: th, sec: sec, off: 0, spin: opt.spin || 0, passed: false, col: opt.col || color };
+    walls.push(w);
+    if (opt.spin) prevOpen = [0, 1, 2, 3, 4, 5].filter(function () { return true; }); // girando: cualquier lado
+    else prevOpen = open;
+    lastTh = th;
+    // orbe en el hueco
+    var orbChance = state === "play" ? (opt.orb === undefined ? 0.4 : opt.orb) : 0;
+    if (Math.random() < orbChance && open.length) {
+      var k = open[ri(0, open.length - 1)];
+      var gold = Math.random() < 0.09 + Math.min(0.05, fase * 0.006);
+      orbs.push({ r: w.r + th / 2, a: (k + 0.5) * S, spin: w.spin, gold: gold, ph: Math.random() * TAU });
+    }
+    return w;
+  }
+  var lastTh = TH;
+  function single(g) { var o = [g]; return blocked(o); }
+
+  var PATTERNS = {
+    solo: function () { var n = ri(1, 3); for (var i = 0; i < n; i++) place(single(ri(0, 5)), { prevTh: lastTh }); },
+    abierto: function () { var g = ri(0, 5); place(blocked([g, mod(g + 1, N)]), { prevTh: lastTh }); var g2 = mod(g + ri(2, 4), N); place(blocked([g2, mod(g2 + 1, N)]), { prevTh: lastTh }); },
+    doble: function () { var n = ri(2, 3); for (var i = 0; i < n; i++) { var g = ri(0, 2); place(blocked([g, g + 3]), { prevTh: lastTh }); } },
+    escalera: function () {
+      var g = prevOpen ? prevOpen[ri(0, prevOpen.length - 1)] : ri(0, 5), d = Math.random() < 0.5 ? 1 : -1, n = ri(4, 6 + Math.min(3, fase - 2));
+      for (var i = 0; i < n; i++) { place(single(mod(g, N)), { prevTh: lastTh, orb: i === n - 1 ? 0.7 : 0.15 }); g += d; }
+    },
+    alterna: function () {
+      var n = ri(4, 6 + Math.min(2, fase - 2)), s = ri(0, 1);
+      for (var i = 0; i < n; i++) { var o = [0, 2, 4].map(function (x) { return x + ((s + i) % 2); }); place(blocked(o), { prevTh: lastTh, orb: 0.2 }); }
+    },
+    muro: function () {
+      var g = ri(0, 5);
+      place(single(g), { th: TH * 3.4, prevTh: lastTh, orb: 0.8 });
+      if (Math.random() < 0.5) place(single(mod(g + (Math.random() < 0.5 ? 2 : -2), N)), { prevTh: lastTh });
+    },
+    giro: function () {
+      var n = ri(1, 2), sp = (Math.random() < 0.5 ? 1 : -1) * Math.min(1.7, 0.8 + 0.1 * fase);
+      for (var i = 0; i < n; i++) {
+        var g = ri(0, 5);
+        place(blocked(Math.random() < 0.5 ? [g] : [g, mod(g + 3, N)]), { spin: sp, prevTh: lastTh, orb: 0.5 });
+      }
+      prevOpen = null;
+    },
+    tenaza: function () {
+      var g = ri(0, 5), d = Math.random() < 0.5 ? 2 : -2;
+      place(blocked([g, mod(g + 1, N)]), { prevTh: lastTh });
+      place(blocked([mod(g + d, N)]), { prevTh: lastTh, orb: 0.6 });
+      place(blocked([mod(g + d + 3, N), mod(g + d - 1, N)]), { prevTh: lastTh });
+    }
+  };
+  function pool() {
+    var p = [["solo", 5], ["abierto", 3], ["doble", 2]];
+    if (fase >= 2) p.push(["escalera", 3], ["alterna", 3]);
+    if (fase >= 3) p.push(["muro", 2]);
+    if (fase >= 4) p.push(["giro", 2.5]);
+    if (fase >= 5) p.push(["tenaza", 3]);
+    if (fase >= 3) p[1][1] = 1;
+    return p;
+  }
+  function genPattern() {
+    var p = pool(), tot = 0, i;
+    for (i = 0; i < p.length; i++) tot += p[i][1];
+    var x = Math.random() * tot;
+    for (i = 0; i < p.length; i++) { x -= p[i][1]; if (x <= 0) break; }
+    PATTERNS[p[Math.min(i, p.length - 1)][0]]();
+    cursor += speed * Math.max(0.12, 0.32 - fase * 0.03);
+  }
+
+  /* ---------- Colisiones ---------- */
+  function secAt(w, a) { return Math.floor(norm(a - w.off) / S) % N; }
+  function hitsWall(a) {
+    var pad = 6 / PR;
+    for (var i = 0; i < walls.length; i++) {
+      var w = walls[i];
+      if (PR + P_OUT > w.r && PR - P_IN < w.r + w.th) {
+        if (w.sec[secAt(w, a)] || w.sec[secAt(w, a - pad)] || w.sec[secAt(w, a + pad)]) return w;
+      }
+    }
+    return null;
+  }
+
+  /* ---------- Efectos ---------- */
+  function burst(a, r, col, n, sp) {
+    var x = Math.cos(a) * r, y = Math.sin(a) * r;
+    for (var i = 0; i < n; i++) {
+      var ang = Math.random() * TAU, v = rnd(40, sp || 260);
+      parts.push({ x: x, y: y, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v, life: rnd(0.4, 0.9), max: 0.9, col: col, s: rnd(1.5, 3.5) });
+    }
+  }
+  function toScreen(a, r) { var ang = a + camAng; return { x: CX + Math.cos(ang) * r, y: CY + Math.sin(ang) * r }; }
+  function popText(txt, col, a, r, size) {
+    var p = toScreen(a, r);
+    texts.push({ txt: txt, col: col, x: p.x, y: p.y, t: 1, size: size || 18 });
+  }
+
+  /* ---------- Juego ---------- */
+  function hit(w) {
+    if (shield) {
+      shield = false; inv = 1.0; sfx.shield(); shake = 8;
+      burst(pa, PR, "#9ff", 24); popText("¡ESCUDO!", "#9ff", pa, PR + 40, 20);
+      clearNear(); return;
+    }
+    lives--; hitsFase++; streak = 0; inv = 1.7; shake = 16; flash = 0.5;
+    sfx.hit(); burst(pa, PR, RED, 40, 320); popText("-1 VIDA", RED, pa, PR + 40, 22);
+    clearNear();
+    updHud();
+    if (lives <= 0) { endTimer = 1.1; }
+  }
+  function clearNear() {
+    walls = walls.filter(function (w) { return w.r > PR + 150; });
+    orbs = orbs.filter(function (o) { return o.r > PR + 150; });
+    prevOpen = null;
+  }
+  function collectOrb(o) {
+    orbsTotal++;
+    if (o.gold) {
+      var opts = ["slow", "shield", "x2"]; if (lives < 5) opts.push("vida");
+      var k = opts[ri(0, opts.length - 1)];
+      streak += 2; addScore(60 * mult());
+      sfx.gold(); burst(o.a, o.r, GOLD, 30);
+      if (k === "slow") { pw.slow = 6; popText("⏳ CÁMARA LENTA", GOLD, o.a, o.r + 30, 18); }
+      else if (k === "shield") { shield = true; popText("🛡 ESCUDO", GOLD, o.a, o.r + 30, 18); }
+      else if (k === "x2") { pw.x2 = 9; popText("✖2 PUNTOS", GOLD, o.a, o.r + 30, 18); }
+      else { lives++; popText("❤ VIDA", GOLD, o.a, o.r + 30, 18); updHud(); }
+    } else {
+      streak++; var m = mult();
+      addScore(25 * m); sfx.orb(streak);
+      burst(o.a, o.r, "#ff2bd6", 12, 180);
+      popText("+" + 25 * m * (pw.x2 > 0 ? 2 : 1) + (m > 1 ? " x" + m : ""), "#ff2bd6", o.a, o.r + 24, 15);
+    }
+    bestStreak = Math.max(bestStreak, streak);
+  }
+  function completeFase() {
+    faseCleared++;
+    var perfect = hitsFase === 0;
+    var bonus = 150 * fase + (perfect ? 250 * fase : 0);
+    addScore(bonus);
+    if (perfect) { perfects++; sfx.perfect(); } else sfx.fase();
+    var extra = faseCleared % 3 === 0 && lives < 5;
+    if (extra) lives++;
+    texts.push({ txt: perfect ? "¡FASE PERFECTA! +" + bonus : "FASE SUPERADA +" + bonus, col: perfect ? GOLD : "#39ff9e", x: CX, y: CY - 210, t: 2, size: 24 });
+    if (extra) texts.push({ txt: "❤ VIDA EXTRA", col: GOLD, x: CX, y: CY - 180, t: 2, size: 18 });
+    setFase(fase + 1);
+    updHud();
+  }
+
+  function update(dt) {
+    T += dt;
+    var ts = pw.slow > 0 ? 0.6 : 1, gdt = dt * ts;
+    var playing = state === "play";
+
+    // cámara
+    camTimer -= dt;
+    if (camTimer <= 0) {
+      var mag = Math.min(2.4, 0.45 + 0.17 * (playing ? fase : 1));
+      var flip = Math.random() < (playing && fase >= 3 ? 0.65 : 0.4);
+      var sign = flip ? -Math.sign(camSpin || 1) : Math.sign(camSpin || 1);
+      camSpin = sign * rnd(mag * 0.6, mag);
+      camTimer = rnd(3, 6);
+      if (playing && flip && fase >= 3) { sfx.flip(); shake = Math.max(shake, 4); }
+    }
+    camAng += camSpin * gdt;
+
+    // ritmo
+    beatT -= gdt;
+    if (beatT <= 0) { beatT = 60 / (110 + fase * 4); beatK = 1; if (playing && endTimer <= 0) sfx.beat(Math.floor(T / beatT) % 2); }
+    beatK = Math.max(0, beatK - dt * 4);
+
+    if (playing && endTimer <= 0) {
+      totalTime += dt;
+      faseT += gdt;
+      if (banner) { banner.t -= dt; if (banner.t <= 0) banner = null; }
+      if (pw.slow > 0) pw.slow -= dt;
+      if (pw.x2 > 0) pw.x2 -= dt;
+      if (inv > 0) inv -= dt;
+      addScore(gdt * 6 * fase);
+
+      // jugador
+      var dir = ((keys.r ? 1 : 0) - (keys.l ? 1 : 0));
+      var pr = 0, pl = 0;
+      for (var id in pointers) { if (pointers[id] > 0) pr = 1; else pl = 1; }
+      dir += pr - pl; dir = Math.max(-1, Math.min(1, dir));
+      if (dir) {
+        var steps = 3, st = dir * omega * dt / steps;
+        for (var s = 0; s < steps; s++) {
+          var na = pa + st;
+          if (inv <= 0 && hitsWall(na) && !hitsWall(pa)) break;
+          pa = na;
+        }
+        pa = norm(pa);
+      }
+    }
+
+    // anillos
+    var mv = speed * gdt;
+    walls.forEach(function (w) { w.r -= mv; w.off += w.spin * gdt; });
+    orbs.forEach(function (o) { o.r -= mv; o.a += o.spin * gdt; });
+    cursor -= mv;
+
+    if (playing && endTimer <= 0) {
+      if (inv <= 0) { var hw = hitsWall(pa); if (hw) hit(hw); }
+      // roces
+      walls.forEach(function (w) {
+        if (!w.passed && w.r + w.th < PR - P_IN) {
+          w.passed = true;
+          if (inv > 0) return;
+          var near = false;
+          for (var k = 0; k < N && !near; k++) {
+            if (!w.sec[k]) continue;
+            if (!w.sec[mod(k - 1, N)] && angDist(pa, w.off + k * S) * PR < 13) near = true;
+            if (!w.sec[mod(k + 1, N)] && angDist(pa, w.off + (k + 1) * S) * PR < 13) near = true;
+          }
+          if (near) { roces++; addScore(15 * mult()); sfx.roce(); popText("ROCE +" + 15 * mult() * (pw.x2 > 0 ? 2 : 1), "#27e8ff", pa, PR + 34, 14); }
+        }
+      });
+      // orbes
+      orbs.forEach(function (o) {
+        if (o.dead) return;
+        if (Math.abs(o.r - PR - 2) < 15 && angDist(o.a, pa) * PR < 19) { o.dead = true; collectOrb(o); }
+        else if (o.r < PR - 16) { o.dead = true; if (!o.gold && streak > 0) { streak = 0; popText("racha cortada", "#7fa6c8", o.a, PR + 20, 12); } }
+      });
+    }
+    walls = walls.filter(function (w) { return w.r + w.th > CORE - 4; });
+    orbs = orbs.filter(function (o) { return !o.dead && o.r > CORE; });
+
+    // generar
+    var spawning = state === "menu" || (playing && endTimer <= 0 && faseT > 1.2 && faseT < FASE_LEN);
+    if (playing && faseT <= 1.2) cursor = Math.max(cursor, SPAWN);
+    while (spawning && cursor < SPAWN) genPattern();
+    if (playing && endTimer <= 0 && faseT >= FASE_LEN && walls.length === 0) completeFase();
+
+    // efectos
+    parts.forEach(function (p) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.96; p.vy *= 0.96; p.life -= dt; });
+    parts = parts.filter(function (p) { return p.life > 0; });
+    texts.forEach(function (t) { t.t -= dt * 0.9; t.y -= 26 * dt; });
+    texts = texts.filter(function (t) { return t.t > 0; });
+    shake = Math.max(0, shake - dt * 40);
+    flash = Math.max(0, flash - dt);
+
+    if (endTimer > 0) { endTimer -= dt; if (endTimer <= 0) gameOver(); }
+    if (playing) hScore.textContent = Math.floor(score);
+  }
+
+  /* ---------- Dibujo ---------- */
+  function hexA(col, a) {
+    var n = parseInt(col.slice(1), 16);
+    return "rgba(" + (n >> 16 & 255) + "," + (n >> 8 & 255) + "," + (n & 255) + "," + a + ")";
+  }
+  function sector(r0, r1, a0, a1) {
+    ctx.beginPath();
+    ctx.arc(0, 0, Math.max(0, r1), a0, a1);
+    ctx.arc(0, 0, Math.max(0, r0), a1, a0, true);
+    ctx.closePath();
+  }
+  function draw() {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = "#040817"; ctx.fillRect(0, 0, W, H);
+    var sx = shake ? rnd(-shake, shake) : 0, sy = shake ? rnd(-shake, shake) : 0;
+    var zoom = 1 + beatK * 0.035 + (state === "play" ? Math.min(0.1, fase * 0.01) * Math.sin(T * 1.3) : 0);
+    ctx.save();
+    ctx.translate(CX + sx, CY + sy);
+    ctx.rotate(camAng);
+    ctx.scale(zoom, zoom);
+
+    // fondo en cuñas
+    for (var k = 0; k < N; k++) {
+      ctx.fillStyle = k % 2 ? hexA(color, 0.06 + beatK * 0.03) : "rgba(8,10,30,.6)";
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 640, k * S, (k + 1) * S); ctx.closePath(); ctx.fill();
+    }
+    // radios
+    ctx.strokeStyle = hexA(color, 0.12); ctx.lineWidth = 1;
+    for (k = 0; k < N; k++) { ctx.beginPath(); ctx.moveTo(Math.cos(k * S) * CORE, Math.sin(k * S) * CORE); ctx.lineTo(Math.cos(k * S) * 640, Math.sin(k * S) * 640); ctx.stroke(); }
+    // órbita
+    ctx.strokeStyle = hexA(color, 0.18); ctx.setLineDash([4, 8]);
+    ctx.beginPath(); ctx.arc(0, 0, PR, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+
+    // anillos
+    ctx.shadowBlur = 14;
+    walls.forEach(function (w) {
+      var c = w.spin ? "#ff9b3b" : w.th > TH * 2 ? "#8a4bff" : w.col;
+      ctx.fillStyle = c; ctx.shadowColor = c;
+      // tramos contiguos
+      var start = -1;
+      for (var i = 0; i < N; i++) if (!w.sec[i]) { start = i; break; }
+      if (start < 0) { sector(w.r, w.r + w.th, 0, TAU); ctx.fill(); return; }
+      var run = -1;
+      for (var j = 1; j <= N; j++) {
+        var idx = (start + j) % N;
+        if (w.sec[idx] && run < 0) run = start + j;
+        if ((!w.sec[idx] || j === N) && run >= 0) {
+          var endI = w.sec[idx] ? start + j + 1 : start + j;
+          sector(w.r, w.r + w.th, w.off + run * S, w.off + endI * S); ctx.fill();
+          run = -1;
+        }
+      }
+    });
+    ctx.shadowBlur = 0;
+
+    // orbes
+    orbs.forEach(function (o) {
+      var x = Math.cos(o.a) * o.r, y = Math.sin(o.a) * o.r, pulse = 1 + 0.2 * Math.sin(T * 8 + o.ph);
+      ctx.shadowBlur = 16; ctx.shadowColor = o.gold ? GOLD : "#ff2bd6";
+      ctx.fillStyle = o.gold ? GOLD : "#ff2bd6";
+      ctx.beginPath(); ctx.arc(x, y, (o.gold ? 8 : 6) * pulse, 0, TAU); ctx.fill();
+      ctx.shadowBlur = 0; ctx.fillStyle = "#fff";
+      ctx.beginPath(); ctx.arc(x, y, 2.5, 0, TAU); ctx.fill();
+      if (o.gold) { ctx.strokeStyle = GOLD; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, 12 * pulse, 0, TAU); ctx.stroke(); }
+    });
+
+    // núcleo
+    var cr = CORE * (1 + beatK * 0.12);
+    ctx.shadowBlur = 20; ctx.shadowColor = color;
+    ctx.fillStyle = "#070b1c"; ctx.strokeStyle = color; ctx.lineWidth = 4;
+    ctx.beginPath();
+    for (k = 0; k <= N; k++) { var aa = k * S; if (k === 0) ctx.moveTo(Math.cos(aa) * cr, Math.sin(aa) * cr); else ctx.lineTo(Math.cos(aa) * cr, Math.sin(aa) * cr); }
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = hexA(color, 0.5 + beatK * 0.4);
+    ctx.beginPath(); ctx.arc(0, 0, cr * 0.35, 0, TAU); ctx.fill();
+
+    // jugador
+    if (state === "play" && endTimer <= 0 && !(inv > 0 && Math.floor(T * 14) % 2)) {
+      ctx.save(); ctx.rotate(pa);
+      ctx.shadowBlur = 16; ctx.shadowColor = "#fff"; ctx.fillStyle = "#fff";
+      ctx.beginPath(); ctx.moveTo(PR + P_OUT, 0); ctx.lineTo(PR - P_IN, -8); ctx.lineTo(PR - P_IN, 8); ctx.closePath(); ctx.fill();
+      ctx.shadowBlur = 0;
+      if (shield) { ctx.strokeStyle = "#9ff"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(PR + 2, 0, 15 + Math.sin(T * 6) * 1.5, 0, TAU); ctx.stroke(); }
+      ctx.restore();
+    }
+    // partículas
+    parts.forEach(function (p) { ctx.globalAlpha = Math.max(0, p.life / p.max); ctx.fillStyle = p.col; ctx.fillRect(p.x - p.s / 2, p.y - p.s / 2, p.s, p.s); });
+    ctx.globalAlpha = 1;
+    ctx.restore();
+
+    // viñeta
+    var vg = ctx.createRadialGradient(CX, CY, 180, CX, CY, 520);
+    vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,.55)");
+    ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+    if (pw.slow > 0) { ctx.fillStyle = "rgba(80,160,255,.07)"; ctx.fillRect(0, 0, W, H); }
+    if (flash > 0) { ctx.fillStyle = "rgba(255,77,94," + flash * 0.6 + ")"; ctx.fillRect(0, 0, W, H); }
+
+    // textos
+    ctx.textAlign = "center";
+    texts.forEach(function (t) {
+      ctx.globalAlpha = Math.min(1, t.t * 1.5); ctx.fillStyle = t.col; ctx.font = "900 " + t.size + "px system-ui";
+      ctx.shadowBlur = 10; ctx.shadowColor = t.col; ctx.fillText(t.txt, t.x, t.y); ctx.shadowBlur = 0;
+    });
+    ctx.globalAlpha = 1;
+    if (state === "play" && banner) {
+      ctx.globalAlpha = Math.min(1, banner.t * 2);
+      ctx.font = "900 40px system-ui"; ctx.fillStyle = color; ctx.shadowBlur = 18; ctx.shadowColor = color;
+      ctx.fillText(banner.text, CX, CY - 140); ctx.shadowBlur = 0;
+      ctx.font = "700 15px system-ui"; ctx.fillStyle = "#e8f6ff"; ctx.fillText(banner.sub, CX, CY - 112);
+      ctx.globalAlpha = 1;
+    }
+    drawHUD();
+  }
+  function drawHUD() {
+    if (state !== "play") return;
+    // barra de fase
+    var prog = Math.min(1, faseT / FASE_LEN);
+    ctx.fillStyle = "rgba(255,255,255,.1)"; ctx.fillRect(14, 12, W - 28, 6);
+    ctx.fillStyle = color; ctx.shadowBlur = 8; ctx.shadowColor = color; ctx.fillRect(14, 12, (W - 28) * prog, 6); ctx.shadowBlur = 0;
+    ctx.font = "800 14px system-ui"; ctx.textAlign = "left";
+    var m = mult();
+    ctx.fillStyle = m > 1 ? "#ff2bd6" : "#7fa6c8";
+    ctx.fillText("RACHA " + streak + "  ·  x" + m, 14, 40);
+    var p2 = m >= 5 ? 1 : (streak % 4) / 4;
+    ctx.fillStyle = "rgba(255,255,255,.12)"; ctx.fillRect(14, 47, 120, 5);
+    ctx.fillStyle = "#ff2bd6"; ctx.fillRect(14, 47, 120 * p2, 5);
+    ctx.textAlign = "right"; ctx.fillStyle = "#7fa6c8";
+    ctx.fillText(faseT >= FASE_LEN ? "¡CASI!" : Math.ceil(FASE_LEN - faseT) + " s", W - 14, 40);
+    var px = 14, y = 74; ctx.textAlign = "left"; ctx.font = "800 13px system-ui"; ctx.fillStyle = GOLD;
+    if (pw.slow > 0) { ctx.fillText("⏳ " + pw.slow.toFixed(1) + "s", px, y); px += 78; }
+    if (pw.x2 > 0) { ctx.fillText("✖2 " + pw.x2.toFixed(1) + "s", px, y); px += 78; }
+    if (shield) { ctx.fillText("🛡", px, y); }
+    if (hitsFase === 0 && faseT > 2) { ctx.textAlign = "right"; ctx.fillStyle = GOLD; ctx.font = "800 12px system-ui"; ctx.fillText("★ SIN GOLPES", W - 14, 60); }
+    // ayuda táctil
+    if (totalTime < 6) {
+      ctx.globalAlpha = 0.35 * Math.min(1, (6 - totalTime));
+      ctx.fillStyle = "#e8f6ff"; ctx.font = "900 34px system-ui"; ctx.textAlign = "center";
+      ctx.fillText("⟲", W * 0.18, H - 50); ctx.fillText("⟳", W * 0.82, H - 50);
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  /* ---------- Loop ---------- */
+  var last = 0;
+  function frame(ts) {
+    var dt = Math.min(0.04, (ts - last) / 1000 || 0); last = ts;
+    if (!paused) update(dt);
+    draw();
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------- Entrada ---------- */
+  function sideOf(e) {
+    var rc = cv.getBoundingClientRect();
+    return (e.clientX - rc.left) / rc.width < 0.5 ? -1 : 1;
+  }
+  cv.addEventListener("pointerdown", function (e) {
+    e.preventDefault();
+    if (state !== "play" || paused) return;
+    try { cv.setPointerCapture(e.pointerId); } catch (er) {}
+    pointers[e.pointerId] = sideOf(e);
+  });
+  cv.addEventListener("pointermove", function (e) { if (pointers[e.pointerId] !== undefined) pointers[e.pointerId] = sideOf(e); });
+  function release(e) { delete pointers[e.pointerId]; }
+  cv.addEventListener("pointerup", release);
+  cv.addEventListener("pointercancel", release);
+  cv.addEventListener("lostpointercapture", release);
+  cv.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+
+  function keySide(k) {
+    if (k === "arrowleft" || k === "a" || k === "z") return "l";
+    if (k === "arrowright" || k === "d" || k === "x") return "r";
+    return null;
+  }
+  document.addEventListener("keydown", function (e) {
+    var k = e.key.toLowerCase();
+    if (k === "m") { toggleSound(); return; }
+    if (k === "p" || k === "escape") { if (state === "play") togglePause(); return; }
+    if ((k === " " || k === "enter") && state !== "play") {
+      e.preventDefault();
+      if (!ovStart.classList.contains("hidden") || (!ovEnd.classList.contains("hidden") && performance.now() - overAt > 900)) start();
+      return;
+    }
+    var s = keySide(k);
+    if (s) { e.preventDefault(); keys[s] = true; }
+    else if (state === "play" && k === " ") e.preventDefault();
+  });
+  document.addEventListener("keyup", function (e) { var s = keySide(e.key.toLowerCase()); if (s) keys[s] = false; });
+  window.addEventListener("blur", function () { keys.l = keys.r = false; pointers = {}; });
+
+  function start() {
+    ac();
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    reset(); state = "play"; paused = false; pointers = {};
+    ovStart.classList.add("hidden"); ovEnd.classList.add("hidden"); ovPause.classList.add("hidden");
+    tPause.disabled = false;
+    updHud();
+  }
+  var overAt = 0;
+  function gameOver() {
+    state = "over"; tPause.disabled = true; overAt = performance.now();
+    sfx.over();
+    var sc = Math.floor(score), rec = false;
+    if (sc > best) { best = sc; rec = true; try { localStorage.setItem(BEST_KEY, best); } catch (e) {} }
+    document.getElementById("endText").innerHTML =
+      "Puntos: <b style='color:#27e8ff'>" + sc + "</b>" + (rec ? " · <b style='color:#ffd23b'>¡RÉCORD NUEVO!</b>" : "") +
+      "<br>Llegaste a la fase <b>" + fase + "</b> · Aguantaste <b>" + Math.floor(totalTime) + " s</b>" +
+      "<br>Orbes: <b style='color:#ff2bd6'>" + orbsTotal + "</b> · Mejor racha: <b style='color:#ff2bd6'>" + bestStreak + "</b> · Roces: <b style='color:#27e8ff'>" + roces + "</b>" +
+      "<br>Fases perfectas: <b style='color:#ffd23b'>" + perfects + "</b> · Récord: <b>" + best + "</b>";
+    ovEnd.classList.remove("hidden");
+    updHud();
+  }
+  function updHud() {
+    hScore.textContent = Math.floor(score); hFase.textContent = fase; hLives.textContent = Math.max(0, lives); hBest.textContent = best;
+  }
+  function togglePause() {
+    if (state !== "play") return;
+    paused = !paused; keys.l = keys.r = false; pointers = {};
+    ovPause.classList.toggle("hidden", !paused);
+  }
+  function syncSound() { tSound.innerHTML = (muted ? "🔇 SONIDO" : "🔊 SONIDO") + "<small>M · " + (muted ? "activar" : "silenciar") + "</small>"; }
+  function toggleSound() { muted = !muted; try { localStorage.setItem(MUTE_KEY, muted ? "1" : "0"); } catch (e) {} syncSound(); }
+  document.getElementById("btnStart").addEventListener("click", start);
+  document.getElementById("btnAgain").addEventListener("click", start);
+  document.getElementById("btnResume").addEventListener("click", togglePause);
+  tPause.addEventListener("click", function () { togglePause(); tPause.blur(); });
+  tSound.addEventListener("click", function () { toggleSound(); tSound.blur(); });
+  document.addEventListener("visibilitychange", function () { if (document.hidden && state === "play" && !paused) togglePause(); });
+  syncSound();
+
+  reset(); state = "menu";
+  // ganchos para pruebas automáticas
+  window.__vortice = { get: function () { return { state: state, fase: fase, faseT: faseT, lives: lives, score: score, pa: pa, walls: walls, orbs: orbs, inv: inv }; },
+    setPa: function (a) { pa = a; }, step: function (dt) { update(dt); }, keys: keys, hitsWall: hitsWall, PR: PR, S: S };
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
