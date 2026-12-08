@@ -1033,6 +1033,13 @@
       desc: "Tu nave gira en órbita alrededor del núcleo mientras desde afuera se cierran anillos de luz con huecos: dá la vuelta y metete por el hueco antes de que te encierren. Juntá los orbes de los huecos para la racha (hasta x5), pasá rozando los bordes para un ROCE y aguantá 30 s por fase; sin golpes es FASE PERFECTA. Escaleras, anillos alternados, muros gruesos, anillos que giran y una cámara que cambia de sentido. Orbes dorados con cámara lenta, escudo, puntos dobles o vida, y récord guardado.",
       controles: "Mantené apretada la mitad izquierda o derecha de la pantalla (o ← → / A D) para girar alrededor del núcleo. P pausa, M silencia",
       fecha: "2026-12-07", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
+    },
+    {
+      id: "mapa-neon", titulo: "Mapa Neón", archivo: "mapa-neon.html",
+      emoji: "🗺️", categoria: "logica", tags: ["mapa", "colorear", "cuatro colores", "países", "lógica", "contrarreloj", "combo", "un jugador"],
+      desc: "Un mapa de países apagados que tenés que pintar sin que dos vecinos compartan color, contra reloj. Las fronteras que chocan se prenden rojas, los países con candado ya vienen pintados y cada tercer mapa se juega con sólo 3 colores. Terminá antes del par, sin choques y sin pistas para un PERFECTO (racha hasta x5); los países dorados dan segundos extra. Mapas al azar cada vez más grandes, pistas que pintan o corrigen, deshacer y récord guardado.",
+      controles: "Elegí un color (botones o 1-4) y tocá un país para pintarlo; tocalo otra vez para borrarlo. Teclado: flechas/WASD mueven el cursor, espacio pinta, 0 borra, Z deshacer, H pista, P pausa, M silencia",
+      fecha: "2026-12-08", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
     }
   ];
 

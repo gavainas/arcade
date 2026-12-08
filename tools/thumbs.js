@@ -33,6 +33,8 @@ const SCALE = 1.5;
     []                      -> no clickear nada: se captura la portada
 */
 const OVERRIDES = {
+  // Pintamos un par de países (toque arriba del canvas) para que Playwright scrollee al tope y la miniatura muestre el mapa con colores y fronteras.
+  "mapa-neon": { steps: ["#btnStart", { canvas: [0.25, 0.01] }, { canvas: [0.75, 0.01] }], wait: 2600 },
   // Toque por debajo del núcleo para que Playwright scrollee hasta el vórtice y la miniatura muestre el núcleo con la nave y los anillos (el toque cae en la mitad derecha y gira la nave un poquito).
   "vortice-neon": { steps: ["#btnStart", { canvas: [0.5, 0.36] }], wait: 3200 },
   // Toque arriba del canvas apenas arranca (el primer cohete sale a los 2,2 s, así que no detona nada) para que Playwright scrollee al tope y la miniatura agarre la salva de apertura del show.

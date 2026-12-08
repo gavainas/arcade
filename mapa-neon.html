@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>MAPA NEÓN · NEON ARCADE</title>
+<style>
+  :root{--bg:#070a16;--cyan:#27e8ff;--pink:#ff2bd6;--purple:#8a4bff;--gold:#ffd23b;--green:#39ff9e;--red:#ff4d5e;--ink:#e8f6ff;--muted:#7fa6c8;}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  body{background:radial-gradient(120% 70% at 50% -10%,#16204a 0%,var(--bg) 55%,#03040a 100%) fixed;color:var(--ink);
+    font-family:"Segoe UI",system-ui,sans-serif;min-height:100vh;padding:20px 14px 40px;display:flex;flex-direction:column;align-items:center;}
+  .stage{position:relative;width:100%;max-width:480px;}
+  .back{display:inline-block;color:var(--muted);text-decoration:none;font-size:13px;margin-bottom:10px;letter-spacing:.5px;}
+  .back:hover{color:var(--cyan);}
+  header{text-align:center;margin-bottom:10px;}
+  .logo{font-size:clamp(26px,7vw,40px);font-weight:900;letter-spacing:2px;line-height:1;
+    background:linear-gradient(90deg,var(--cyan),var(--pink),var(--gold),var(--green),var(--cyan));background-size:300% auto;
+    -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite;}
+  @keyframes shine{to{background-position:300% center;}}
+  .sub{margin-top:6px;color:var(--cyan);font-weight:600;letter-spacing:5px;font-size:12px;}
+  .hud{display:flex;gap:8px;margin:4px 0 8px;font-size:11px;letter-spacing:1px;color:var(--muted);}
+  .hud .box{flex:1;text-align:center;background:linear-gradient(180deg,rgba(20,28,58,.7),rgba(10,14,30,.7));border:1px solid rgba(138,75,255,.25);border-radius:12px;padding:7px 4px;}
+  .hud .box b{display:block;font-size:18px;font-weight:900;color:var(--cyan);margin-top:2px;}
+  .hud .box.p b{color:var(--pink);} .hud .box.g b{color:var(--gold);}
+  .hud .box.t.low b{color:var(--red);animation:blink .5s steps(2) infinite;}
+  @keyframes blink{50%{opacity:.35;}}
+  .status{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin:0 4px 8px;letter-spacing:.5px;}
+  .status b{color:var(--ink);} .status .streak b{color:var(--pink);} .status .par b{color:var(--gold);}
+  .wrap{position:relative;border-radius:18px;overflow:hidden;border:1px solid rgba(138,75,255,.35);box-shadow:0 14px 40px rgba(0,0,0,.5);touch-action:none;user-select:none;-webkit-user-select:none;}
+  canvas{display:block;width:100%;height:auto;background:#050813;cursor:pointer;touch-action:none;}
+  .pal{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:10px;}
+  .sw{cursor:pointer;border:2px solid transparent;border-radius:14px;padding:9px 0 7px;font-size:12px;font-weight:900;letter-spacing:.5px;
+    color:#031018;font-family:inherit;position:relative;transition:transform .1s;}
+  .sw small{display:block;font-size:10px;font-weight:700;opacity:.75;margin-top:1px;}
+  .sw.on{border-color:#fff;transform:translateY(-3px);box-shadow:0 0 18px currentColor;}
+  .sw:disabled{opacity:.18;cursor:default;transform:none;box-shadow:none;}
+  .sw.er{background:linear-gradient(180deg,rgba(20,28,58,.95),rgba(10,14,30,.95));color:var(--ink);border-color:rgba(127,166,200,.35);}
+  .sw.er.on{border-color:#fff;color:#fff;box-shadow:0 0 14px rgba(255,255,255,.3);}
+  .tools{display:flex;gap:8px;margin-top:8px;}
+  .tool{flex:1;cursor:pointer;border:1px solid rgba(39,232,255,.35);border-radius:12px;padding:10px 6px;font-size:14px;font-weight:800;letter-spacing:.5px;
+    color:var(--ink);background:linear-gradient(180deg,rgba(20,28,58,.85),rgba(10,14,30,.85));font-family:inherit;}
+  .tool:disabled{opacity:.35;cursor:default;}
+  .tool:not(:disabled):hover{border-color:var(--cyan);box-shadow:0 0 14px rgba(39,232,255,.25);}
+  .tool small{display:block;font-size:10px;color:var(--muted);font-weight:600;margin-top:2px;letter-spacing:1px;}
+  .hint{margin-top:10px;text-align:center;font-size:12px;color:var(--muted);line-height:1.5;}
+  .overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;
+    background:rgba(5,7,15,.93);backdrop-filter:blur(3px);gap:12px;z-index:5;overflow-y:auto;}
+  .overlay.hidden{display:none;}
+  .overlay h2{font-size:clamp(22px,6vw,30px);font-weight:900;letter-spacing:1px;background:linear-gradient(90deg,var(--cyan),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .overlay p{font-size:13.5px;color:var(--muted);line-height:1.5;max-width:400px;}
+  .overlay .big{font-size:52px;}
+  .btn{cursor:pointer;border:none;border-radius:999px;padding:13px 32px;font-size:15px;font-weight:800;letter-spacing:1px;color:#031018;font-family:inherit;
+    background:linear-gradient(90deg,var(--cyan),var(--pink));box-shadow:0 8px 24px rgba(255,43,214,.3);}
+  .btn:hover{transform:translateY(-2px);}
+</style>
+</head>
+<body>
+<div class="stage">
+  <a class="back" href="index.html">← Volver al arcade</a>
+  <header><div class="logo">MAPA NEÓN</div><div class="sub">PINTÁ SIN QUE SE TOQUEN</div></header>
+  <div class="hud">
+    <div class="box">PUNTOS<b id="hScore">0</b></div>
+    <div class="box p">MAPA<b id="hLevel">1</b></div>
+    <div class="box t" id="hTimeBox">TIEMPO<b id="hTime">2:00</b></div>
+    <div class="box g">RÉCORD<b id="hBest">0</b></div>
+  </div>
+  <div class="status">
+    <span class="par">⏱ Par: <b id="sPar">0:00</b> · <b id="sElapsed">0:00</b></span>
+    <span>🗺️ <b id="sLeft">0</b> sin pintar</span>
+    <span class="streak">🔥 Racha <b id="sStreak">x1</b></span>
+  </div>
+  <div class="wrap" id="wrap">
+    <canvas id="cv" width="960" height="960"></canvas>
+    <div class="overlay" id="ovStart">
+      <div class="big">🗺️</div><h2>MAPA NEÓN</h2>
+      <p>Un mapa lleno de <b>países</b> apagados. Pintalos todos con la paleta de abajo, pero <b>dos países vecinos nunca pueden tener el mismo color</b> (tocarse en una esquina no cuenta).<br>
+      Si dos vecinos chocan, la frontera se prende <b style="color:#ff4d5e">roja</b>. Los países con <b>🔒 rayas</b> ya vienen pintados y no se tocan.<br>
+      Con 4 colores siempre hay salida… pero en los <b style="color:#ffd23b">MAPAS DE 3 COLORES</b> hay que pensar en serio.<br>
+      Corrés <b>contra reloj</b>: cada mapa completo te devuelve tiempo. Terminalo antes del <b style="color:#ffd23b">par</b>, sin choques y sin pistas para un <b style="color:#ff2bd6">PERFECTO</b> (racha hasta x5). Los países <b style="color:#ffd23b">★ dorados</b> dan segundos extra.</p>
+      <button class="btn" id="btnStart">¡A PINTAR!</button>
+    </div>
+    <div class="overlay hidden" id="ovEnd">
+      <div class="big">⌛</div><h2>¡SE ACABÓ EL TIEMPO!</h2>
+      <p id="endText"></p>
+      <button class="btn" id="btnAgain">OTRA VEZ</button>
+    </div>
+    <div class="overlay hidden" id="ovPause">
+      <div class="big">⏸️</div><h2>PAUSA</h2>
+      <p>El mapa queda tapado mientras pensás 😉</p>
+      <button class="btn" id="btnResume">SEGUIR</button>
+    </div>
+  </div>
+  <div class="pal" id="pal">
+    <button class="sw" data-c="0">1<small id="n0">0</small></button>
+    <button class="sw" data-c="1">2<small id="n1">0</small></button>
+    <button class="sw" data-c="2">3<small id="n2">0</small></button>
+    <button class="sw" data-c="3">4<small id="n3">0</small></button>
+    <button class="sw er" data-c="-1">⌫<small>BORRAR</small></button>
+  </div>
+  <div class="tools">
+    <button class="tool" id="tUndo" disabled>↩️ DESHACER<small>Z · última jugada</small></button>
+    <button class="tool" id="tHint" disabled>💡 PISTA <span id="nHint">3</span><small>H · pinta o corrige</small></button>
+    <button class="tool" id="tPause">⏸ PAUSA<small>P · M silencia</small></button>
+  </div>
+  <div class="hint">Táctil / mouse: elegí un color y <b>tocá un país</b> para pintarlo. Tocalo otra vez con el mismo color para borrarlo.<br>Teclado: <b>1-4</b> eligen color, <b>flechas</b> / WASD mueven el cursor entre países, <b>espacio</b> / Enter pinta, <b>0</b> o ⌫ borra, <b>Z</b> deshacer, <b>H</b> pista, <b>P</b> pausa.</div>
+</div>
+<script>
+(() => {
+  "use strict";
+  const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+  const W = 480, H = 480;
+  ctx.scale(cv.width / W, cv.height / H);
+  const BEST_KEY = "mapa-neon-best";
+  const $ = id => document.getElementById(id);
+  const hScore = $("hScore"), hLevel = $("hLevel"), hTime = $("hTime"), hTimeBox = $("hTimeBox"), hBest = $("hBest");
+  const sPar = $("sPar"), sElapsed = $("sElapsed"), sStreak = $("sStreak"), sLeft = $("sLeft");
+  const ovStart = $("ovStart"), ovEnd = $("ovEnd"), ovPause = $("ovPause"), endText = $("endText");
+  const tUndo = $("tUndo"), tHint = $("tHint"), nHint = $("nHint");
+  const swatches = [...document.querySelectorAll(".sw")];
+
+  const COLORS = ["#27e8ff", "#ff2bd6", "#ffd23b", "#39ff9e"];
+  const NAMES = ["CELESTE", "ROSA", "ORO", "VERDE"];
+  swatches.forEach(b => { const c = +b.dataset.c; if (c >= 0) { b.style.background = COLORS[c]; b.style.color = "#031018"; } });
+
+  let best = 0;
+  try { best = parseInt(localStorage.getItem(BEST_KEY)) || 0; } catch (e) {}
+  hBest.textContent = best;
+
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const fmt = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+  const hexA = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
+
+  // ---------- audio ----------
+  let actx = null, muted = false;
+  function ensureAudio() {
+    if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { actx = null; } }
+    if (actx && actx.state === "suspended") actx.resume();
+  }
+  function beep(f, d = 0.08, type = "square", v = 0.05, slide = 0, delay = 0) {
+    if (!actx || muted) return;
+    try {
+      const t = actx.currentTime + delay, o = actx.createOscillator(), g = actx.createGain();
+      o.type = type; o.frequency.setValueAtTime(f, t);
+      if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f + slide), t + d);
+      g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + d + 0.02);
+    } catch (e) {}
+  }
+  const sfx = {
+    tap: () => beep(520, 0.04, "triangle", 0.035),
+    paint: c => { beep([392, 494, 587, 698][c], 0.09, "triangle", 0.06); beep([784, 988, 1175, 1397][c], 0.06, "sine", 0.025, 0, 0.04); },
+    erase: () => beep(240, 0.07, "sawtooth", 0.03, -90),
+    bad: () => { beep(150, 0.2, "sawtooth", 0.06, -50); beep(110, 0.22, "square", 0.03, -30, 0.05); },
+    locked: () => beep(120, 0.1, "square", 0.04),
+    hint: () => [660, 880, 1100].forEach((f, i) => beep(f, 0.08, "sine", 0.04, 0, i * 0.05)),
+    gold: () => [784, 988, 1319].forEach((f, i) => beep(f, 0.12, "square", 0.035, 0, i * 0.07)),
+    win: () => [523, 659, 784, 1047, 1319].forEach((f, i) => beep(f, 0.16, "triangle", 0.06, 0, i * 0.08)),
+    perfect: () => [784, 988, 1175, 1568, 1976].forEach((f, i) => beep(f, 0.14, "square", 0.04, 0, 0.45 + i * 0.07)),
+    over: () => [440, 330, 247, 165].forEach((f, i) => beep(f, 0.25, "sawtooth", 0.05, 0, i * 0.16)),
+    tick: () => beep(1200, 0.03, "square", 0.025)
+  };
+
+  // ---------- generador de mapas ----------
+  const G = 40, CS = W / G;
+  // Semillas bien repartidas (best-candidate de Mitchell).
+  function seeds(n) {
+    const pts = [];
+    for (let i = 0; i < n; i++) {
+      let bestP = null, bestD = -1;
+      for (let k = 0; k < 14; k++) {
+        const p = { x: rand(1, G - 1), y: rand(1, G - 1) };
+        let d = 1e9; for (const q of pts) d = Math.min(d, (p.x - q.x) ** 2 + (p.y - q.y) ** 2);
+        if (d > bestD) { bestD = d; bestP = p; }
+      }
+      bestP.w = rand(0.86, 1.14); bestP.f1 = rand(0.25, 0.6); bestP.f2 = rand(0.25, 0.6); bestP.ph = rand(0, 6.28); bestP.a = rand(0.5, 1.1);
+      pts.push(bestP);
+    }
+    return pts;
+  }
+  const idx = (x, y) => y * G + x;
+  function voronoi(n) {
+    const pts = seeds(n), lab = new Int16Array(G * G);
+    for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) {
+      const px = x + 0.5, py = y + 0.5;
+      let bi = 0, bd = 1e9;
+      for (let i = 0; i < pts.length; i++) {
+        const p = pts[i];
+        const d = Math.hypot(px - p.x, py - p.y) * p.w + p.a * Math.sin(px * p.f1 + p.ph) * Math.cos(py * p.f2 - p.ph);
+        if (d < bd) { bd = d; bi = i; }
+      }
+      lab[idx(x, y)] = bi;
+    }
+    return lab;
+  }
+  const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  // Deja cada país conexo y con un tamaño mínimo; renumera.
+  function tidy(lab, minSize) {
+    for (let pass = 0; pass < 6; pass++) {
+      // Componentes: cada label conserva sólo su componente más grande.
+      const comp = new Int32Array(G * G).fill(-1), compSize = [], compLab = [];
+      for (let i = 0; i < G * G; i++) {
+        if (comp[i] >= 0) continue;
+        const c = compSize.length, L = lab[i], st = [i]; comp[i] = c; let sz = 0;
+        while (st.length) {
+          const j = st.pop(); sz++;
+          const x = j % G, y = (j / G) | 0;
+          for (const [dx, dy] of N4) {
+            const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= G || ny >= G) continue;
+            const k = idx(nx, ny); if (comp[k] < 0 && lab[k] === L) { comp[k] = c; st.push(k); }
+          }
+        }
+        compSize.push(sz); compLab.push(L);
+      }
+      const bestComp = {};
+      compSize.forEach((s, c) => { const L = compLab[c]; if (bestComp[L] === undefined || s > compSize[bestComp[L]]) bestComp[L] = c; });
+      let holes = 0;
+      for (let i = 0; i < G * G; i++) {
+        const c = comp[i];
+        if (bestComp[lab[i]] !== c || compSize[c] < minSize) { lab[i] = -1; holes++; }
+      }
+      if (!holes) break;
+      // Rellenar huecos con el vecino más común.
+      let left = holes;
+      while (left) {
+        const upd = [];
+        for (let i = 0; i < G * G; i++) {
+          if (lab[i] >= 0) continue;
+          const x = i % G, y = (i / G) | 0, cnt = {};
+          let bl = -1, bc = 0;
+          for (const [dx, dy] of N4) {
+            const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= G || ny >= G) continue;
+            const L = lab[idx(nx, ny)]; if (L < 0) continue;
+            cnt[L] = (cnt[L] || 0) + 1; if (cnt[L] > bc) { bc = cnt[L]; bl = L; }
+          }
+          if (bl >= 0) upd.push([i, bl]);
+        }
+        if (!upd.length) break;
+        for (const [i, L] of upd) lab[i] = L;
+        left -= upd.length;
+      }
+    }
+    // Renumerar 0..n-1
+    const map = new Map(); let n = 0;
+    for (let i = 0; i < G * G; i++) { if (!map.has(lab[i])) map.set(lab[i], n++); lab[i] = map.get(lab[i]); }
+    return n;
+  }
+  function adjacency(lab, n) {
+    const adj = Array.from({ length: n }, () => new Set());
+    for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) {
+      const a = lab[idx(x, y)];
+      if (x + 1 < G) { const b = lab[idx(x + 1, y)]; if (a !== b) { adj[a].add(b); adj[b].add(a); } }
+      if (y + 1 < G) { const b = lab[idx(x, y + 1)]; if (a !== b) { adj[a].add(b); adj[b].add(a); } }
+    }
+    return adj.map(s => [...s]);
+  }
+
+  // Coloreo por backtracking DSATUR. fixed: -1 libre. Devuelve array o null (o "limit").
+  function solve(adj, fixed, k, randomize, limit = 40000) {
+    const n = adj.length, col = fixed.slice();
+    for (let i = 0; i < n; i++) if (col[i] >= 0) for (const j of adj[i]) if (col[j] === col[i]) return null;
+    let nodes = 0;
+    const order = [...Array(k).keys()];
+    function pick() {
+      let bi = -1, bs = -1, bd = -1;
+      for (let i = 0; i < n; i++) {
+        if (col[i] >= 0) continue;
+        let m = 0; for (const j of adj[i]) if (col[j] >= 0) m |= 1 << col[j];
+        let s = 0; while (m) { s += m & 1; m >>= 1; }
+        if (s > bs || (s === bs && adj[i].length > bd)) { bs = s; bd = adj[i].length; bi = i; }
+      }
+      return bi;
+    }
+    function rec() {
+      if (++nodes > limit) throw "limit";
+      const i = pick(); if (i < 0) return true;
+      let m = 0; for (const j of adj[i]) if (col[j] >= 0) m |= 1 << col[j];
+      const tryOrder = randomize ? shuffle(order.slice()) : order;
+      for (const c of tryOrder) {
+        if (m & (1 << c)) continue;
+        col[i] = c; if (rec()) return true;
+      }
+      col[i] = -1; return false;
+    }
+    try { return rec() ? col : null; } catch (e) { return "limit"; }
+  }
+
+  // Arma las formas para dibujar.
+  function buildShapes(lab, n) {
+    const regs = Array.from({ length: n }, (_, i) => ({ id: i, size: 0, fill: new Path2D(), outline: new Path2D(), px: 0, py: 0, sx: 0, sy: 0 }));
+    // Relleno: corridas horizontales.
+    for (let y = 0; y < G; y++) {
+      let x = 0;
+      while (x < G) {
+        const L = lab[idx(x, y)]; let e = x;
+        while (e + 1 < G && lab[idx(e + 1, y)] === L) e++;
+        regs[L].fill.rect(x * CS - 0.3, y * CS - 0.3, (e - x + 1) * CS + 0.6, CS + 0.6);
+        for (let q = x; q <= e; q++) { regs[L].size++; regs[L].sx += q + 0.5; regs[L].sy += y + 0.5; }
+        x = e + 1;
+      }
+    }
+    const pairs = new Map(), border = new Path2D();
+    const pairKey = (a, b) => a < b ? a * 1000 + b : b * 1000 + a;
+    const seg = (p, x1, y1, x2, y2) => { p.moveTo(x1, y1); p.lineTo(x2, y2); };
+    for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) {
+      const a = lab[idx(x, y)];
+      const X = x * CS, Y = y * CS;
+      // derecha
+      if (x + 1 < G) {
+        const b = lab[idx(x + 1, y)];
+        if (a !== b) {
+          const k = pairKey(a, b); if (!pairs.has(k)) pairs.set(k, new Path2D());
+          seg(pairs.get(k), X + CS, Y, X + CS, Y + CS); seg(border, X + CS, Y, X + CS, Y + CS);
+          seg(regs[a].outline, X + CS, Y, X + CS, Y + CS); seg(regs[b].outline, X + CS, Y, X + CS, Y + CS);
+        }
+      } else seg(regs[a].outline, X + CS, Y, X + CS, Y + CS);
+      if (y + 1 < G) {
+        const b = lab[idx(x, y + 1)];
+        if (a !== b) {
+          const k = pairKey(a, b); if (!pairs.has(k)) pairs.set(k, new Path2D());
+          seg(pairs.get(k), X, Y + CS, X + CS, Y + CS); seg(border, X, Y + CS, X + CS, Y + CS);
+          seg(regs[a].outline, X, Y + CS, X + CS, Y + CS); seg(regs[b].outline, X, Y + CS, X + CS, Y + CS);
+        }
+      } else seg(regs[a].outline, X, Y + CS, X + CS, Y + CS);
+      if (x === 0) seg(regs[a].outline, X, Y, X, Y + CS);
+      if (y === 0) seg(regs[a].outline, X, Y, X + CS, Y);
+    }
+    // Polo: celda más lejos del borde de su país (BFS multi-fuente).
+    const dist = new Int16Array(G * G).fill(-1), q = [];
+    for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) {
+      const a = lab[idx(x, y)];
+      let edge = x === 0 || y === 0 || x === G - 1 || y === G - 1;
+      if (!edge) for (const [dx, dy] of N4) if (lab[idx(x + dx, y + dy)] !== a) { edge = true; break; }
+      if (edge) { dist[idx(x, y)] = 0; q.push(idx(x, y)); }
+    }
+    for (let h = 0; h < q.length; h++) {
+      const i = q[h], x = i % G, y = (i / G) | 0;
+      for (const [dx, dy] of N4) {
+        const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= G || ny >= G) continue;
+        const k = idx(nx, ny); if (dist[k] < 0 && lab[k] === lab[i]) { dist[k] = dist[i] + 1; q.push(k); }
+      }
+    }
+    const bestD = new Array(n).fill(-1);
+    for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) {
+      const i = idx(x, y), a = lab[i], r = regs[a];
+      const cx = r.sx / r.size, cy = r.sy / r.size;
+      const score = dist[i] * 10 - Math.hypot(x + 0.5 - cx, y + 0.5 - cy);
+      if (score > bestD[a]) { bestD[a] = score; r.px = (x + 0.5) * CS; r.py = (y + 0.5) * CS; r.depth = dist[i]; }
+    }
+    return { regs, pairs, border };
+  }
+
+  function makeMap(level) {
+    const three = level >= 3 && level % 3 === 0;
+    const k = three ? 3 : 4;
+    let n0 = three ? Math.min(22, 8 + level) : Math.min(46, 8 + level * 3);
+    for (let attempt = 0; attempt < 40; attempt++) {
+      const lab = voronoi(n0);
+      let n = tidy(lab, 14);
+      let adj = adjacency(lab, n);
+      let sol = solve(adj, new Array(n).fill(-1), k, true);
+      // Mapas de 3 colores: fusionamos el país más chico con un vecino hasta que alcance.
+      let guard = 0;
+      while ((sol === null || sol === "limit") && three && n > 7 && guard++ < 40) {
+        const sizes = new Array(n).fill(0); for (let i = 0; i < G * G; i++) sizes[lab[i]]++;
+        // fusionar un país de grado alto (los que crean K4) con su vecino más chico
+        let target = 0, bdeg = -1;
+        for (let i = 0; i < n; i++) { const d = adj[i].length * 100 - sizes[i]; if (d > bdeg) { bdeg = d; target = i; } }
+        const nb = adj[target].slice().sort((a, b) => sizes[a] - sizes[b])[0];
+        for (let i = 0; i < G * G; i++) if (lab[i] === nb) lab[i] = target;
+        n = tidy(lab, 14); adj = adjacency(lab, n);
+        sol = solve(adj, new Array(n).fill(-1), k, true);
+      }
+      if (!Array.isArray(sol) || n < 6) continue;
+      // Que se usen todos los colores y no haya países aislados raros.
+      const shapes = buildShapes(lab, n);
+      const nLocked = three ? Math.min(3, 1 + (level >= 9 ? 1 : 0)) : Math.min(Math.floor(n / 4), 1 + Math.floor(level / 2));
+      const ids = shuffle([...Array(n).keys()]);
+      const locked = new Set(ids.slice(0, nLocked));
+      const nGold = level >= 2 ? 1 + (level >= 6 ? 1 : 0) : 0;
+      const gold = new Set(ids.slice(nLocked).filter(i => shapes.regs[i].depth >= 2).slice(0, nGold));
+      return { lab, n, adj, k, sol, locked, gold, ...shapes, three };
+    }
+    return null;
+  }
+
+  // ---------- estado ----------
+  let map = null, colors = [], paintedAt = [], undo = [], tool = 0, cursor = -1, showCursor = false, hover = -1;
+  let score = 0, level = 1, timeLeft = 120, elapsed = 0, par = 30, streak = 1, hints = 3;
+  let state = "menu", clean = true, solvedT = 0, paintClock = 0, mapsDone = 0, perfects = 0;
+  let particles = [], floats = [], banner = null, flash = 0, shake = 0, conflictCache = [], lastTick = -1;
+  const anim = [];
+
+  function newMap() {
+    map = makeMap(level);
+    if (!map) { level++; return newMap(); }
+    colors = new Array(map.n).fill(-1); paintedAt = new Array(map.n).fill(0); anim.length = 0;
+    for (let i = 0; i < map.n; i++) { anim.push(0); if (map.locked.has(i)) colors[i] = map.sol[i]; }
+    undo = []; clean = true; elapsed = 0; cursor = -1;
+    par = Math.round(map.n * 2.3 + (map.three ? 12 : 4));
+    if (tool >= map.k) tool = 0;
+    banner = { t: 2.2, title: "MAPA " + level, sub: (map.three ? "⚠ 3 COLORES" : "4 COLORES") + " · " + map.n + " PAÍSES" };
+    refreshConflicts(); updateUI();
+  }
+
+  function refreshConflicts() {
+    conflictCache = [];
+    for (let a = 0; a < map.n; a++) {
+      if (colors[a] < 0) continue;
+      for (const b of map.adj[a]) if (b > a && colors[b] === colors[a]) conflictCache.push([a, b]);
+    }
+  }
+  const leftCount = () => colors.reduce((s, c) => s + (c < 0 ? 1 : 0), 0);
+
+  function updateUI() {
+    hScore.textContent = score; hLevel.textContent = level; hTime.textContent = fmt(timeLeft);
+    hTimeBox.classList.toggle("low", timeLeft <= 15 && state === "play");
+    sPar.textContent = fmt(par); sElapsed.textContent = fmt(elapsed);
+    sStreak.textContent = "x" + streak; nHint.textContent = hints;
+    sLeft.textContent = map ? leftCount() : 0;
+    swatches.forEach(b => {
+      const c = +b.dataset.c;
+      b.classList.toggle("on", c === tool);
+      if (c >= 0) {
+        b.disabled = !!map && c >= map.k;
+        const cnt = map ? colors.filter(x => x === c).length : 0;
+        $("n" + c).textContent = cnt;
+      }
+    });
+    const playing = state === "play";
+    tUndo.disabled = !playing || !undo.length;
+    tHint.disabled = !playing || hints <= 0;
+  }
+
+  // ---------- acciones ----------
+  function regionAt(px, py) {
+    const x = Math.floor(px / CS), y = Math.floor(py / CS);
+    if (x < 0 || y < 0 || x >= G || y >= G) return -1;
+    return map.lab[idx(x, y)];
+  }
+
+  function burst(r, color, n = 14) {
+    const R = map.regs[r];
+    for (let i = 0; i < n; i++) {
+      const a = rand(0, 6.28), s = rand(40, 160);
+      particles.push({ x: R.px, y: R.py, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: rand(0.4, 0.8), max: 0.8, c: color, sz: rand(1.5, 3.5) });
+    }
+  }
+  function floatText(x, y, txt, c, sz = 16) { floats.push({ x, y, txt, c, t: 1.2, sz }); }
+
+  function setColor(r, c, record = true) {
+    const prev = colors[r];
+    if (prev === c) return false;
+    if (record) undo.push({ r, prev });
+    colors[r] = c; paintedAt[r] = ++paintClock; anim[r] = 1;
+    const before = conflictCache.length;
+    refreshConflicts();
+    let bad = false;
+    if (c >= 0) {
+      for (const b of map.adj[r]) if (colors[b] === c) bad = true;
+      if (bad) { clean = false; sfx.bad(); shake = 0.25; floatText(map.regs[r].px, map.regs[r].py - 8, "¡CHOCAN!", "#ff4d5e", 15); }
+      else sfx.paint(c);
+      burst(r, bad ? "#ff4d5e" : COLORS[c], bad ? 8 : 14);
+    } else sfx.erase();
+    void before;
+    checkSolved();
+    updateUI();
+    return true;
+  }
+
+  function paint(r) {
+    if (state !== "play" || r < 0) return;
+    if (map.locked.has(r)) { sfx.locked(); anim[r] = -0.6; floatText(map.regs[r].px, map.regs[r].py - 10, "🔒", "#fff", 14); return; }
+    if (tool < 0) { if (colors[r] >= 0) setColor(r, -1); return; }
+    if (colors[r] === tool) setColor(r, -1); else setColor(r, tool);
+  }
+
+  function doUndo() {
+    if (state !== "play" || !undo.length) return;
+    const u = undo.pop();
+    colors[u.r] = u.prev; anim[u.r] = 0.6; if (u.prev >= 0) paintedAt[u.r] = ++paintClock;
+    refreshConflicts(); sfx.erase(); updateUI();
+  }
+
+  function doHint() {
+    if (state !== "play" || hints <= 0) return;
+    const userRegs = [];
+    for (let i = 0; i < map.n; i++) if (colors[i] >= 0 && !map.locked.has(i)) userRegs.push(i);
+    userRegs.sort((a, b) => paintedAt[a] - paintedAt[b]);
+    let culprit = -1;
+    if (conflictCache.length) {
+      // El más nuevo de los que chocan.
+      let bt = -1;
+      for (const [a, b] of conflictCache) for (const r of [a, b]) if (!map.locked.has(r) && paintedAt[r] > bt) { bt = paintedAt[r]; culprit = r; }
+    } else {
+      const base = new Array(map.n).fill(-1);
+      map.locked.forEach(i => base[i] = colors[i]);
+      const full = solve(map.adj, colors, map.k, false);
+      if (full === null) {
+        // Sumamos los colores del jugador de a uno (del más viejo al más nuevo) hasta que deja de tener salida.
+        for (const r of userRegs) {
+          base[r] = colors[r];
+          if (solve(map.adj, base, map.k, false) === null) { culprit = r; break; }
+        }
+      } else if (Array.isArray(full)) {
+        // Pintamos el país libre más restringido.
+        let bi = -1, bs = -1;
+        for (let i = 0; i < map.n; i++) {
+          if (colors[i] >= 0) continue;
+          const s = map.adj[i].filter(j => colors[j] >= 0).length * 10 + map.adj[i].length;
+          if (s > bs) { bs = s; bi = i; }
+        }
+        if (bi < 0) return;
+        hints--; clean = false; sfx.hint();
+        floatText(map.regs[bi].px, map.regs[bi].py - 10, "💡", "#fff", 18);
+        setColor(bi, full[bi]);
+        return;
+      }
+    }
+    if (culprit < 0) return;
+    hints--; clean = false; sfx.hint();
+    floatText(map.regs[culprit].px, map.regs[culprit].py - 10, "✖ NO VA", "#ffd23b", 14);
+    setColor(culprit, -1);
+  }
+
+  function checkSolved() {
+    if (state !== "play" || leftCount() > 0 || conflictCache.length) return;
+    state = "solved"; solvedT = 0; mapsDone++;
+    const perfect = clean && elapsed <= par;
+    if (perfect) { streak = Math.min(5, streak + 1); perfects++; } else streak = 1;
+    const base = map.n * 12 * (map.three ? 1.5 : 1);
+    const tb = Math.max(0, par - elapsed) * 6;
+    const gain = Math.round((base + tb) * streak + (perfect ? 150 : 0));
+    score += gain;
+    let addT = Math.round(10 + map.n * 1.0 + (map.three ? 10 : 0) + (perfect ? 5 : 0));
+    timeLeft += addT;
+    sfx.win(); if (perfect) sfx.perfect();
+    flash = 1;
+    banner = { t: 2.0, title: perfect ? "¡PERFECTO!" : "¡MAPA COMPLETO!", sub: "+" + gain + " pts · +" + addT + " s" + (perfect ? " · racha x" + streak : ""), big: true, color: perfect ? "#ff2bd6" : "#39ff9e" };
+    let gi = 0;
+    map.gold.forEach(g => {
+      timeLeft += 6; gi++;
+      setTimeout(() => { if (map && map.regs[g]) { floatText(map.regs[g].px, map.regs[g].py - 12, "★ +6 s", "#ffd23b", 17); burst(g, "#ffd23b", 22); sfx.gold(); } }, 250 + gi * 180);
+    });
+    for (let i = 0; i < map.n; i++) setTimeout(() => { if (state === "solved") { anim[i] = 1; } }, i * 25);
+    if (mapsDone % 3 === 0 && hints < 5) { hints++; setTimeout(() => floatText(W / 2, H * 0.62, "+1 💡 PISTA", "#fff", 16), 600); }
+    if (score > best) { best = score; try { localStorage.setItem(BEST_KEY, best); } catch (e) {} hBest.textContent = best; }
+    updateUI();
+  }
+
+  function startGame() {
+    ensureAudio();
+    score = 0; level = 1; timeLeft = 120; streak = 1; hints = 3; mapsDone = 0; perfects = 0; tool = 0;
+    particles = []; floats = []; state = "play";
+    ovStart.classList.add("hidden"); ovEnd.classList.add("hidden"); ovPause.classList.add("hidden");
+    newMap();
+  }
+  function gameOver() {
+    state = "over"; sfx.over();
+    if (score > best) { best = score; try { localStorage.setItem(BEST_KEY, best); } catch (e) {} }
+    hBest.textContent = best;
+    endText.innerHTML = `Pintaste <b>${mapsDone}</b> mapa${mapsDone === 1 ? "" : "s"} (${perfects} PERFECTO${perfects === 1 ? "" : "S"}) y llegaste al mapa <b>${level}</b>.<br>Puntos: <b style="color:#27e8ff">${score}</b> · Récord: <b style="color:#ffd23b">${best}</b>`;
+    ovEnd.classList.remove("hidden"); updateUI();
+  }
+  function togglePause() {
+    if (state === "play" || state === "solved") { state = state === "play" ? "pause" : "pauseS"; ovPause.classList.remove("hidden"); }
+    else if (state === "pause" || state === "pauseS") { state = state === "pause" ? "play" : "solved"; ovPause.classList.add("hidden"); }
+    updateUI();
+  }
+
+  // ---------- input ----------
+  function evPos(e) {
+    const r = cv.getBoundingClientRect();
+    return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H];
+  }
+  cv.addEventListener("pointerdown", e => {
+    e.preventDefault(); ensureAudio();
+    if (state !== "play") return;
+    const [x, y] = evPos(e); showCursor = false;
+    const r = regionAt(x, y); cursor = r; paint(r);
+  });
+  cv.addEventListener("pointermove", e => { if (!map || e.pointerType === "touch") return; const [x, y] = evPos(e); hover = regionAt(x, y); });
+  cv.addEventListener("pointerleave", () => hover = -1);
+  swatches.forEach(b => b.addEventListener("click", () => {
+    ensureAudio(); if (b.disabled) return;
+    tool = +b.dataset.c; sfx.tap(); updateUI();
+  }));
+  tUndo.addEventListener("click", doUndo);
+  tHint.addEventListener("click", doHint);
+  $("tPause").addEventListener("click", () => { ensureAudio(); togglePause(); });
+  $("btnStart").addEventListener("click", startGame);
+  $("btnAgain").addEventListener("click", startGame);
+  $("btnResume").addEventListener("click", togglePause);
+
+  function moveCursor(dx, dy) {
+    if (!map) return;
+    if (cursor < 0) { cursor = map.lab[idx(G >> 1, G >> 1)]; showCursor = true; return; }
+    const c = map.regs[cursor]; let bi = -1, bs = 1e9;
+    for (const r of map.regs) {
+      if (r.id === cursor) continue;
+      const vx = r.px - c.px, vy = r.py - c.py, along = vx * dx + vy * dy;
+      if (along <= 4) continue;
+      const perp = Math.abs(vx * dy - vy * dx), s = along + perp * 1.8;
+      if (s < bs) { bs = s; bi = r.id; }
+    }
+    if (bi >= 0) { cursor = bi; sfx.tap(); }
+    showCursor = true;
+  }
+  document.addEventListener("keydown", e => {
+    const k = e.key;
+    if (state === "menu" || state === "over") {
+      if (k === "Enter" || k === " ") { e.preventDefault(); startGame(); }
+      return;
+    }
+    if (k === "p" || k === "P" || k === "Escape") { togglePause(); return; }
+    if (k === "m" || k === "M") { muted = !muted; floatText(W / 2, 40, muted ? "🔇 SIN SONIDO" : "🔊 SONIDO", "#fff", 14); return; }
+    if (state !== "play") return;
+    if (k >= "1" && k <= "4") { const c = +k - 1; if (c < map.k) { tool = c; sfx.tap(); updateUI(); } return; }
+    if (k === "0" || k === "Backspace" || k === "Delete") {
+      e.preventDefault();
+      if (showCursor && cursor >= 0 && !map.locked.has(cursor) && colors[cursor] >= 0) setColor(cursor, -1);
+      else { tool = -1; updateUI(); }
+      return;
+    }
+    const dirs = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], a: [-1, 0], d: [1, 0], w: [0, -1], s: [0, 1], A: [-1, 0], D: [1, 0], W: [0, -1], S: [0, 1] };
+    if (dirs[k]) { e.preventDefault(); moveCursor(...dirs[k]); return; }
+    if (k === " " || k === "Enter") { e.preventDefault(); if (cursor < 0) { moveCursor(0, 0); return; } showCursor = true; paint(cursor); return; }
+    if (k === "z" || k === "Z") { doUndo(); return; }
+    if (k === "h" || k === "H") { doHint(); return; }
+  });
+  document.addEventListener("visibilitychange", () => { if (document.hidden && (state === "play" || state === "solved")) togglePause(); });
+
+  // ---------- dibujo ----------
+  const stripe = (() => {
+    const c = document.createElement("canvas"); c.width = c.height = 10;
+    const g = c.getContext("2d"); g.strokeStyle = "rgba(0,0,0,.35)"; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(-2, 12); g.lineTo(12, -2); g.moveTo(-2, 2); g.lineTo(2, -2); g.moveTo(8, 12); g.lineTo(12, 8); g.stroke();
+    return ctx.createPattern(c, "repeat");
+  })();
+  const stars = Array.from({ length: 70 }, () => ({ x: rand(0, W), y: rand(0, H), r: rand(0.4, 1.3), p: rand(0, 6.28) }));
+
+  function drawLock(x, y) {
+    ctx.save(); ctx.translate(x, y);
+    ctx.fillStyle = "rgba(5,8,19,.85)"; ctx.beginPath(); ctx.arc(0, 0, 9, 0, 6.28); ctx.fill();
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(0, -2, 3, Math.PI, 0); ctx.stroke();
+    ctx.fillStyle = "#fff"; ctx.fillRect(-4.5, -2, 9, 6.5);
+    ctx.restore();
+  }
+  function drawStar(x, y, r, c) {
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+    ctx.closePath(); ctx.fillStyle = c; ctx.fill();
+  }
+
+  let tNow = 0;
+  function draw() {
+    ctx.save();
+    if (shake > 0) ctx.translate(rand(-3, 3) * shake * 4, rand(-3, 3) * shake * 4);
+    ctx.fillStyle = "#050813"; ctx.fillRect(-10, -10, W + 20, H + 20);
+    if (!map) {
+      for (const s of stars) { ctx.fillStyle = `rgba(160,200,255,${0.3 + 0.3 * Math.sin(tNow * 2 + s.p)})`; ctx.fillRect(s.x, s.y, s.r, s.r); }
+      ctx.restore(); return;
+    }
+    const R = map.regs;
+    for (let i = 0; i < map.n; i++) {
+      const r = R[i], c = colors[i];
+      if (c >= 0) {
+        ctx.fillStyle = hexA(COLORS[c], map.locked.has(i) ? 0.42 : 0.55); ctx.fill(r.fill);
+        if (map.locked.has(i)) { ctx.fillStyle = stripe; ctx.fill(r.fill); }
+      } else {
+        ctx.fillStyle = (i % 3 === 0) ? "#0d1430" : (i % 3 === 1 ? "#0f1636" : "#0b1129"); ctx.fill(r.fill);
+        if ((hover === i || (showCursor && cursor === i)) && state === "play" && tool >= 0) { ctx.fillStyle = hexA(COLORS[tool], 0.16 + 0.06 * Math.sin(tNow * 6)); ctx.fill(r.fill); }
+      }
+      const a = anim[i];
+      if (a > 0) { ctx.fillStyle = `rgba(255,255,255,${a * 0.45})`; ctx.fill(r.fill); }
+      else if (a < 0) { ctx.fillStyle = `rgba(255,77,94,${-a * 0.5})`; ctx.fill(r.fill); }
+    }
+    // Fronteras
+    ctx.lineCap = "round";
+    ctx.strokeStyle = "rgba(190,215,255,.55)"; ctx.lineWidth = 1.4; ctx.stroke(map.border);
+    // Bordes brillantes de cada país pintado
+    for (let i = 0; i < map.n; i++) {
+      if (colors[i] < 0) continue;
+      ctx.save(); ctx.clip(R[i].fill);
+      ctx.strokeStyle = COLORS[colors[i]]; ctx.lineWidth = 4; ctx.shadowColor = COLORS[colors[i]]; ctx.shadowBlur = 8;
+      ctx.stroke(R[i].outline); ctx.restore();
+    }
+    // Choques
+    if (conflictCache.length) {
+      const p = 0.6 + 0.4 * Math.sin(tNow * 10);
+      ctx.save(); ctx.strokeStyle = `rgba(255,77,94,${p})`; ctx.lineWidth = 4.5; ctx.shadowColor = "#ff4d5e"; ctx.shadowBlur = 14;
+      for (const [a, b] of conflictCache) { const k = a < b ? a * 1000 + b : b * 1000 + a; const path = map.pairs.get(k); if (path) ctx.stroke(path); }
+      ctx.restore();
+    }
+    // Cursor / hover
+    const sel = showCursor ? cursor : hover;
+    if (sel >= 0 && state === "play") {
+      ctx.save(); ctx.setLineDash([5, 4]); ctx.lineDashOffset = -tNow * 20;
+      ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke(R[sel].outline); ctx.restore();
+    }
+    // Íconos
+    for (let i = 0; i < map.n; i++) {
+      const r = R[i];
+      if (map.locked.has(i)) drawLock(r.px, r.py);
+      else if (map.gold.has(i)) {
+        const pul = 1 + 0.12 * Math.sin(tNow * 5 + i);
+        ctx.save(); ctx.shadowColor = "#ffd23b"; ctx.shadowBlur = 12;
+        drawStar(r.px, r.py, 8 * pul, colors[i] >= 0 ? "#fff" : "#ffd23b"); ctx.restore();
+      } else if (colors[i] < 0 && r.depth >= 2) {
+        ctx.fillStyle = "rgba(127,166,200,.35)"; ctx.beginPath(); ctx.arc(r.px, r.py, 1.8, 0, 6.28); ctx.fill();
+      }
+    }
+    // Partículas
+    for (const p of particles) {
+      ctx.globalAlpha = Math.max(0, p.life / p.max); ctx.fillStyle = p.c;
+      ctx.fillRect(p.x - p.sz / 2, p.y - p.sz / 2, p.sz, p.sz);
+    }
+    ctx.globalAlpha = 1;
+    // Flash de victoria
+    if (flash > 0) { ctx.fillStyle = `rgba(255,255,255,${flash * 0.25})`; ctx.fillRect(0, 0, W, H); }
+    // Textos flotantes
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    for (const f of floats) {
+      ctx.globalAlpha = Math.min(1, f.t * 1.5);
+      ctx.font = `900 ${f.sz}px "Segoe UI",system-ui,sans-serif`;
+      ctx.lineWidth = 4; ctx.strokeStyle = "rgba(5,8,19,.9)"; ctx.strokeText(f.txt, f.x, f.y);
+      ctx.fillStyle = f.c; ctx.fillText(f.txt, f.x, f.y);
+    }
+    ctx.globalAlpha = 1;
+    // Cartel
+    if (banner && banner.t > 0) {
+      const a = Math.min(1, banner.t * 2, (banner.big ? 2.0 : 2.2) - banner.t + 0.3);
+      ctx.globalAlpha = Math.max(0, a);
+      const y = banner.big ? H / 2 : 46;
+      ctx.fillStyle = "rgba(5,8,19,.82)";
+      const bw = banner.big ? 330 : 260, bh = banner.big ? 84 : 58;
+      ctx.beginPath(); ctx.roundRect ? ctx.roundRect(W / 2 - bw / 2, y - bh / 2, bw, bh, 14) : ctx.rect(W / 2 - bw / 2, y - bh / 2, bw, bh); ctx.fill();
+      ctx.strokeStyle = banner.color || (map.three ? "#ffd23b" : "#27e8ff"); ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.font = `900 ${banner.big ? 30 : 22}px "Segoe UI",system-ui,sans-serif`;
+      ctx.fillStyle = banner.color || "#fff"; ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = 12;
+      ctx.fillText(banner.title, W / 2, y - (banner.big ? 12 : 9));
+      ctx.shadowBlur = 0;
+      ctx.font = `700 ${banner.big ? 14 : 12}px "Segoe UI",system-ui,sans-serif`; ctx.fillStyle = map.three && !banner.big ? "#ffd23b" : "#cfe6ff";
+      ctx.fillText(banner.sub, W / 2, y + (banner.big ? 20 : 14));
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+  }
+
+  // ---------- loop ----------
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now; tNow += dt;
+    if (state === "play") {
+      timeLeft -= dt; elapsed += dt;
+      const sec = Math.ceil(timeLeft);
+      if (timeLeft <= 10 && sec !== lastTick && sec > 0) { lastTick = sec; sfx.tick(); }
+      if (timeLeft <= 0) { timeLeft = 0; gameOver(); }
+      updateUI();
+    } else if (state === "solved") {
+      solvedT += dt;
+      if (solvedT > 2.1) { level++; state = "play"; newMap(); }
+    }
+    for (let i = 0; i < anim.length; i++) { if (anim[i] > 0) anim[i] = Math.max(0, anim[i] - dt * 3); else if (anim[i] < 0) anim[i] = Math.min(0, anim[i] + dt * 2); }
+    for (const p of particles) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.94; p.vy *= 0.94; p.life -= dt; }
+    particles = particles.filter(p => p.life > 0);
+    for (const f of floats) { f.y -= 26 * dt; f.t -= dt; }
+    floats = floats.filter(f => f.t > 0);
+    if (banner && state !== "pause" && state !== "pauseS") banner.t -= dt;
+    flash = Math.max(0, flash - dt * 1.5); shake = Math.max(0, shake - dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+  updateUI();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
