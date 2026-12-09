@@ -33,6 +33,8 @@ const SCALE = 1.5;
     []                      -> no clickear nada: se captura la portada
 */
 const OVERRIDES = {
+  // Toque arriba del canvas para que Playwright scrollee al tope y, pasada la presentación del rival, la miniatura muestre el ring con el rival cargando un golpe.
+  "boxeo-neon": { steps: ["#btnStart", { canvas: [0.5, 0.004] }], wait: 5200 },
   // Pintamos un par de países (toque arriba del canvas) para que Playwright scrollee al tope y la miniatura muestre el mapa con colores y fronteras.
   "mapa-neon": { steps: ["#btnStart", { canvas: [0.25, 0.01] }, { canvas: [0.75, 0.01] }], wait: 2600 },
   // Toque por debajo del núcleo para que Playwright scrollee hasta el vórtice y la miniatura muestre el núcleo con la nave y los anillos (el toque cae en la mitad derecha y gira la nave un poquito).

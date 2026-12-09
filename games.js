@@ -1040,6 +1040,13 @@
       desc: "Un mapa de países apagados que tenés que pintar sin que dos vecinos compartan color, contra reloj. Las fronteras que chocan se prenden rojas, los países con candado ya vienen pintados y cada tercer mapa se juega con sólo 3 colores. Terminá antes del par, sin choques y sin pistas para un PERFECTO (racha hasta x5); los países dorados dan segundos extra. Mapas al azar cada vez más grandes, pistas que pintan o corrigen, deshacer y récord guardado.",
       controles: "Elegí un color (botones o 1-4) y tocá un país para pintarlo; tocalo otra vez para borrarlo. Teclado: flechas/WASD mueven el cursor, espacio pinta, 0 borra, Z deshacer, H pista, P pausa, M silencia",
       fecha: "2026-12-08", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
+    },
+    {
+      id: "boxeo-neon", titulo: "Boxeo Neón", archivo: "boxeo-neon.html",
+      emoji: "🥊", categoria: "reflejos", tags: ["boxeo", "esquivar", "contragolpe", "pelea", "reflejos", "timing", "combo", "un jugador"],
+      desc: "Subí al ring contra una escalera de rivales que avisan cada golpe: mirá qué guante se prende y esquivá al costado justo o agachate. Si esquivás quedan ABIERTOS para contragolpear; a último momento es PERFECTO (racha hasta x5). Amagues que te descolocan, combinaciones, guardia que cubre un lado, rivales que casi no avisan, la ⭐ ESTRELLA, 3 caídas y récord.",
+      controles: "◀ ▶ esquivar y ▼ agacharse (botones, deslizar o ← → ↓ / A D S), pegar con los botones de puño, tocando cada mitad de la pantalla o J/K (Z/X), ⭐ estrella con espacio/↑ o deslizando para arriba, P pausa, M silencia",
+      fecha: "2026-12-09", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
     }
   ];
 
