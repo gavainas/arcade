@@ -1047,6 +1047,13 @@
       desc: "Subí al ring contra una escalera de rivales que avisan cada golpe: mirá qué guante se prende y esquivá al costado justo o agachate. Si esquivás quedan ABIERTOS para contragolpear; a último momento es PERFECTO (racha hasta x5). Amagues que te descolocan, combinaciones, guardia que cubre un lado, rivales que casi no avisan, la ⭐ ESTRELLA, 3 caídas y récord.",
       controles: "◀ ▶ esquivar y ▼ agacharse (botones, deslizar o ← → ↓ / A D S), pegar con los botones de puño, tocando cada mitad de la pantalla o J/K (Z/X), ⭐ estrella con espacio/↑ o deslizando para arriba, P pausa, M silencia",
       fecha: "2026-12-09", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
+    },
+    {
+      id: "encastre-neon", titulo: "Encastre Neón", archivo: "encastre-neon.html",
+      emoji: "🟦", categoria: "puzzle", tags: ["encastre", "bloques", "piezas", "líneas", "grilla", "combo", "un jugador"],
+      desc: "Arrastrá piezas de luz a un tablero de 8×8 y encajalas donde entren: completá filas o columnas para borrarlas. Varias líneas juntas valen mucho más y borrar seguido arma racha hasta x5; dejá el tablero vacío para un PERFECTO. Las celdas ★ doradas te dan GIROS para rotar piezas, desde el nivel 3 cae chatarra y si ninguna pieza entra, se terminó. Récord guardado.",
+      controles: "Arrastrá una pieza de la bandeja al tablero y soltala; tocala sin arrastrar para girarla (si tenés giros). Teclado: 1-3 eligen pieza, flechas/WASD la mueven, espacio/Enter la encajan, R gira, P pausa, M silencia",
+      fecha: "2026-12-10", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
     }
   ];
 
