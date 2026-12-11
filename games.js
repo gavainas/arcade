@@ -1054,6 +1054,13 @@
       desc: "Arrastrá piezas de luz a un tablero de 8×8 y encajalas donde entren: completá filas o columnas para borrarlas. Varias líneas juntas valen mucho más y borrar seguido arma racha hasta x5; dejá el tablero vacío para un PERFECTO. Las celdas ★ doradas te dan GIROS para rotar piezas, desde el nivel 3 cae chatarra y si ninguna pieza entra, se terminó. Récord guardado.",
       controles: "Arrastrá una pieza de la bandeja al tablero y soltala; tocala sin arrastrar para girarla (si tenés giros). Teclado: 1-3 eligen pieza, flechas/WASD la mueven, espacio/Enter la encajan, R gira, P pausa, M silencia",
       fecha: "2026-12-10", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
+    },
+    {
+      id: "mitad-neon", titulo: "Mitad Neón", archivo: "mitad-neon.html",
+      emoji: "✂️", categoria: "mental", tags: ["cortar", "mitad", "porcentaje", "geometría", "precisión", "ojo", "figuras", "un jugador"],
+      desc: "Una figura de luz y un solo tajo recto: partila justo por la mitad, sacale el 30% exacto o dividila en tercios con dos cortes. Errá por menos de 1 punto para un PERFECTO (racha hasta x5); más de 10 de error o quedarte sin tiempo te cuesta una vida. Con los niveles aparecen estrellas, lunas y corazones que giran y se mueven, y las figuras ★ doradas pagan doble y devuelven vidas. Récord guardado.",
+      controles: "Deslizá en línea recta sobre la figura y soltá para cortar (la línea sigue de largo). Teclado: ← → giran la línea, ↑ ↓ la corren (Shift = fino), espacio/Enter corta, P pausa, M silencia",
+      fecha: "2026-12-11", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
     }
   ];
 

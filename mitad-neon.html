@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>MITAD NEÓN · NEON ARCADE</title>
+<style>
+  :root{--bg:#070a16;--cyan:#27e8ff;--pink:#ff2bd6;--purple:#8a4bff;--gold:#ffd23b;--green:#39ff9e;--red:#ff4d5e;--ink:#e8f6ff;--muted:#7fa6c8;}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  body{background:radial-gradient(120% 70% at 50% -10%,#16204a 0%,var(--bg) 55%,#03040a 100%) fixed;color:var(--ink);
+    font-family:"Segoe UI",system-ui,sans-serif;min-height:100vh;padding:20px 14px 40px;display:flex;flex-direction:column;align-items:center;}
+  .stage{position:relative;width:100%;max-width:460px;}
+  .back{display:inline-block;color:var(--muted);text-decoration:none;font-size:13px;margin-bottom:10px;letter-spacing:.5px;}
+  .back:hover{color:var(--cyan);}
+  header{text-align:center;margin-bottom:10px;}
+  .logo{font-size:clamp(26px,7vw,40px);font-weight:900;letter-spacing:2px;line-height:1;
+    background:linear-gradient(90deg,var(--cyan),var(--pink),var(--purple),var(--gold),var(--cyan));background-size:300% auto;
+    -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite;}
+  @keyframes shine{to{background-position:300% center;}}
+  .sub{margin-top:6px;color:var(--cyan);font-weight:600;letter-spacing:5px;font-size:12px;}
+  .hud{display:flex;gap:8px;margin:4px 0 8px;font-size:11px;letter-spacing:1px;color:var(--muted);}
+  .hud .box{flex:1;text-align:center;background:linear-gradient(180deg,rgba(20,28,58,.7),rgba(10,14,30,.7));border:1px solid rgba(138,75,255,.25);border-radius:12px;padding:7px 4px;}
+  .hud .box b{display:block;font-size:18px;font-weight:900;color:var(--cyan);margin-top:2px;}
+  .hud .box.p b{color:var(--pink);} .hud .box.g b{color:var(--gold);} .hud .box.r b{color:var(--red);}
+  .status{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin:0 4px 8px;letter-spacing:.5px;}
+  .status b{color:var(--ink);} .status .streak b{color:var(--pink);}
+  .wrap{position:relative;border-radius:18px;overflow:hidden;border:1px solid rgba(138,75,255,.35);box-shadow:0 14px 40px rgba(0,0,0,.5);touch-action:none;user-select:none;-webkit-user-select:none;}
+  canvas{display:block;width:100%;height:auto;background:#050813;touch-action:none;cursor:crosshair;}
+  .tools{display:flex;gap:8px;margin-top:10px;}
+  .tool{flex:1;cursor:pointer;border:1px solid rgba(39,232,255,.35);border-radius:12px;padding:10px 6px;font-size:14px;font-weight:800;letter-spacing:.5px;
+    color:var(--ink);background:linear-gradient(180deg,rgba(20,28,58,.85),rgba(10,14,30,.85));font-family:inherit;}
+  .tool:hover{border-color:var(--cyan);box-shadow:0 0 14px rgba(39,232,255,.25);}
+  .tool small{display:block;font-size:10px;color:var(--muted);font-weight:600;margin-top:2px;letter-spacing:1px;}
+  .hint{margin-top:10px;text-align:center;font-size:12px;color:var(--muted);line-height:1.5;}
+  .overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;
+    background:rgba(5,7,15,.93);backdrop-filter:blur(3px);gap:12px;z-index:5;overflow-y:auto;}
+  .overlay.hidden{display:none;}
+  .overlay h2{font-size:clamp(22px,6vw,30px);font-weight:900;letter-spacing:1px;background:linear-gradient(90deg,var(--cyan),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .overlay p{font-size:13.5px;color:var(--muted);line-height:1.5;max-width:400px;}
+  .overlay .big{font-size:52px;}
+  .btn{cursor:pointer;border:none;border-radius:999px;padding:13px 32px;font-size:15px;font-weight:800;letter-spacing:1px;color:#031018;font-family:inherit;
+    background:linear-gradient(90deg,var(--cyan),var(--pink));box-shadow:0 8px 24px rgba(255,43,214,.3);}
+  .btn:hover{transform:translateY(-2px);}
+</style>
+</head>
+<body>
+<div class="stage">
+  <a class="back" href="index.html">← Volver al arcade</a>
+  <header><div class="logo">MITAD NEÓN</div><div class="sub">MIRÁ · APUNTÁ · CORTÁ</div></header>
+  <div class="hud">
+    <div class="box">PUNTOS<b id="hScore">0</b></div>
+    <div class="box p">NIVEL<b id="hLevel">1</b></div>
+    <div class="box r">VIDAS<b id="hLives">♥♥♥</b></div>
+    <div class="box g">RÉCORD<b id="hBest">0</b></div>
+  </div>
+  <div class="status">
+    <span>✂️ Cortes <b id="sCuts">0</b></span>
+    <span>🎯 Error prom. <b id="sErr">–</b></span>
+    <span class="streak">🔥 Racha <b id="sStreak">x1</b></span>
+  </div>
+  <div class="wrap" id="wrap">
+    <canvas id="cv" width="960" height="1240"></canvas>
+    <div class="overlay" id="ovStart">
+      <div class="big">✂️</div><h2>MITAD NEÓN</h2>
+      <p>Una figura de luz y <b>un solo tajo recto</b>. Deslizá el dedo (o el mouse) de punta a punta: la línea sigue de largo y parte la figura en dos.<br>
+      Arriba te dicen qué buscar: la <b>MITAD exacta</b>, un <b>porcentaje</b> (la parte chica tiene que ser el 30%, el 25%…) o <b>TERCIOS</b> con dos cortes.<br>
+      Errá por menos de 1 punto y es <b style="color:#ff2bd6">PERFECTO</b> (racha hasta x5). Más de 10 puntos de error, o se acaba el tiempo, y perdés una vida.<br>
+      Con los niveles las figuras se vuelven raras, <b>giran</b> y se <b>mueven</b>. Las <b style="color:#ffd23b">doradas</b> pagan doble y un PERFECTO en una te devuelve una vida.</p>
+      <button class="btn" id="btnStart">¡A CORTAR!</button>
+    </div>
+    <div class="overlay hidden" id="ovEnd">
+      <div class="big">💔</div><h2>¡SE TE FUE LA MANO!</h2>
+      <p id="endText"></p>
+      <button class="btn" id="btnAgain">OTRA VEZ</button>
+    </div>
+    <div class="overlay hidden" id="ovPause">
+      <div class="big">⏸️</div><h2>PAUSA</h2>
+      <p>La tijera te espera.</p>
+      <button class="btn" id="btnResume">SEGUIR</button>
+    </div>
+  </div>
+  <div class="tools">
+    <button class="tool" id="tPause">⏸ PAUSA<small>P</small></button>
+    <button class="tool" id="tMute">🔊 SONIDO<small>M</small></button>
+  </div>
+  <div class="hint">Táctil / mouse: <b>deslizá</b> en línea recta y soltá para cortar (la línea punteada muestra por dónde va a pasar).<br>Teclado: <b>← →</b> giran la línea, <b>↑ ↓</b> la corren (con <b>Shift</b> va fino), <b>espacio</b>/Enter corta, P pausa, M silencia.</div>
+</div>
+<script>
+(() => {
+  "use strict";
+  const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+  const W = 480, H = 620;
+  ctx.scale(cv.width / W, cv.height / H);
+  const BEST_KEY = "mitad-neon-best";
+  const $ = id => document.getElementById(id);
+  const hScore = $("hScore"), hLevel = $("hLevel"), hLives = $("hLives"), hBest = $("hBest");
+  const sCuts = $("sCuts"), sErr = $("sErr"), sStreak = $("sStreak");
+  const ovStart = $("ovStart"), ovEnd = $("ovEnd"), ovPause = $("ovPause"), endText = $("endText");
+  const tPause = $("tPause"), tMute = $("tMute");
+
+  const COLORS = ["#27e8ff", "#ff2bd6", "#8a4bff", "#39ff9e", "#ff9838", "#4b7bff"];
+  const GOLD = "#ffd23b";
+  const CX = 240, CY = 360, RAD = 150;
+  const ROUNDS_PER_LEVEL = 5, MAX_LIVES = 3;
+
+  let best = 0;
+  try { best = parseInt(localStorage.getItem(BEST_KEY)) || 0; } catch (e) {}
+  hBest.textContent = best;
+
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const irand = n => Math.floor(Math.random() * n);
+  const pick = a => a[irand(a.length)];
+  const hexA = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
+
+  // ---------- audio ----------
+  let actx = null, muted = false;
+  function ensureAudio() {
+    if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { actx = null; } }
+    if (actx && actx.state === "suspended") actx.resume();
+  }
+  function beep(f, d = 0.08, type = "square", v = 0.05, slide = 0, delay = 0) {
+    if (!actx || muted) return;
+    try {
+      const t = actx.currentTime + delay, o = actx.createOscillator(), g = actx.createGain();
+      o.type = type; o.frequency.setValueAtTime(f, t);
+      if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f + slide), t + d);
+      g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + d + 0.02);
+    } catch (e) {}
+  }
+  const sfx = {
+    slash: () => { beep(1800, 0.12, "sawtooth", 0.03, -1500); beep(2400, 0.06, "triangle", 0.03, -1800, 0.02); },
+    perfect: () => [784, 988, 1175, 1568, 1976].forEach((f, i) => beep(f, 0.13, "square", 0.04, 0, 0.1 + i * 0.06)),
+    great: () => [659, 880, 1175].forEach((f, i) => beep(f, 0.11, "triangle", 0.05, 0, 0.1 + i * 0.06)),
+    good: () => [523, 659].forEach((f, i) => beep(f, 0.1, "triangle", 0.05, 0, 0.1 + i * 0.07)),
+    meh: () => beep(392, 0.14, "triangle", 0.05, -60, 0.1),
+    fail: () => { beep(200, 0.25, "sawtooth", 0.06, -120, 0.08); beep(110, 0.3, "square", 0.04, -40, 0.15); },
+    tick: () => beep(1100, 0.03, "square", 0.025),
+    level: () => [523, 659, 784, 1047].forEach((f, i) => beep(f, 0.12, "square", 0.04, 0, i * 0.08)),
+    life: () => [880, 1320, 1760].forEach((f, i) => beep(f, 0.1, "sine", 0.05, 0, 0.5 + i * 0.07))
+  };
+
+  // ---------- geometría ----------
+  function area(p) { let a = 0; for (let i = 0, n = p.length; i < n; i++) { const q = p[(i + 1) % n]; a += p[i].x * q.y - q.x * p[i].y; } return a / 2; }
+  function centroid(p) {
+    let a = 0, x = 0, y = 0;
+    for (let i = 0, n = p.length; i < n; i++) {
+      const q = p[(i + 1) % n], c = p[i].x * q.y - q.x * p[i].y;
+      a += c; x += (p[i].x + q.x) * c; y += (p[i].y + q.y) * c;
+    }
+    if (Math.abs(a) < 1e-6) {
+      let sx = 0, sy = 0; p.forEach(v => { sx += v.x; sy += v.y; });
+      return { x: sx / (p.length || 1), y: sy / (p.length || 1) };
+    }
+    return { x: x / (3 * a), y: y / (3 * a) };
+  }
+  // Sutherland–Hodgman contra un semiplano: el área queda bien aunque la figura sea cóncava.
+  function clip(p, nx, ny, c, s) {
+    const out = [];
+    for (let i = 0, n = p.length; i < n; i++) {
+      const P = p[i], Q = p[(i + 1) % n];
+      const dp = s * (nx * P.x + ny * P.y - c), dq = s * (nx * Q.x + ny * Q.y - c);
+      if (dp >= 0) out.push(P);
+      if ((dp >= 0) !== (dq >= 0)) { const t = dp / (dp - dq); out.push({ x: P.x + (Q.x - P.x) * t, y: P.y + (Q.y - P.y) * t }); }
+    }
+    return out;
+  }
+  function normalize(pts, r) {
+    const c = centroid(pts);
+    let m = 0; pts.forEach(v => { m = Math.max(m, Math.hypot(v.x - c.x, v.y - c.y)); });
+    const k = r / m;
+    return pts.map(v => ({ x: (v.x - c.x) * k, y: (v.y - c.y) * k }));
+  }
+  const fromArr = a => a.map(([x, y]) => ({ x, y }));
+  function rotPts(pts, a) { const c = Math.cos(a), s = Math.sin(a); return pts.map(v => ({ x: v.x * c - v.y * s, y: v.x * s + v.y * c })); }
+
+  const SHAPES = {
+    rect: () => { const w = rand(0.9, 1.6), h = rand(0.5, 1); return fromArr([[-w, -h], [w, -h], [w, h], [-w, h]]); },
+    tri: () => { const a0 = rand(0, 6.28); return [0, 1, 2].map(i => { const a = a0 + i * 2.09 + rand(-0.45, 0.45); return { x: Math.cos(a), y: Math.sin(a) }; }); },
+    poly: () => { const n = 5 + irand(4), a0 = rand(0, 6.28); return Array.from({ length: n }, (_, i) => ({ x: Math.cos(a0 + i * 6.283 / n), y: Math.sin(a0 + i * 6.283 / n) })); },
+    trap: () => { const t = rand(0.2, 0.7), h = rand(0.6, 0.9), sh = rand(-0.3, 0.3); return fromArr([[-1, h], [1, h], [t + sh, -h], [-t + sh, -h]]); },
+    para: () => { const s = rand(0.3, 0.7), h = rand(0.5, 0.8); return fromArr([[-1 + s, -h], [1 + s, -h], [1 - s, h], [-1 - s, h]]); },
+    convex: () => { const n = 5 + irand(5), as = Array.from({ length: n }, () => rand(0, 6.283)).sort((a, b) => a - b); return as.map(a => ({ x: Math.cos(a) * rand(0.85, 1), y: Math.sin(a) * rand(0.85, 1) })); },
+    ele: () => { const t = rand(0.35, 0.55); return fromArr([[-1, -1], [-1 + 2 * t, -1], [-1 + 2 * t, 1 - 2 * t], [1, 1 - 2 * t], [1, 1], [-1, 1]]); },
+    cross: () => { const t = rand(0.28, 0.4); return fromArr([[-t, -1], [t, -1], [t, -t], [1, -t], [1, t], [t, t], [t, 1], [-t, 1], [-t, t], [-1, t], [-1, -t], [-t, -t]]); },
+    arrow: () => { const t = rand(0.25, 0.4), hd = rand(0.15, 0.4); return fromArr([[-1, -t], [hd, -t], [hd, -0.85], [1, 0], [hd, 0.85], [hd, t], [-1, t]]); },
+    tee: () => { const t = rand(0.3, 0.45), s = rand(0.25, 0.35); return fromArr([[-1, -1], [1, -1], [1, -1 + 2 * t], [s, -1 + 2 * t], [s, 1], [-s, 1], [-s, -1 + 2 * t], [-1, -1 + 2 * t]]); },
+    star: () => { const n = 5 + irand(3), ri = rand(0.42, 0.6), a0 = rand(0, 6.28); return Array.from({ length: n * 2 }, (_, i) => { const r = i % 2 ? ri : 1, a = a0 + i * Math.PI / n; return { x: Math.cos(a) * r, y: Math.sin(a) * r }; }); },
+    blob: () => { const n = 9 + irand(6), a0 = rand(0, 6.28); return Array.from({ length: n }, (_, i) => { const r = rand(0.5, 1), a = a0 + (i + rand(-0.3, 0.3)) * 6.283 / n; return { x: Math.cos(a) * r, y: Math.sin(a) * r }; }); },
+    moon: () => { const pts = [], n = 20, d = rand(0.45, 0.6); for (let i = 0; i <= n; i++) { const a = -2.2 + 4.4 * i / n; pts.push({ x: Math.cos(a), y: Math.sin(a) }); } for (let i = n; i >= 0; i--) { const a = -1.9 + 3.8 * i / n; pts.push({ x: Math.cos(a) * 0.85 + d, y: Math.sin(a) * 0.85 }); } return pts; },
+    heart: () => { const pts = []; for (let i = 0; i < 40; i++) { const t = i / 40 * 6.283; pts.push({ x: 16 * Math.pow(Math.sin(t), 3), y: -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) }); } return pts; }
+  };
+  const SHAPE_NAMES = { rect: "RECTÁNGULO", tri: "TRIÁNGULO", poly: "POLÍGONO", trap: "TRAPECIO", para: "ROMBOIDE", convex: "GEMA", ele: "ELE", cross: "CRUZ", arrow: "FLECHA", tee: "TE", star: "ESTRELLA", blob: "MANCHA", moon: "LUNA", heart: "CORAZÓN" };
+  function shapePool(lv) {
+    const p = ["tri", "trap", "tri", "convex", "rect"];
+    if (lv >= 2) p.push("para", "poly", "trap");
+    if (lv >= 3) p.push("ele", "cross", "arrow", "tee");
+    if (lv >= 4) p.push("star", "blob", "moon", "heart", "star");
+    if (lv >= 6) p.push("blob", "moon", "heart");
+    return p;
+  }
+
+  // ---------- estado ----------
+  let state = "start", paused = false;
+  let score = 0, level = 1, lives = MAX_LIVES, roundNo = 0, cuts = 0, errSum = 0, perfects = 0, streak = 0, bestStreak = 0;
+  let shape = null, round = null, timeLeft = 0, timeMax = 10, lastTick = 0;
+  let anim = null, popups = [], sparks = [], shake = 0, banner = null, time = 0;
+  let drag = null, kb = { on: false, x: CX, y: CY, a: 0 };
+  const keys = {};
+
+  function mult() { return Math.min(5, 1 + streak); }
+
+  function newShape() {
+    const kind = pick(shapePool(level));
+    let pts = SHAPES[kind]();
+    if (area(pts) < 0) pts.reverse();
+    pts = normalize(rotPts(pts, rand(0, 6.283)), RAD * rand(0.85, 1));
+    const gold = level >= 2 && Math.random() < 0.15;
+    const spin = level >= 3 ? rand(0.15, 0.25 + (level - 3) * 0.12) * (Math.random() < 0.5 ? -1 : 1) : 0;
+    const drift = level >= 5 ? Math.min(70, 25 + (level - 5) * 12) : 0;
+    const hx = CX + rand(-35, 35), hy = CY + rand(-25, 25);
+    return { kind, pts, x: hx, y: hy, bx: hx, by: hy, hx, hy, ang: 0, spin, drift, dph: rand(0, 6.28), dsp: rand(0.6, 1.1),
+      color: gold ? GOLD : pick(COLORS), gold, total: area(pts), born: time };
+  }
+  function worldPts(s) {
+    const c = Math.cos(s.ang), si = Math.sin(s.ang);
+    return s.pts.map(v => ({ x: s.x + v.x * c - v.y * si, y: s.y + v.x * si + v.y * c }));
+  }
+  function newRound() {
+    roundNo++;
+    if (roundNo > 1 && (roundNo - 1) % ROUNDS_PER_LEVEL === 0) levelUp();
+    const r = Math.random();
+    let type = "half";
+    if (level >= 2 && r < 0.4) type = "pct";
+    if (level >= 3 && r > 0.75) type = "thirds";
+    let target = 50;
+    if (type === "pct") target = pick(level >= 5 ? [15, 20, 25, 30, 35, 40, 45] : [25, 30, 40, 20]);
+    if (type === "thirds") target = 100 / 3;
+    round = { type, target, step: 1 };
+    shape = newShape();
+    resetKb();
+    startTimer();
+  }
+  function startTimer() { timeMax = Math.max(5, 11 - (level - 1) * 0.7); timeLeft = timeMax; lastTick = Math.ceil(timeLeft); }
+  function resetKb() { kb.x = CX; kb.y = CY; kb.a = level >= 2 ? rand(-0.4, 0.4) : 0; }
+  function levelUp() {
+    level++;
+    const msg = { 2: "LLEGAN LOS PORCENTAJES", 3: "¡AHORA GIRAN! · TERCIOS", 4: "FIGURAS RARAS", 5: "¡SE MUEVEN!", 6: "MÁS RÁPIDO" }[level] || "MÁS DIFÍCIL";
+    banner = { t: 0, title: "NIVEL " + level, sub: msg };
+    sfx.level(); updHud();
+  }
+
+  // ---------- corte ----------
+  function doCut(ax, ay, bx, by) {
+    if (state !== "aim" || paused) return;
+    const dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy);
+    if (L < 1e-3) return;
+    const nx = -dy / L, ny = dx / L, c = nx * ax + ny * ay;
+    const wp = worldPts(shape);
+    const A = clip(wp, nx, ny, c, 1), B = clip(wp, nx, ny, c, -1);
+    const aA = Math.abs(area(A)), aB = Math.abs(area(B));
+    const orig = round.orig || shape.total;
+    const pA = aA / orig * 100, pB = aB / orig * 100;
+    let target = round.target;
+    if (round.type === "thirds" && round.step === 2) target = (pA + pB) / 2;
+    const small = Math.min(pA, pB);
+    const err = Math.abs(small - target);
+    sfx.slash();
+    // chispas a lo largo del corte, dentro de la figura
+    const ux = dx / L, uy = dy / L, proj = (shape.x - ax) * ux + (shape.y - ay) * uy;
+    for (let i = 0; i < 26; i++) {
+      const t = proj + rand(-RAD, RAD), px = ax + ux * t, py = ay + uy * t;
+      sparks.push({ x: px, y: py, vx: rand(-120, 120), vy: rand(-120, 120), life: rand(0.3, 0.7), col: shape.color });
+    }
+    const missed = aA < 1 || aB < 1;
+    grade(err, missed, small, target);
+    anim = { t: 0, A, B, pA, pB, nx, ny, line: { ax, ay, bx, by }, color: shape.color, keepBig: round.type === "thirds" && round.step === 1 && !missed && lives > 0 };
+    state = "anim";
+  }
+  function timeout() {
+    sfx.fail();
+    loseLife("¡SE ACABÓ EL TIEMPO!");
+    anim = { t: 0, A: worldPts(shape), B: [], pA: 0, pB: 0, nx: 0, ny: 0, line: null, color: shape.color, keepBig: false, timeout: true };
+    state = "anim";
+  }
+  function loseLife(txt) {
+    lives--; streak = 0; shake = 0.4;
+    popups.push({ text: txt, sub: lives > 0 ? "−1 vida" : "", col: "#ff4d5e", t: 0 });
+    updHud();
+  }
+  function grade(err, missed, small, target) {
+    cuts++; errSum += Math.min(err, 50);
+    const tb = Math.round(timeLeft / timeMax * 40);
+    let label, col, base, fn;
+    if (missed) { sfx.fail(); loseLife("¡NI LA TOCASTE!"); updHud(); return; }
+    if (err <= 1) { label = "¡PERFECTO!"; col = "#ff2bd6"; base = 150; fn = sfx.perfect; streak++; perfects++; bestStreak = Math.max(bestStreak, streak); }
+    else if (err <= 3) { label = "¡GENIAL!"; col = "#39ff9e"; base = 90; fn = sfx.great; }
+    else if (err <= 6) { label = "BIEN"; col = "#27e8ff"; base = 50; fn = sfx.good; streak = 0; }
+    else if (err <= 10) { label = "RASPANDO"; col = "#ff9838"; base = 20; fn = sfx.meh; streak = 0; }
+    else { sfx.fail(); loseLife("¡FALLASTE POR " + err.toFixed(1) + "!"); return; }
+    fn();
+    let pts = Math.round((base + tb) * mult() * (shape.gold ? 2 : 1));
+    let extra = "";
+    if (shape.gold && err <= 1) {
+      if (lives < MAX_LIVES) { lives++; extra = " · +1 VIDA"; sfx.life(); } else { pts += 200; extra = " · +200"; }
+    }
+    score += pts;
+    popups.push({ text: label, sub: "error " + err.toFixed(1) + " · +" + pts + extra, col, t: 0 });
+    updHud();
+  }
+  function finishAnim() {
+    const a = anim; anim = null;
+    if (lives <= 0) return gameOver();
+    if (a.keepBig) {
+      // tercios: lo grande queda en juego para el segundo corte
+      const sg = a.pA >= a.pB ? 16 : -16;
+      const big = (a.pA >= a.pB ? a.A : a.B).map(v => ({ x: v.x + a.nx * sg, y: v.y + a.ny * sg }));
+      const c = centroid(big);
+      const orig = shape.total;
+      shape = Object.assign({}, shape, { pts: big.map(v => ({ x: v.x - c.x, y: v.y - c.y })), x: c.x, y: c.y, bx: c.x, by: c.y, ang: 0, total: orig });
+      shape.drift = 0; // no saltar de golpe: vuelve suave al centro
+      round.orig = orig; round.step = 2;
+      resetKb(); startTimer();
+      state = "aim";
+      return;
+    }
+    newRound();
+    state = "aim";
+  }
+  function gameOver() {
+    state = "over";
+    const isBest = score > best;
+    if (isBest) { best = score; try { localStorage.setItem(BEST_KEY, String(best)); } catch (e) {} }
+    hBest.textContent = best;
+    const avg = cuts ? (errSum / cuts).toFixed(1) : "–";
+    endText.innerHTML = `Hiciste <b style="color:#27e8ff">${score}</b> puntos${isBest ? ' — <b style="color:#ffd23b">¡NUEVO RÉCORD!</b>' : ""}<br>` +
+      `Nivel <b>${level}</b> · ${cuts} cortes · error promedio <b>${avg}</b><br>` +
+      `<b style="color:#ff2bd6">${perfects}</b> PERFECTOS · mejor racha <b>${bestStreak}</b>`;
+    ovEnd.classList.remove("hidden");
+  }
+
+  function updHud() {
+    hScore.textContent = score; hLevel.textContent = level;
+    hLives.textContent = "♥".repeat(Math.max(0, lives)) + "♡".repeat(Math.max(0, MAX_LIVES - lives));
+    sCuts.textContent = cuts; sErr.textContent = cuts ? (errSum / cuts).toFixed(1) : "–";
+    sStreak.textContent = "x" + mult();
+  }
+
+  function start() {
+    ensureAudio();
+    score = 0; level = 1; lives = MAX_LIVES; roundNo = 0; cuts = 0; errSum = 0; perfects = 0; streak = 0; bestStreak = 0;
+    popups = []; sparks = []; anim = null; banner = { t: 0, title: "NIVEL 1", sub: "CORTÁ POR LA MITAD" };
+    paused = false; drag = null; kb.on = false;
+    ovStart.classList.add("hidden"); ovEnd.classList.add("hidden"); ovPause.classList.add("hidden");
+    newRound(); state = "aim"; updHud();
+  }
+  function setPause(p) {
+    if (state !== "aim" && state !== "anim") return;
+    paused = p; ovPause.classList.toggle("hidden", !p); drag = null;
+  }
+
+  // ---------- input ----------
+  function toCanvas(e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; }
+  cv.addEventListener("pointerdown", e => {
+    if (state !== "aim" || paused) return;
+    ensureAudio();
+    const p = toCanvas(e); drag = { ax: p.x, ay: p.y, bx: p.x, by: p.y }; kb.on = false;
+    try { cv.setPointerCapture(e.pointerId); } catch (er) {}
+    e.preventDefault();
+  });
+  cv.addEventListener("pointermove", e => { if (!drag) return; const p = toCanvas(e); drag.bx = p.x; drag.by = p.y; });
+  function endDrag() {
+    if (!drag) return;
+    const d = drag; drag = null;
+    if (Math.hypot(d.bx - d.ax, d.by - d.ay) >= 30) doCut(d.ax, d.ay, d.bx, d.by);
+  }
+  cv.addEventListener("pointerup", endDrag);
+  cv.addEventListener("pointercancel", () => { drag = null; });
+
+  window.addEventListener("keydown", e => {
+    const k = e.key;
+    if (k === "m" || k === "M") { toggleMute(); return; }
+    if (k === "p" || k === "P" || k === "Escape") { setPause(!paused); return; }
+    if (state === "start" && (k === " " || k === "Enter")) { start(); e.preventDefault(); return; }
+    if (state === "over" && (k === " " || k === "Enter")) { start(); e.preventDefault(); return; }
+    if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", " "].includes(k)) e.preventDefault();
+    if (state !== "aim" || paused) return;
+    keys[k.toLowerCase()] = true;
+    if (/^(arrow|[wasd]$)/i.test(k)) kb.on = true;
+    if (k === " " || k === "Enter") {
+      ensureAudio();
+      if (!kb.on) { kb.on = true; return; }
+      const dx = Math.cos(kb.a), dy = Math.sin(kb.a);
+      doCut(kb.x - dx * 100, kb.y - dy * 100, kb.x + dx * 100, kb.y + dy * 100);
+    }
+  });
+  window.addEventListener("keyup", e => { keys[e.key.toLowerCase()] = false; });
+  window.addEventListener("blur", () => { for (const k in keys) keys[k] = false; if (state === "aim") setPause(true); });
+
+  function toggleMute() { muted = !muted; tMute.innerHTML = (muted ? "🔇 MUDO" : "🔊 SONIDO") + "<small>M</small>"; }
+  $("btnStart").onclick = start; $("btnAgain").onclick = start; $("btnResume").onclick = () => setPause(false);
+  tPause.onclick = () => setPause(!paused); tMute.onclick = toggleMute;
+
+  // ---------- update ----------
+  function update(dt) {
+    time += dt;
+    if (banner) { banner.t += dt; if (banner.t > 1.8) banner = null; }
+    popups.forEach(p => p.t += dt); popups = popups.filter(p => p.t < 1.3);
+    sparks.forEach(s => { s.x += s.vx * dt; s.y += s.vy * dt; s.vx *= 0.94; s.vy *= 0.94; s.life -= dt; });
+    sparks = sparks.filter(s => s.life > 0);
+    if (shake > 0) shake = Math.max(0, shake - dt);
+    if (state === "aim" && shape) {
+      shape.ang += shape.spin * dt;
+      // la figura vuelve al centro si quedó corrida (tercios) y después oscila si el nivel lo pide
+      shape.bx += (shape.hx - shape.bx) * Math.min(1, dt * 3); shape.by += (shape.hy - shape.by) * Math.min(1, dt * 3);
+      if (round.step === 2 && level >= 5) shape.drift = Math.min(shape.drift + dt * 30, Math.min(70, 25 + (level - 5) * 12));
+      shape.x = shape.bx + Math.sin(time * shape.dsp + shape.dph) * shape.drift;
+      shape.y = shape.by + Math.sin(time * shape.dsp * 0.7 + shape.dph * 2) * shape.drift * 0.35;
+      // teclado
+      const fine = keys["shift"] ? 0.2 : 1;
+      if (keys["arrowleft"] || keys["a"]) kb.a -= 1.6 * fine * dt;
+      if (keys["arrowright"] || keys["d"]) kb.a += 1.6 * fine * dt;
+      const nx = -Math.sin(kb.a), ny = Math.cos(kb.a);
+      let mv = 0; if (keys["arrowup"] || keys["w"]) mv -= 1; if (keys["arrowdown"] || keys["s"]) mv += 1;
+      if (mv) { kb.x += nx * mv * 140 * fine * dt; kb.y += ny * mv * 140 * fine * dt; }
+      kb.x = Math.max(20, Math.min(W - 20, kb.x)); kb.y = Math.max(110, Math.min(H - 20, kb.y));
+      timeLeft -= dt;
+      if (timeLeft <= 3 && Math.ceil(timeLeft) < lastTick) { lastTick = Math.ceil(timeLeft); if (lastTick > 0) sfx.tick(); }
+      if (timeLeft <= 0) { timeLeft = 0; drag = null; timeout(); }
+    } else if (state === "anim" && anim) {
+      anim.t += dt;
+      if (anim.t > (anim.timeout ? 1.0 : 1.25)) finishAnim();
+    }
+  }
+
+  // ---------- render ----------
+  function pathPoly(p) { ctx.beginPath(); p.forEach((v, i) => i ? ctx.lineTo(v.x, v.y) : ctx.moveTo(v.x, v.y)); ctx.closePath(); }
+  function drawPoly(p, col, alpha = 1, glow = 18) {
+    if (p.length < 3) return;
+    ctx.save(); ctx.globalAlpha = alpha;
+    pathPoly(p);
+    const c = centroid(p);
+    const g = ctx.createRadialGradient(c.x, c.y - 40, 10, c.x, c.y, RAD * 1.3);
+    g.addColorStop(0, hexA(col, 0.5)); g.addColorStop(1, hexA(col, 0.16));
+    ctx.fillStyle = g; ctx.fill("evenodd");
+    ctx.shadowColor = col; ctx.shadowBlur = glow; ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.lineJoin = "round";
+    ctx.stroke(); ctx.restore();
+  }
+  function drawLine(ax, ay, bx, by, col, dash, w = 2.5) {
+    const dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
+    ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.shadowColor = col; ctx.shadowBlur = 12;
+    if (dash) ctx.setLineDash([10, 8]);
+    ctx.beginPath(); ctx.moveTo(ax - ux * 900, ay - uy * 900); ctx.lineTo(bx + ux * 900, by + uy * 900); ctx.stroke();
+    ctx.restore();
+  }
+  function roundTitle() {
+    if (!round) return ["", ""];
+    if (round.type === "half") return ["MITAD EXACTA", "las dos partes iguales · 50 / 50"];
+    if (round.type === "pct") return ["CORTÁ EL " + round.target + "%", "la parte chica: " + round.target + "% · la grande: " + (100 - round.target) + "%"];
+    return round.step === 1 ? ["TERCIOS · CORTE 1 DE 2", "sacale un tercio justo (33%)"] : ["TERCIOS · CORTE 2 DE 2", "partí lo que queda en dos iguales"];
+  }
+  function render() {
+    ctx.save();
+    ctx.clearRect(0, 0, W, H);
+    if (shake > 0) ctx.translate(rand(-1, 1) * shake * 18, rand(-1, 1) * shake * 18);
+    // fondo con grilla
+    ctx.fillStyle = "#050813"; ctx.fillRect(-20, -20, W + 40, H + 40);
+    ctx.strokeStyle = "rgba(138,75,255,.08)"; ctx.lineWidth = 1;
+    for (let x = 0; x <= W; x += 30) { ctx.beginPath(); ctx.moveTo(x, 100); ctx.lineTo(x, H); ctx.stroke(); }
+    for (let y = 100; y <= H; y += 30) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+    // cartel de objetivo
+    const [t1, t2] = roundTitle();
+    ctx.fillStyle = "rgba(14,20,44,.95)"; ctx.fillRect(0, 0, W, 100);
+    ctx.strokeStyle = "rgba(39,232,255,.25)"; ctx.beginPath(); ctx.moveTo(0, 100); ctx.lineTo(W, 100); ctx.stroke();
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.font = "900 28px 'Segoe UI',system-ui,sans-serif"; ctx.fillStyle = "#e8f6ff";
+    ctx.shadowColor = "#27e8ff"; ctx.shadowBlur = 14; ctx.fillText(t1, W / 2, 36); ctx.shadowBlur = 0;
+    ctx.font = "600 14px 'Segoe UI',system-ui,sans-serif"; ctx.fillStyle = "#7fa6c8"; ctx.fillText(t2, W / 2, 64);
+    if (shape && state !== "start") {
+      ctx.font = "700 11px 'Segoe UI',system-ui,sans-serif"; ctx.textAlign = "left"; ctx.fillStyle = shape.gold ? GOLD : "#7fa6c8";
+      ctx.fillText((shape.gold ? "★ " : "") + SHAPE_NAMES[shape.kind], 10, 14);
+      ctx.textAlign = "right"; ctx.fillStyle = "#7fa6c8";
+      ctx.fillText("RONDA " + (((roundNo - 1) % ROUNDS_PER_LEVEL) + 1) + "/" + ROUNDS_PER_LEVEL, W - 10, 14);
+    }
+    // barra de tiempo
+    if (state === "aim" || state === "anim") {
+      const f = Math.max(0, timeLeft / timeMax);
+      ctx.fillStyle = "rgba(255,255,255,.08)"; ctx.fillRect(20, 84, W - 40, 6);
+      const col = f > 0.5 ? "#39ff9e" : f > 0.25 ? "#ffd23b" : "#ff4d5e";
+      ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 8; ctx.fillRect(20, 84, (W - 40) * f, 6); ctx.shadowBlur = 0;
+    }
+
+    // figura
+    if (state === "aim" && shape) {
+      const wp = worldPts(shape);
+      const pulse = shape.gold ? 18 + Math.sin(time * 6) * 8 : 18;
+      drawPoly(wp, shape.color, Math.min(1, (time - shape.born) * 4 + 0.2), pulse);
+      if (drag) {
+        const L = Math.hypot(drag.bx - drag.ax, drag.by - drag.ay);
+        if (L > 6) {
+          drawLine(drag.ax, drag.ay, drag.bx, drag.by, L >= 30 ? "#ffffff" : "rgba(255,255,255,.35)", true);
+          ctx.save(); ctx.fillStyle = "#fff"; ctx.shadowColor = "#fff"; ctx.shadowBlur = 10;
+          ctx.beginPath(); ctx.arc(drag.ax, drag.ay, 5, 0, 6.283); ctx.fill();
+          ctx.beginPath(); ctx.arc(drag.bx, drag.by, 7, 0, 6.283); ctx.fill(); ctx.restore();
+        }
+      } else if (kb.on) {
+        const dx = Math.cos(kb.a), dy = Math.sin(kb.a);
+        drawLine(kb.x - dx, kb.y - dy, kb.x + dx, kb.y + dy, "#ffffff", true, 2);
+        ctx.save(); ctx.fillStyle = "#ff2bd6"; ctx.shadowColor = "#ff2bd6"; ctx.shadowBlur = 10;
+        ctx.beginPath(); ctx.arc(kb.x, kb.y, 5, 0, 6.283); ctx.fill(); ctx.restore();
+      }
+      if (level === 1 && roundNo === 1 && !drag && time - shape.born < 6) {
+        ctx.font = "600 14px 'Segoe UI',system-ui,sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "rgba(232,246,255," + (0.5 + Math.sin(time * 4) * 0.3) + ")";
+        ctx.fillText("deslizá de punta a punta para cortar ✂️", W / 2, H - 30);
+      }
+    }
+    if (state === "anim" && anim) {
+      const k = Math.min(1, anim.t / 0.35), e = 1 - Math.pow(1 - k, 3);
+      const off = 16 * e;
+      const fade = anim.t > 0.9 ? Math.max(0, 1 - (anim.t - 0.9) / 0.35) : 1;
+      if (anim.timeout) {
+        drawPoly(anim.A, "#ff4d5e", fade * (0.6 + Math.sin(anim.t * 30) * 0.3));
+      } else {
+        const A = anim.A.map(v => ({ x: v.x + anim.nx * off, y: v.y + anim.ny * off }));
+        const B = anim.B.map(v => ({ x: v.x - anim.nx * off, y: v.y - anim.ny * off }));
+        const smallA = anim.pA < anim.pB;
+        const aFade = anim.keepBig && smallA ? fade : (anim.keepBig ? 1 : fade);
+        const bFade = anim.keepBig && !smallA ? fade : (anim.keepBig ? 1 : fade);
+        drawPoly(A, smallA ? "#ff2bd6" : anim.color, aFade);
+        drawPoly(B, smallA ? anim.color : "#ff2bd6", bFade);
+        if (anim.line && anim.t < 0.4) drawLine(anim.line.ax, anim.line.ay, anim.line.bx, anim.line.by, "rgba(255,255,255," + (1 - anim.t / 0.4) + ")", false, 3);
+        // porcentajes
+        ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = "900 26px 'Segoe UI',system-ui,sans-serif";
+        [[A, anim.pA, aFade], [B, anim.pB, bFade]].forEach(([p, pc, fd]) => {
+          if (p.length < 3 || pc < 0.05) return;
+          const c = centroid(p);
+          ctx.save(); ctx.globalAlpha = fd * Math.min(1, anim.t / 0.25);
+          ctx.fillStyle = "rgba(5,8,19,.75)"; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(c.x - 44, c.y - 18, 88, 36, 10) : ctx.rect(c.x - 44, c.y - 18, 88, 36); ctx.fill();
+          ctx.fillStyle = "#fff"; ctx.shadowColor = "#fff"; ctx.shadowBlur = 8;
+          ctx.fillText(pc.toFixed(1) + "%", c.x, c.y + 1); ctx.restore();
+        });
+      }
+    }
+    // chispas
+    sparks.forEach(s => { ctx.globalAlpha = Math.max(0, s.life * 1.6); ctx.fillStyle = s.col; ctx.fillRect(s.x - 2, s.y - 2, 4, 4); });
+    ctx.globalAlpha = 1;
+    // popups
+    popups.forEach((p, i) => {
+      const a = p.t < 1 ? 1 : 1 - (p.t - 1) / 0.3, sc = p.t < 0.15 ? 0.6 + p.t / 0.15 * 0.4 : 1;
+      ctx.save(); ctx.globalAlpha = Math.max(0, a); ctx.translate(W / 2, 150 + i * 56 - p.t * 10); ctx.scale(sc, sc);
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.font = "900 34px 'Segoe UI',system-ui,sans-serif"; ctx.fillStyle = p.col; ctx.shadowColor = p.col; ctx.shadowBlur = 18;
+      ctx.fillText(p.text, 0, 0);
+      if (p.sub) { ctx.shadowBlur = 0; ctx.font = "700 14px 'Segoe UI',system-ui,sans-serif"; ctx.fillStyle = "#e8f6ff"; ctx.fillText(p.sub, 0, 28); }
+      ctx.restore();
+    });
+    // banner de nivel
+    if (banner) {
+      const a = banner.t < 0.2 ? banner.t / 0.2 : banner.t > 1.4 ? Math.max(0, 1 - (banner.t - 1.4) / 0.4) : 1;
+      ctx.save(); ctx.globalAlpha = a;
+      ctx.fillStyle = "rgba(10,8,30,.85)"; ctx.fillRect(0, H - 120, W, 74);
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.font = "900 30px 'Segoe UI',system-ui,sans-serif"; ctx.fillStyle = "#ff2bd6"; ctx.shadowColor = "#ff2bd6"; ctx.shadowBlur = 16;
+      ctx.fillText(banner.title, W / 2, H - 98);
+      ctx.shadowBlur = 0; ctx.font = "700 14px 'Segoe UI',system-ui,sans-serif"; ctx.fillStyle = "#e8f6ff"; ctx.fillText(banner.sub, W / 2, H - 66);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  // portada: una figura girando de fondo
+  shape = newShape(); shape.spin = 0.3; round = { type: "half", target: 50, step: 1 };
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (state === "start" || state === "over") { time += dt; if (shape) shape.ang += 0.3 * dt; }
+    else if (!paused) update(dt);
+    render();
+    if (state === "start" && shape) drawPoly(worldPts(shape), shape.color, 0.5);
+    requestAnimationFrame(loop);
+  }
+  updHud();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

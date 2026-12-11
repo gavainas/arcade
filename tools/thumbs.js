@@ -33,6 +33,8 @@ const SCALE = 1.5;
     []                      -> no clickear nada: se captura la portada
 */
 const OVERRIDES = {
+  // Toque corto en el medio del canvas (no corta nada: hace falta deslizar 30 px) para que Playwright scrollee hasta la figura.
+  "mitad-neon": { steps: ["#btnStart", { canvas: [0.5, 0.45] }], wait: 1200 },
   // Toque en el tablero (no hace nada en el juego) para que Playwright scrollee hasta el medio y la miniatura muestre el tablero con escombros y la bandeja de piezas.
   "encastre-neon": { steps: ["#btnStart", { canvas: [0.5, 0.55] }], wait: 1200 },
   // Toque arriba del canvas para que Playwright scrollee al tope y, pasada la presentación del rival, la miniatura muestre el ring con el rival cargando un golpe.
