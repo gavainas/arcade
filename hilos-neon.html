@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>HILOS NEÓN · NEON ARCADE</title>
+<style>
+  :root{--bg:#070a16;--cyan:#27e8ff;--pink:#ff2bd6;--purple:#8a4bff;--gold:#ffd23b;--green:#39ff9e;--red:#ff4d5e;--ink:#e8f6ff;--muted:#7fa6c8;}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  body{background:radial-gradient(120% 70% at 50% -10%,#16204a 0%,var(--bg) 55%,#03040a 100%) fixed;color:var(--ink);
+    font-family:"Segoe UI",system-ui,sans-serif;min-height:100vh;padding:20px 14px 40px;display:flex;flex-direction:column;align-items:center;}
+  .stage{position:relative;width:100%;max-width:440px;}
+  .back{display:inline-block;color:var(--muted);text-decoration:none;font-size:13px;margin-bottom:10px;letter-spacing:.5px;}
+  .back:hover{color:var(--cyan);}
+  header{text-align:center;margin-bottom:10px;}
+  .logo{font-size:clamp(26px,7vw,40px);font-weight:900;letter-spacing:2px;line-height:1;
+    background:linear-gradient(90deg,var(--cyan),var(--pink),var(--purple),var(--gold),var(--cyan));background-size:300% auto;
+    -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite;}
+  @keyframes shine{to{background-position:300% center;}}
+  .sub{margin-top:6px;color:var(--cyan);font-weight:600;letter-spacing:5px;font-size:12px;}
+  .hud{display:flex;gap:8px;margin:4px 0 8px;font-size:11px;letter-spacing:1px;color:var(--muted);}
+  .hud .box{flex:1;text-align:center;background:linear-gradient(180deg,rgba(20,28,58,.7),rgba(10,14,30,.7));border:1px solid rgba(138,75,255,.25);border-radius:12px;padding:7px 4px;}
+  .hud .box b{display:block;font-size:18px;font-weight:900;color:var(--cyan);margin-top:2px;}
+  .hud .box.p b{color:var(--pink);} .hud .box.g b{color:var(--gold);} .hud .box.v b{color:var(--green);}
+  .status{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);margin:0 4px 8px;letter-spacing:.5px;}
+  .status b{color:var(--ink);} .status .tip{text-align:right;flex:1;opacity:.9;}
+  .wrap{position:relative;border-radius:18px;overflow:hidden;border:1px solid rgba(138,75,255,.35);box-shadow:0 14px 40px rgba(0,0,0,.5);touch-action:none;user-select:none;-webkit-user-select:none;}
+  canvas{display:block;width:100%;height:auto;background:#050813;touch-action:none;cursor:crosshair;}
+  .tools{display:flex;gap:8px;margin-top:10px;}
+  .tool{flex:1;cursor:pointer;border:1px solid rgba(39,232,255,.35);border-radius:12px;padding:10px 4px;font-size:13px;font-weight:800;letter-spacing:.5px;
+    color:var(--ink);background:linear-gradient(180deg,rgba(20,28,58,.85),rgba(10,14,30,.85));font-family:inherit;}
+  .tool:hover{border-color:var(--cyan);box-shadow:0 0 14px rgba(39,232,255,.25);}
+  .tool small{display:block;font-size:10px;color:var(--muted);font-weight:600;margin-top:2px;letter-spacing:1px;}
+  .hint{margin-top:10px;text-align:center;font-size:12px;color:var(--muted);line-height:1.5;}
+  .overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;
+    background:rgba(5,7,15,.93);backdrop-filter:blur(3px);gap:12px;z-index:5;overflow-y:auto;}
+  .hidden{display:none !important;}
+  .overlay.soft{background:rgba(5,7,15,.82);}
+  .overlay h2{font-size:clamp(22px,6vw,30px);font-weight:900;letter-spacing:1px;background:linear-gradient(90deg,var(--cyan),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .overlay p{font-size:13.5px;color:var(--muted);line-height:1.5;max-width:380px;}
+  .overlay .big{font-size:52px;}
+  .btn{cursor:pointer;border:none;border-radius:999px;padding:13px 32px;font-size:15px;font-weight:800;letter-spacing:1px;color:#031018;font-family:inherit;
+    background:linear-gradient(90deg,var(--cyan),var(--pink));box-shadow:0 8px 24px rgba(255,43,214,.3);}
+  .btn:hover{transform:translateY(-2px);}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid rgba(39,232,255,.45);box-shadow:none;padding:11px 22px;font-size:13px;}
+  .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;}
+  .winStars{font-size:44px;letter-spacing:6px;}
+  .winStars span{display:inline-block;color:#2a3150;transform:scale(.6);transition:transform .35s cubic-bezier(.2,1.8,.4,1),color .2s;}
+  .winStars span.on{color:var(--gold);transform:scale(1);text-shadow:0 0 18px rgba(255,210,59,.8);}
+  .tally{font-size:13px;color:var(--muted);line-height:1.7;}
+  .tally b{color:var(--ink);} .tally .tot{font-size:20px;color:var(--cyan);font-weight:900;}
+  .perfect{font-weight:900;color:var(--pink);letter-spacing:3px;text-shadow:0 0 14px rgba(255,43,214,.7);}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;max-width:340px;}
+  .lvl{cursor:pointer;border-radius:12px;padding:8px 2px 6px;font-family:inherit;color:var(--ink);font-weight:900;font-size:17px;
+    background:linear-gradient(180deg,rgba(20,28,58,.95),rgba(10,14,30,.95));border:1px solid rgba(39,232,255,.4);}
+  .lvl small{display:block;font-size:11px;color:var(--gold);letter-spacing:1px;margin-top:2px;font-weight:700;}
+  .lvl.mir{border-color:rgba(255,43,214,.45);}
+  .lvl.lock{opacity:.35;cursor:not-allowed;}
+  .lvl:not(.lock):hover{box-shadow:0 0 14px rgba(39,232,255,.35);}
+  .sect{font-size:11px;letter-spacing:3px;color:var(--muted);font-weight:700;width:100%;max-width:340px;text-align:left;margin-top:2px;}
+</style>
+</head>
+<body>
+<div class="stage">
+  <a class="back" href="index.html">← Volver al arcade</a>
+  <header><div class="logo">HILOS NEÓN</div><div class="sub">CORTÁ · HAMACÁ · EMBOCÁ</div></header>
+  <div class="hud">
+    <div class="box">NIVEL<b id="hLevel">1</b></div>
+    <div class="box g">ESTRELLAS<b id="hStars">☆☆☆</b></div>
+    <div class="box v">TIEMPO<b id="hTime">0.0</b></div>
+    <div class="box p">RÉCORD<b id="hBest">0</b></div>
+  </div>
+  <div class="status">
+    <span>🧵 <b id="sName">Primer corte</b></span>
+    <span class="tip" id="sTip"></span>
+  </div>
+  <div class="wrap" id="wrap">
+    <canvas id="cv" width="960" height="1440"></canvas>
+    <div class="overlay" id="ovStart">
+      <div class="big">🧵</div><h2>HILOS NEÓN</h2>
+      <p>Un orbe de luz cuelga de <b>hilos</b>. <b>Deslizá</b> el dedo (o el mouse) por encima de un hilo para cortarlo: el orbe se hamaca, vuela y cae con física de verdad.<br>
+      Llevalo hasta el <b style="color:#8a4bff">portal</b> y juntá las <b style="color:#ffd23b">3 estrellas</b> en el camino. Ojo con los <b style="color:#ff4d5e">pinchos</b> y con que se te vaya de la pantalla.<br>
+      Los <b>círculos punteados</b> le enganchan un hilo nuevo, las <b>burbujas</b> lo hacen flotar (tocá para reventarlas), las <b>líneas de luz</b> son sólidas y algunas anclas andan sobre rieles.<br>
+      12 niveles + 12 en <b style="color:#ff2bd6">modo espejo</b>. 3 estrellas = <b style="color:#ff2bd6">PERFECTO</b>.</p>
+      <button class="btn" id="btnStart">¡A CORTAR!</button>
+    </div>
+    <div class="overlay hidden" id="ovLevels">
+      <h2>ELEGÍ NIVEL</h2>
+      <p id="lvTotals"></p>
+      <div class="sect">🧵 NORMAL</div>
+      <div class="grid" id="gridA"></div>
+      <div class="sect">🪞 ESPEJO</div>
+      <div class="grid" id="gridB"></div>
+    </div>
+    <div class="overlay hidden soft" id="ovWin">
+      <h2 id="winTitle">¡ADENTRO!</h2>
+      <div class="winStars" id="winStars"><span>★</span><span>★</span><span>★</span></div>
+      <div class="perfect hidden" id="winPerfect">✨ PERFECTO ✨</div>
+      <div class="tally" id="winTally"></div>
+      <div class="row">
+        <button class="btn" id="btnNext">SIGUIENTE ▶</button>
+      </div>
+      <div class="row">
+        <button class="btn ghost" id="btnRetry">↺ REPETIR</button>
+        <button class="btn ghost" id="btnLevels">☰ NIVELES</button>
+      </div>
+    </div>
+    <div class="overlay hidden" id="ovPause">
+      <div class="big">⏸️</div><h2>PAUSA</h2>
+      <p>El orbe queda colgando, tranqui.</p>
+      <button class="btn" id="btnResume">SEGUIR</button>
+    </div>
+  </div>
+  <div class="tools">
+    <button class="tool" id="tRestart">↺ REINICIAR<small>R</small></button>
+    <button class="tool" id="tLevels">☰ NIVELES<small>L</small></button>
+    <button class="tool" id="tPause">⏸ PAUSA<small>P</small></button>
+    <button class="tool" id="tMute">🔊 SONIDO<small>M</small></button>
+  </div>
+  <div class="hint">Táctil / mouse: <b>deslizá</b> por encima de un hilo para cortarlo; <b>tocá</b> para reventar la burbuja.<br>Teclado: <b>1-9</b> cortan el hilo con ese número, <b>espacio</b> revienta la burbuja, R reinicia, Enter sigue, L niveles, P pausa, M silencia.</div>
+</div>
+<script>
+(() => {
+  "use strict";
+  // ==== ENGINE START ====
+  const W = 480, H = 720, ORB_R = 15, DT = 1 / 120;
+  const GRAV = 1300, BUOY = -420;
+  function lvAt(o, t) { // posición de algo que puede moverse en un riel
+    if (!o.mv) return [o.x, o.y];
+    const s = Math.sin((t / o.mv[2]) * Math.PI * 2 + (o.mv[3] || 0));
+    return [o.x + o.mv[0] * s, o.y + o.mv[1] * s];
+  }
+  function pose(w) {
+    const t = w.t;
+    for (const list of [w.anchors, w.autos, w.spikes, w.stars, [w.goal]])
+      for (const a of list) { const p = lvAt(a, t); a.cx = p[0]; a.cy = p[1]; }
+  }
+  function makeWorld(def, mirror) {
+    const mx = x => mirror ? W - x : x;
+    const mv = m => m ? [mirror ? -m[0] : m[0], m[1], m[2], m[3] || 0] : null;
+    const w = {
+      t: 0, state: "play", events: [], starsGot: 0,
+      orb: { x: mx(def.orb[0]), y: def.orb[1], ox: mx(def.orb[0]), oy: def.orb[1] },
+      anchors: def.anchors.map(a => ({ x: mx(a[0]), y: a[1], mv: mv(a[2]) })),
+      ropes: [],
+      autos: (def.autos || []).map(a => ({ x: mx(a[0]), y: a[1], r: a[2], used: false, mv: mv(a[3]) })),
+      bubbles: (def.bubbles || []).map(b => ({ x: mx(b[0]), y: b[1], r: 28, state: 0 })),
+      walls: (def.walls || []).map(r => ({ x1: mx(r[0]), y1: r[1], x2: mx(r[2]), y2: r[3] })),
+      spikes: (def.spikes || []).map(r => ({ x: mirror ? W - r[0] - r[2] : r[0], y: r[1], w: r[2], h: r[3], mv: mv(r[4]) })),
+      stars: def.stars.map(s => ({ x: mx(s[0]), y: s[1], got: false, mv: mv(s[2]) })),
+      goal: { x: mx(def.goal[0]), y: def.goal[1], mv: mv(def.goal[2]) }
+    };
+    def.anchors.forEach((a, i) => {
+      const an = w.anchors[i];
+      w.ropes.push({ a: an, L: a[3] || Math.hypot(w.orb.x - an.x, w.orb.y - an.y), alive: true, auto: false });
+    });
+    pose(w);
+    return w;
+  }
+  function circRect(x, y, r, b) {
+    const cx = Math.max(b.x, Math.min(x, b.x + b.w)), cy = Math.max(b.y, Math.min(y, b.y + b.h));
+    const dx = x - cx, dy = y - cy, d2 = dx * dx + dy * dy;
+    if (d2 >= r * r) return null;
+    const d = Math.sqrt(d2);
+    if (d > 1e-6) return [dx / d, dy / d, r - d];
+    // centro adentro: salir por el lado más cercano
+    const l = x - b.x, rr = b.x + b.w - x, u = y - b.y, dd = b.y + b.h - y, m = Math.min(l, rr, u, dd);
+    if (m === l) return [-1, 0, l + r]; if (m === rr) return [1, 0, rr + r]; if (m === u) return [0, -1, u + r]; return [0, 1, dd + r];
+  }
+  const WALL_T = 4;
+  function circSeg(x, y, r, s) {
+    const ex = s.x2 - s.x1, ey = s.y2 - s.y1, l2 = ex * ex + ey * ey;
+    let u = l2 ? ((x - s.x1) * ex + (y - s.y1) * ey) / l2 : 0;
+    u = Math.max(0, Math.min(1, u));
+    const dx = x - (s.x1 + ex * u), dy = y - (s.y1 + ey * u), d = Math.hypot(dx, dy);
+    if (d >= r || d < 1e-6) return null;
+    return [dx / d, dy / d, r - d];
+  }
+  function step(w) {
+    if (w.state !== "play") return;
+    w.t += DT;
+    const o = w.orb;
+    pose(w);
+    const held = w.bubbles.some(b => b.state === 1);
+    let vx = o.x - o.ox, vy = o.y - o.oy;
+    const damp = held ? 0.982 : 0.9993;
+    vx *= damp; vy *= damp;
+    const sp = Math.hypot(vx, vy), MAXV = 1500 * DT;
+    if (sp > MAXV) { vx *= MAXV / sp; vy *= MAXV / sp; }
+    o.ox = o.x; o.oy = o.y;
+    o.x += vx; o.y += vy + (held ? BUOY : GRAV) * DT * DT;
+    for (let it = 0; it < 6; it++) {
+      for (const r of w.ropes) {
+        if (!r.alive) continue;
+        const ax = r.a.cx, ay = r.a.cy, dx = o.x - ax, dy = o.y - ay, d = Math.hypot(dx, dy);
+        if (d > r.L) { o.x = ax + dx * r.L / d; o.y = ay + dy * r.L / d; }
+      }
+    }
+    for (const b of w.walls) {
+      const c = circSeg(o.x, o.y, ORB_R + WALL_T, b);
+      if (!c) continue;
+      o.x += c[0] * c[2]; o.y += c[1] * c[2];
+      let ux = o.x - o.ox, uy = o.y - o.oy;
+      const vn = ux * c[0] + uy * c[1];
+      if (vn < 0) {
+        ux -= 1.45 * vn * c[0]; uy -= 1.45 * vn * c[1];
+        ux *= 0.996; uy *= 0.996;
+        if (vn < -1.2) w.events.push("bump");
+      }
+      o.ox = o.x - ux; o.oy = o.y - uy;
+    }
+    for (const a of w.autos) {
+      if (a.used) continue;
+      const d = Math.hypot(o.x - a.cx, o.y - a.cy);
+      if (d <= a.r) {
+        a.used = true;
+        w.ropes.push({ a: a, L: Math.max(d, 30), alive: true, auto: true });
+        w.events.push("hook");
+      }
+    }
+    for (const b of w.bubbles) {
+      if (b.state === 0 && Math.hypot(o.x - b.x, o.y - b.y) < b.r + ORB_R * 0.5) { b.state = 1; w.events.push("bubble"); }
+      if (b.state === 1) { b.x = o.x; b.y = o.y; }
+    }
+    for (const s of w.stars) {
+      if (!s.got && Math.hypot(o.x - s.cx, o.y - s.cy) < ORB_R + 15) { s.got = true; s.gotT = w.t; w.starsGot++; w.events.push("star"); }
+    }
+    for (const s of w.spikes) {
+      if (circRect(o.x, o.y, ORB_R - 3, { x: s.cx, y: s.cy, w: s.w, h: s.h })) { w.state = "fail"; w.why = "spike"; w.events.push("zap"); return; }
+    }
+    if (Math.hypot(o.x - w.goal.cx, o.y - w.goal.cy) < 26) { w.state = "win"; w.events.push("win"); return; }
+    if (o.x < -50 || o.x > W + 50 || o.y > H + 50 || o.y < -70) { w.state = "fail"; w.why = "out"; w.events.push("lost"); }
+  }
+  function cutRope(w, r) { if (r.alive) { r.alive = false; w.events.push("cut"); } }
+  function popBubble(w) { for (const b of w.bubbles) if (b.state === 1) { b.state = 2; w.events.push("pop"); return true; } return false; }
+  // ==== ENGINE END ====
+  // ==== LEVELS START ====
+  // anchors: [x, y, riel|null, largo?]  autos: [x, y, radio, riel?]  bubbles: [x, y]
+  // walls/spikes: [x, y, w, h, riel?]  stars: [x, y, riel?]  goal: [x, y, riel?]
+  // riel = [dx, dy, período s, fase]
+  const LEVELS = [
+    { name: "Primer corte", tip: "Deslizá sobre el hilo para cortarlo.",
+      orb: [240, 280], anchors: [[240, 100]],
+      stars: [[240, 380], [240, 470], [240, 560]], goal: [240, 650] },
+    { name: "Péndulo", tip: "Cortá uno, dejalo hamacarse y soltalo arriba.",
+      orb: [240, 250], anchors: [[150, 120], [330, 120]],
+      stars: [[330, 274], [410, 262], [415, 450]], goal: [415, 645] },
+    { name: "Burbuja", tip: "La burbuja lo sube. Tocá el orbe para reventarla.",
+      orb: [240, 240], anchors: [[140, 110], [340, 110]], bubbles: [[240, 440]],
+      spikes: [[0, 700, 480, 20]],
+      stars: [[240, 330], [240, 470], [240, 190]], goal: [240, 70] },
+    { name: "Ancla viva", tip: "Los círculos punteados enganchan un hilo nuevo.",
+      orb: [110, 170], anchors: [[200, 90]], autos: [[310, 250, 95]],
+      stars: [[200, 212], [290, 175], [400, 420]], goal: [410, 640] },
+    { name: "Pinchos", tip: "Tomá vuelo y soltalo antes de los pinchos.",
+      orb: [60, 150], anchors: [[60, 60], [300, 60]],
+      spikes: [[0, 704, 480, 16], [190, 540, 130, 16]],
+      stars: [[175, 286], [275, 401], [347, 527]], goal: [420, 640] },
+    { name: "Rampa", tip: "Las líneas de luz son sólidas: el orbe rueda.",
+      orb: [160, 180], anchors: [[100, 70], [240, 70]],
+      walls: [[40, 360, 260, 450]],
+      spikes: [[0, 704, 300, 16]],
+      stars: [[300, 192], [243, 319], [352, 478]], goal: [400, 650] },
+    { name: "Elevador", tip: "Subí en burbuja, engancháte y cruzá la pared.",
+      orb: [100, 560], anchors: [[100, 440]], bubbles: [[100, 640]], autos: [[160, 230, 90]],
+      walls: [[220, 380, 220, 720]], spikes: [[0, 704, 220, 16]],
+      stars: [[100, 427], [188, 316], [280, 410]], goal: [380, 640] },
+    { name: "Riel", tip: "El ancla se mueve: cortá en el momento justo.",
+      orb: [240, 230], anchors: [[240, 90, [150, 0, 2.6]]],
+      spikes: [[0, 704, 170, 16], [310, 704, 170, 16]],
+      stars: [[429, 148], [301, 235], [249, 464]], goal: [240, 650] },
+    { name: "Doble ancla", tip: "Encadená enganches para cruzar.",
+      orb: [60, 200], anchors: [[60, 80], [220, 60]], autos: [[340, 260, 75], [400, 420, 70]],
+      spikes: [[0, 704, 480, 16]],
+      stars: [[317, 249], [308, 326], [279, 414]], goal: [250, 620] },
+    { name: "Corredor", tip: "Pasá entre los pinchos sin tocarlos.",
+      orb: [240, 200], anchors: [[120, 80], [360, 80]],
+      spikes: [[0, 400, 180, 20], [300, 400, 180, 20], [0, 704, 480, 16]],
+      walls: [[90, 560, 220, 600]],
+      stars: [[226, 366], [222, 505], [279, 564]], goal: [380, 640] },
+    { name: "Portal fugaz", tip: "El portal se mueve: subí cuando pase.",
+      orb: [240, 200], anchors: [[150, 90], [330, 90]], bubbles: [[300, 470]],
+      spikes: [[0, 704, 480, 16]],
+      stars: [[257, 280], [359, 598], [400, 350]], goal: [240, 60, [150, 0, 3.2]] },
+    { name: "Gran final", tip: "Todo junto. ¡Suerte!",
+      orb: [80, 150], anchors: [[80, 60], [220, 60]], autos: [[320, 280, 85]], bubbles: [[350, 540]],
+      walls: [[300, 110, 470, 190]], spikes: [[0, 704, 480, 16], [180, 600, 140, 16]],
+      stars: [[217, 226], [365, 351], [315, 421]], goal: [275, 60] }
+  ];
+  // ==== LEVELS END ====
+  const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+  ctx.scale(cv.width / W, cv.height / H);
+  const SAVE_KEY = "hilos-neon-progreso", BEST_KEY = "hilos-neon-best";
+  const NL = LEVELS.length, TOTAL = NL * 2;
+  const $ = id => document.getElementById(id);
+  const hLevel = $("hLevel"), hStars = $("hStars"), hTime = $("hTime"), hBest = $("hBest"), sName = $("sName"), sTip = $("sTip");
+  const ovStart = $("ovStart"), ovLevels = $("ovLevels"), ovWin = $("ovWin"), ovPause = $("ovPause");
+  const ROPE_COLORS = ["#27e8ff", "#ff2bd6", "#39ff9e", "#ff9838", "#4b7bff"];
+
+  // ---------- progreso ----------
+  let prog = { stars: [], scores: [] };
+  try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s && Array.isArray(s.stars)) prog = s; } catch (e) {}
+  for (let i = 0; i < TOTAL; i++) { prog.stars[i] = prog.stars[i] | 0; prog.scores[i] = prog.scores[i] | 0; }
+  let best = 0;
+  try { best = parseInt(localStorage.getItem(BEST_KEY)) || 0; } catch (e) {}
+  const totalScore = () => prog.scores.reduce((a, b) => a + b, 0);
+  const totalStars = () => prog.stars.reduce((a, b) => a + b, 0);
+  const done = i => prog.scores[i] > 0;
+  const unlocked = i => i === 0 || done(i - 1);
+  function save() {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(prog)); } catch (e) {}
+    const tot = totalScore();
+    if (tot > best) { best = tot; try { localStorage.setItem(BEST_KEY, String(best)); } catch (e) {} }
+    hBest.textContent = best;
+  }
+  hBest.textContent = best;
+
+  // ---------- audio ----------
+  let actx = null, muted = false;
+  function ensureAudio() {
+    if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { actx = null; } }
+    if (actx && actx.state === "suspended") actx.resume();
+  }
+  function beep(f, d = 0.08, type = "square", v = 0.05, slide = 0, delay = 0) {
+    if (!actx || muted) return;
+    try {
+      const t = actx.currentTime + delay, o = actx.createOscillator(), g = actx.createGain();
+      o.type = type; o.frequency.setValueAtTime(f, t);
+      if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f + slide), t + d);
+      g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + d + 0.02);
+    } catch (e) {}
+  }
+  let starCombo = 0;
+  const sfx = {
+    cut: () => { beep(2200, 0.09, "sawtooth", 0.03, -1700); beep(900, 0.05, "triangle", 0.03, -400, 0.02); },
+    star: () => { const b = [880, 1047, 1319][Math.min(2, starCombo)]; beep(b, 0.09, "square", 0.04); beep(b * 1.5, 0.12, "triangle", 0.04, 0, 0.06); },
+    hook: () => { beep(330, 0.06, "square", 0.05, 200); beep(660, 0.08, "triangle", 0.04, 0, 0.05); },
+    bubble: () => beep(300, 0.25, "sine", 0.06, 500),
+    pop: () => { beep(1200, 0.05, "square", 0.04, -900); beep(500, 0.05, "triangle", 0.04, -300, 0.02); },
+    bump: () => beep(160, 0.06, "triangle", 0.05, -60),
+    zap: () => { beep(140, 0.3, "sawtooth", 0.07, -90); beep(90, 0.35, "square", 0.05, -40, 0.05); },
+    lost: () => beep(420, 0.35, "triangle", 0.05, -330),
+    win: () => [523, 659, 784, 1047, 1319].forEach((f, i) => beep(f, 0.13, "square", 0.04, 0, i * 0.07)),
+    perfect: () => [1568, 1976, 2349].forEach((f, i) => beep(f, 0.12, "triangle", 0.04, 0, 0.45 + i * 0.07)),
+    click: () => beep(1000, 0.03, "square", 0.03)
+  };
+
+  // ---------- estado de juego ----------
+  let cur = 0, world = null, chains = [], scraps = [], particles = [], floaters = [], trail = [];
+  let mode = "menu"; // menu | play | win | fail | pause
+  let acc = 0, last = 0, failT = 0, shake = 0, attempts = 0, winT = 0;
+  const isMirror = i => i >= NL;
+  const defOf = i => LEVELS[i % NL];
+
+  function makeChain(rope, ox, oy) {
+    const ax = rope.a.cx, ay = rope.a.cy;
+    const n = Math.max(6, Math.min(26, Math.round(rope.L / 16)));
+    const pts = [];
+    for (let i = 0; i <= n; i++) {
+      const f = i / n, x = ax + (ox - ax) * f, y = ay + (oy - ay) * f;
+      pts.push({ x, y, px: x, py: y });
+    }
+    return { rope, pts, seg: rope.L / n * 1.0, color: rope.auto ? "#39ff9e" : ROPE_COLORS[chains.length % ROPE_COLORS.length], num: 0 };
+  }
+  function startLevel(i) {
+    cur = i;
+    const def = defOf(i);
+    world = makeWorld(def, isMirror(i));
+    chains = []; scraps = []; particles = []; floaters = []; trail = [];
+    world.ropes.forEach(r => chains.push(makeChain(r, world.orb.x, world.orb.y)));
+    chains.forEach((c, k) => c.num = k + 1);
+    acc = 0; failT = 0; starCombo = 0; winT = 0;
+    mode = "play";
+    hLevel.textContent = isMirror(i) ? "🪞" + (i - NL + 1) : String(i + 1);
+    sName.textContent = def.name + (isMirror(i) ? " (espejo)" : "");
+    sTip.textContent = def.tip;
+    [ovStart, ovLevels, ovWin, ovPause].forEach(o => o.classList.add("hidden"));
+    updateHud();
+  }
+  function updateHud() {
+    const g = world ? world.starsGot : 0;
+    hStars.textContent = "★".repeat(g) + "☆".repeat(3 - g);
+    hTime.textContent = world ? world.t.toFixed(1) : "0.0";
+  }
+
+  // ---------- hilos visuales (verlet) ----------
+  function simChain(c, endPin) {
+    const pts = c.pts, n = pts.length;
+    for (let i = 0; i < n; i++) {
+      const p = pts[i], vx = (p.x - p.px) * 0.985, vy = (p.y - p.py) * 0.985;
+      p.px = p.x; p.py = p.y; p.x += vx; p.y += vy + 900 * DT * DT;
+    }
+    for (let it = 0; it < 14; it++) {
+      if (c.pinA) { pts[0].x = c.pinA.cx; pts[0].y = c.pinA.cy; }
+      if (endPin) { pts[n - 1].x = endPin.x; pts[n - 1].y = endPin.y; }
+      for (let i = 0; i < n - 1; i++) {
+        const a = pts[i], b = pts[i + 1], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1e-6;
+        if (d <= c.seg) continue;
+        const k = (d - c.seg) / d * 0.5;
+        const aFix = (i === 0 && c.pinA), bFix = (i + 1 === n - 1 && endPin);
+        if (aFix && bFix) continue;
+        if (aFix) { b.x -= dx * k * 2; b.y -= dy * k * 2; }
+        else if (bFix) { a.x += dx * k * 2; a.y += dy * k * 2; }
+        else { a.x += dx * k; a.y += dy * k; b.x -= dx * k; b.y -= dy * k; }
+      }
+    }
+    if (c.pinA) { pts[0].x = c.pinA.cx; pts[0].y = c.pinA.cy; }
+    if (endPin) { pts[n - 1].x = endPin.x; pts[n - 1].y = endPin.y; }
+  }
+  function segX(ax, ay, bx, by, cx, cy, dx, dy) {
+    const d = (bx - ax) * (dy - cy) - (by - ay) * (dx - cx);
+    if (Math.abs(d) < 1e-9) return false;
+    const u = ((cx - ax) * (dy - cy) - (cy - ay) * (dx - cx)) / d, v = ((cx - ax) * (by - ay) - (cy - ay) * (bx - ax)) / d;
+    return u >= 0 && u <= 1 && v >= 0 && v <= 1;
+  }
+  function cutChain(c, k) {
+    if (!c.rope.alive) return;
+    cutRope(world, c.rope);
+    const pts = c.pts;
+    k = Math.max(0, Math.min(pts.length - 2, k));
+    const A = pts.slice(0, k + 1), B = pts.slice(k + 1);
+    if (A.length >= 2) scraps.push({ pts: A, pinA: c.rope.a, seg: c.seg, color: c.color, life: 99, endOrb: false });
+    if (B.length >= 2) scraps.push({ pts: B, pinA: null, seg: c.seg, color: c.color, life: 1.6, endOrb: true });
+    const mp = pts[k];
+    burst(mp.x, mp.y, c.color, 10, 160);
+    c.dead = true;
+  }
+  function trySwipe(ax, ay, bx, by) {
+    if (mode !== "play") return;
+    for (const c of chains) {
+      if (c.dead) continue;
+      const pts = c.pts;
+      for (let i = 0; i < pts.length - 1; i++) {
+        if (segX(ax, ay, bx, by, pts[i].x, pts[i].y, pts[i + 1].x, pts[i + 1].y)) { cutChain(c, i); break; }
+      }
+    }
+  }
+  function keyCut(n) {
+    const c = chains.find(c => c.num === n && !c.dead);
+    if (c) cutChain(c, Math.floor(c.pts.length / 2));
+  }
+
+  // ---------- partículas ----------
+  function burst(x, y, color, n, sp) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, v = sp * (0.3 + Math.random() * 0.7);
+      particles.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.5 + Math.random() * 0.4, max: 0.9, color, r: 1.5 + Math.random() * 2 });
+    }
+  }
+  function floatText(x, y, text, color) { floaters.push({ x, y, text, color, life: 1 }); }
+
+  // ---------- eventos del mundo ----------
+  function handleEvents() {
+    const ev = world.events; world.events = [];
+    for (const e of ev) {
+      if (e === "cut") sfx.cut();
+      else if (e === "star") {
+        sfx.star(); starCombo++;
+        const s = world.stars.filter(s => s.got && !s.fx)[0];
+        if (s) { s.fx = true; burst(s.cx, s.cy, "#ffd23b", 22, 220); floatText(s.cx, s.cy - 14, "★ +150", "#ffd23b"); }
+      } else if (e === "hook") {
+        sfx.hook();
+        const r = world.ropes[world.ropes.length - 1];
+        const c = makeChain(r, world.orb.x, world.orb.y);
+        c.num = chains.length + 1; chains.push(c);
+        burst(r.a.cx, r.a.cy, "#39ff9e", 12, 140);
+      } else if (e === "bubble") sfx.bubble();
+      else if (e === "pop") { sfx.pop(); burst(world.orb.x, world.orb.y, "#9fe8ff", 16, 180); }
+      else if (e === "bump") sfx.bump();
+      else if (e === "zap") { sfx.zap(); shake = 10; burst(world.orb.x, world.orb.y, "#ff4d5e", 30, 260); }
+      else if (e === "lost") sfx.lost();
+      else if (e === "win") { sfx.win(); burst(world.goal.cx, world.goal.cy, "#8a4bff", 30, 240); burst(world.goal.cx, world.goal.cy, "#27e8ff", 20, 180); }
+    }
+  }
+  function onWin() {
+    mode = "win"; winT = 0;
+    const g = world.starsGot, tt = world.t;
+    const tb = Math.max(0, Math.round(200 - 18 * tt));
+    const pts = 100 + 150 * g + tb + (g === 3 ? 150 : 0);
+    const prevS = prog.stars[cur], prevP = prog.scores[cur];
+    prog.stars[cur] = Math.max(prevS, g);
+    prog.scores[cur] = Math.max(prevP, pts);
+    save();
+    if (g === 3) sfx.perfect();
+    setTimeout(() => showWin(g, tt, tb, pts, prevP), 650);
+  }
+  function showWin(g, tt, tb, pts, prevP) {
+    if (mode !== "win") return;
+    const spans = $("winStars").children;
+    for (let i = 0; i < 3; i++) { spans[i].classList.remove("on"); if (i < g) setTimeout(() => { spans[i].classList.add("on"); beep(988 + i * 200, 0.08, "square", 0.04); }, 250 + i * 220); }
+    $("winPerfect").classList.toggle("hidden", g !== 3);
+    $("winTitle").textContent = g === 3 ? "¡IMPECABLE!" : g === 0 ? "¡ADENTRO… PELADO!" : "¡ADENTRO!";
+    $("winTally").innerHTML =
+      `Portal <b>+100</b> · Estrellas <b>+${150 * g}</b> · Rapidez (${tt.toFixed(1)} s) <b>+${tb}</b>${g === 3 ? " · Perfecto <b>+150</b>" : ""}<br>` +
+      `<span class="tot">${pts} pts</span>${pts > prevP && prevP > 0 ? " <b style='color:#39ff9e'>¡mejoraste!</b>" : ""}<br>` +
+      `Total: <b>${totalScore()}</b> pts · <b>${totalStars()}</b>/${TOTAL * 3} ★`;
+    $("btnNext").textContent = cur + 1 >= TOTAL ? "🏆 VER NIVELES" : (cur + 1 === NL ? "🪞 MODO ESPEJO ▶" : "SIGUIENTE ▶");
+    ovWin.classList.remove("hidden");
+  }
+
+  // ---------- menú de niveles ----------
+  function buildLevels() {
+    const mk = (i, el) => {
+      const b = document.createElement("button");
+      const lock = !unlocked(i);
+      b.className = "lvl" + (isMirror(i) ? " mir" : "") + (lock ? " lock" : "");
+      const n = isMirror(i) ? i - NL + 1 : i + 1;
+      b.innerHTML = lock ? `🔒<small>&nbsp;</small>` : `${n}<small>${"★".repeat(prog.stars[i])}${"☆".repeat(3 - prog.stars[i])}</small>`;
+      if (!lock) b.onclick = () => { ensureAudio(); sfx.click(); startLevel(i); };
+      el.appendChild(b);
+    };
+    const A = $("gridA"), B = $("gridB"); A.innerHTML = ""; B.innerHTML = "";
+    for (let i = 0; i < NL; i++) mk(i, A);
+    for (let i = NL; i < TOTAL; i++) mk(i, B);
+    $("lvTotals").innerHTML = `⭐ <b>${totalStars()}</b>/${TOTAL * 3} · Puntos <b>${totalScore()}</b>` + (done(NL - 1) ? "" : "<br>Terminá los 12 para abrir el modo espejo.");
+  }
+  function showLevels() {
+    mode = "menu"; buildLevels();
+    [ovStart, ovWin, ovPause].forEach(o => o.classList.add("hidden"));
+    ovLevels.classList.remove("hidden");
+  }
+  function firstOpen() { for (let i = 0; i < TOTAL; i++) if (!done(i)) return i; return 0; }
+
+  // ---------- input ----------
+  let pDown = false, pStart = null, pLast = null, pMoved = 0;
+  function cvPos(e) {
+    const r = cv.getBoundingClientRect();
+    return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H];
+  }
+  cv.addEventListener("pointerdown", e => {
+    ensureAudio();
+    if (mode !== "play") return;
+    pDown = true; pStart = pLast = cvPos(e); pMoved = 0;
+    trail = [{ x: pLast[0], y: pLast[1], t: 0 }];
+    try { cv.setPointerCapture(e.pointerId); } catch (er) {}
+    e.preventDefault();
+  });
+  cv.addEventListener("pointermove", e => {
+    if (!pDown) return;
+    const p = cvPos(e);
+    pMoved += Math.hypot(p[0] - pLast[0], p[1] - pLast[1]);
+    trySwipe(pLast[0], pLast[1], p[0], p[1]);
+    trail.push({ x: p[0], y: p[1], t: 0 });
+    pLast = p;
+    e.preventDefault();
+  });
+  const pUp = e => {
+    if (!pDown) return;
+    pDown = false;
+    if (pMoved < 12 && mode === "play") popBubble(world);
+  };
+  cv.addEventListener("pointerup", pUp);
+  cv.addEventListener("pointercancel", () => { pDown = false; });
+
+  function togglePause() {
+    if (mode === "play") { mode = "pause"; ovPause.classList.remove("hidden"); }
+    else if (mode === "pause") { mode = "play"; ovPause.classList.add("hidden"); last = performance.now(); }
+  }
+  function toggleMute() { muted = !muted; $("tMute").innerHTML = (muted ? "🔇 MUDO" : "🔊 SONIDO") + "<small>M</small>"; }
+  function restart() { if (mode === "play" || mode === "fail" || mode === "win" || mode === "pause") { attempts++; startLevel(cur); } }
+  function next() { if (cur + 1 >= TOTAL) showLevels(); else startLevel(cur + 1); }
+
+  $("btnStart").onclick = () => { ensureAudio(); sfx.click(); showLevels(); };
+  $("btnNext").onclick = () => { sfx.click(); next(); };
+  $("btnRetry").onclick = () => { sfx.click(); startLevel(cur); };
+  $("btnLevels").onclick = () => { sfx.click(); showLevels(); };
+  $("btnResume").onclick = togglePause;
+  $("tRestart").onclick = () => { ensureAudio(); restart(); };
+  $("tLevels").onclick = () => { ensureAudio(); showLevels(); };
+  $("tPause").onclick = togglePause;
+  $("tMute").onclick = toggleMute;
+
+  document.addEventListener("keydown", e => {
+    const k = e.key;
+    if (k === "m" || k === "M") { toggleMute(); return; }
+    if (k === "p" || k === "P" || k === "Escape") { togglePause(); return; }
+    ensureAudio();
+    if (mode === "play") {
+      if (k >= "1" && k <= "9") { keyCut(+k); e.preventDefault(); }
+      else if (k === " ") { popBubble(world); e.preventDefault(); }
+      else if (k === "r" || k === "R") restart();
+      else if (k === "l" || k === "L") showLevels();
+    } else if (mode === "win") {
+      if (k === "Enter" || k === " ") { e.preventDefault(); next(); }
+      else if (k === "r" || k === "R") startLevel(cur);
+      else if (k === "l" || k === "L") showLevels();
+    } else if (mode === "menu") {
+      if (k === "Enter" || k === " ") { e.preventDefault(); startLevel(firstOpen()); }
+    }
+  });
+
+  // ---------- loop ----------
+  function update(dt) {
+    if (mode === "play") {
+      acc += Math.min(dt, 0.05);
+      while (acc >= DT && world.state === "play") {
+        acc -= DT;
+        step(world);
+        for (const c of chains) if (!c.dead) { c.pinA = c.rope.a; simChain(c, world.orb); }
+        for (const s of scraps) simChain(s, s.endOrb && s.life > 0.4 ? world.orb : null);
+      }
+      handleEvents();
+      if (world.state === "win") onWin();
+      else if (world.state === "fail") { mode = "fail"; failT = 0; }
+      updateHud();
+    } else if (mode === "fail" || mode === "win") {
+      for (const s of scraps) simChain(s, null);
+      if (mode === "fail") { failT += dt; if (failT > 1.1) { attempts++; startLevel(cur); } }
+      else winT += dt;
+    }
+    for (const s of scraps) s.life -= dt;
+    scraps = scraps.filter(s => s.life > 0);
+    for (const p of particles) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 300 * dt; p.vx *= 0.98; p.life -= dt; }
+    particles = particles.filter(p => p.life > 0);
+    for (const f of floaters) { f.y -= 40 * dt; f.life -= dt; }
+    floaters = floaters.filter(f => f.life > 0);
+    for (const t of trail) t.t += dt;
+    trail = trail.filter(t => t.t < 0.22);
+    if (shake > 0) shake = Math.max(0, shake - 40 * dt);
+  }
+
+  // ---------- dibujo ----------
+  const BG = (() => {
+    const c = document.createElement("canvas"); c.width = W; c.height = H;
+    const g = c.getContext("2d");
+    const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, "#0a0f26"); gr.addColorStop(1, "#04060f");
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    g.strokeStyle = "rgba(138,75,255,0.07)"; g.lineWidth = 1;
+    for (let x = 0; x <= W; x += 30) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
+    for (let y = 0; y <= H; y += 30) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+    for (let i = 0; i < 70; i++) { g.fillStyle = `rgba(200,230,255,${0.1 + Math.random() * 0.35})`; g.fillRect(Math.random() * W, Math.random() * H, 1.3, 1.3); }
+    return c;
+  })();
+  function glow(color, b) { ctx.shadowColor = color; ctx.shadowBlur = b; }
+  function starPath(x, y, r, rot) {
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const a = rot + i * Math.PI / 5 - Math.PI / 2, rr = i % 2 ? r * 0.45 : r;
+      ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+    }
+    ctx.closePath();
+  }
+  function drawChain(c, alpha) {
+    const pts = c.pts;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    glow(c.color, 10);
+    ctx.strokeStyle = c.color; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.lineJoin = "round";
+    ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+    ctx.stroke();
+    ctx.shadowBlur = 0; ctx.strokeStyle = "rgba(255,255,255,0.55)"; ctx.lineWidth = 1; ctx.stroke();
+    ctx.restore();
+  }
+  function draw(now) {
+    const T = now / 1000;
+    ctx.save();
+    if (shake > 0) ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+    ctx.drawImage(BG, 0, 0, W, H);
+    if (!world) { ctx.restore(); return; }
+    const w = world;
+
+    // rieles
+    ctx.setLineDash([6, 8]); ctx.lineWidth = 2; ctx.strokeStyle = "rgba(127,166,200,0.35)";
+    for (const a of w.anchors.concat(w.autos)) if (a.mv) {
+      ctx.beginPath(); ctx.moveTo(a.x - a.mv[0], a.y - a.mv[1]); ctx.lineTo(a.x + a.mv[0], a.y + a.mv[1]); ctx.stroke();
+    }
+    if (w.goal.mv) { const g = w.goal; ctx.beginPath(); ctx.moveTo(g.x - g.mv[0], g.y - g.mv[1]); ctx.lineTo(g.x + g.mv[0], g.y + g.mv[1]); ctx.stroke(); }
+    ctx.setLineDash([]);
+
+    // portal
+    {
+      const g = w.goal, pulse = 1 + Math.sin(T * 4) * 0.06;
+      ctx.save(); ctx.translate(g.cx, g.cy);
+      const rg = ctx.createRadialGradient(0, 0, 4, 0, 0, 40);
+      rg.addColorStop(0, "rgba(138,75,255,0.55)"); rg.addColorStop(1, "rgba(138,75,255,0)");
+      ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(0, 0, 40, 0, Math.PI * 2); ctx.fill();
+      glow("#8a4bff", 18);
+      for (let i = 0; i < 3; i++) {
+        ctx.strokeStyle = i === 1 ? "#ff2bd6" : "#8a4bff"; ctx.lineWidth = 3 - i * 0.6;
+        ctx.beginPath(); ctx.arc(0, 0, (26 - i * 7) * pulse, T * (2 + i) * (i % 2 ? -1 : 1), T * (2 + i) * (i % 2 ? -1 : 1) + Math.PI * 1.4); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // paredes
+    ctx.save(); ctx.lineCap = "round"; glow("#27e8ff", 14);
+    for (const s of w.walls) {
+      ctx.strokeStyle = "#27e8ff"; ctx.lineWidth = WALL_T * 2;
+      ctx.beginPath(); ctx.moveTo(s.x1, s.y1); ctx.lineTo(s.x2, s.y2); ctx.stroke();
+      ctx.strokeStyle = "rgba(255,255,255,0.8)"; ctx.lineWidth = 2; ctx.stroke();
+    }
+    ctx.restore();
+
+    // pinchos
+    ctx.save(); glow("#ff4d5e", 12);
+    for (const s of w.spikes) {
+      const x = s.cx, y = s.cy;
+      ctx.fillStyle = "rgba(255,77,94,0.18)"; ctx.fillRect(x, y, s.w, s.h);
+      ctx.fillStyle = "#ff4d5e";
+      const horiz = s.w >= s.h, n = Math.max(2, Math.round((horiz ? s.w : s.h) / 14));
+      ctx.beginPath();
+      for (let i = 0; i < n; i++) {
+        if (horiz) { const sx = x + i * s.w / n, sw = s.w / n; ctx.moveTo(sx, y + s.h); ctx.lineTo(sx + sw / 2, y - 4); ctx.lineTo(sx + sw, y + s.h); }
+        else { const sy = y + i * s.h / n, sh = s.h / n; ctx.moveTo(x + s.w, sy); ctx.lineTo(x - 4, sy + sh / 2); ctx.lineTo(x + s.w, sy + sh); }
+      }
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // anclas automáticas
+    for (const a of w.autos) {
+      ctx.save();
+      if (!a.used) {
+        ctx.setLineDash([5, 7]); ctx.lineDashOffset = -T * 20;
+        ctx.strokeStyle = "rgba(57,255,158,0.55)"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(a.cx, a.cy, a.r, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = "rgba(57,255,158,0.05)"; ctx.fill();
+      }
+      glow("#39ff9e", 12); ctx.fillStyle = "#0b2a1d"; ctx.strokeStyle = "#39ff9e"; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(a.cx, a.cy, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+
+    // estrellas
+    for (const s of w.stars) {
+      if (s.got) continue;
+      const bob = Math.sin(T * 3 + s.x) * 2;
+      ctx.save(); glow("#ffd23b", 16);
+      ctx.fillStyle = "#ffd23b"; starPath(s.cx, s.cy + bob, 13, Math.sin(T * 1.5 + s.y) * 0.3); ctx.fill();
+      ctx.shadowBlur = 0; ctx.fillStyle = "rgba(255,255,255,0.7)"; starPath(s.cx, s.cy + bob - 1, 5, 0); ctx.fill();
+      ctx.restore();
+    }
+
+    // hilos
+    for (const s of scraps) drawChain(s, Math.min(1, s.life / 0.6));
+    for (const c of chains) if (!c.dead) drawChain(c, 1);
+
+    // anclas fijas
+    w.anchors.forEach((a, i) => {
+      ctx.save(); glow("#27e8ff", 12);
+      ctx.fillStyle = "#0b1730"; ctx.strokeStyle = "#e8f6ff"; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(a.cx, a.cy, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    });
+    // números de hilo (teclado)
+    ctx.save(); ctx.font = "bold 11px Segoe UI, system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    for (const c of chains) {
+      if (c.dead) continue;
+      const a = c.rope.a, ax = a.cx, ay = a.cy - 17;
+      ctx.fillStyle = "rgba(5,8,19,0.8)"; ctx.beginPath(); ctx.arc(ax, ay, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = c.color; ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.fillStyle = c.color; ctx.fillText(String(c.num), ax, ay + 0.5);
+    }
+    ctx.restore();
+
+    // burbujas libres
+    for (const b of w.bubbles) if (b.state === 0) drawBubble(b.x, b.y + Math.sin(T * 2 + b.x) * 3, b.r, T);
+
+    // orbe
+    if (!(mode === "win" && winT > 0.35)) {
+      const o = w.orb;
+      let sc = 1;
+      if (mode === "win") sc = Math.max(0, 1 - winT / 0.35);
+      if (mode === "fail" && w.why === "spike") sc = Math.max(0, 1 - failT * 3);
+      if (sc > 0) {
+        ctx.save(); ctx.translate(o.x, o.y); ctx.scale(sc, sc);
+        glow("#ff2bd6", 22);
+        const rg = ctx.createRadialGradient(-5, -6, 2, 0, 0, ORB_R);
+        rg.addColorStop(0, "#ffffff"); rg.addColorStop(0.35, "#ff8af0"); rg.addColorStop(1, "#c3149f");
+        ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(0, 0, ORB_R, 0, Math.PI * 2); ctx.fill();
+        ctx.shadowBlur = 0;
+        // ojitos que miran al portal
+        const gx = w.goal.cx - o.x, gy = w.goal.cy - o.y, gl = Math.hypot(gx, gy) || 1, lx = gx / gl * 2.2, ly = gy / gl * 2.2;
+        const blink = (Math.sin(T * 1.3) > 0.985) ? 0.2 : 1;
+        for (const ex of [-5, 5]) {
+          ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.ellipse(ex, -2, 4, 4.6 * blink, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#1a0630"; ctx.beginPath(); ctx.arc(ex + lx, -2 + ly * blink, 2, 0, Math.PI * 2); ctx.fill();
+        }
+        if (mode === "fail") { ctx.strokeStyle = "#1a0630"; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(0, 8, 3.5, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke(); }
+        else { ctx.strokeStyle = "#1a0630"; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(0, 4, 3.5, 0.2 * Math.PI, 0.8 * Math.PI); ctx.stroke(); }
+        ctx.restore();
+      }
+      const hb = w.bubbles.find(b => b.state === 1);
+      if (hb) drawBubble(o.x, o.y, hb.r, T);
+    }
+
+    // partículas
+    ctx.save();
+    for (const p of particles) { ctx.globalAlpha = Math.max(0, p.life / p.max); ctx.fillStyle = p.color; ctx.fillRect(p.x - p.r / 2, p.y - p.r / 2, p.r, p.r); }
+    ctx.restore();
+    // textos
+    ctx.save(); ctx.font = "bold 15px Segoe UI, system-ui, sans-serif"; ctx.textAlign = "center";
+    for (const f of floaters) { ctx.globalAlpha = Math.max(0, f.life); ctx.fillStyle = f.color; glow(f.color, 8); ctx.fillText(f.text, f.x, f.y); }
+    ctx.restore();
+    // estela del dedo
+    if (trail.length > 1) {
+      ctx.save(); ctx.lineCap = "round"; ctx.lineJoin = "round"; glow("#ffffff", 10);
+      for (let i = 1; i < trail.length; i++) {
+        const a = trail[i - 1], b = trail[i], al = 1 - b.t / 0.22;
+        ctx.strokeStyle = `rgba(255,255,255,${al})`; ctx.lineWidth = 1 + 4 * al;
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      }
+      ctx.restore();
+    }
+    // aviso de falla
+    if (mode === "fail") {
+      ctx.save(); ctx.textAlign = "center"; ctx.font = "900 30px Segoe UI, system-ui, sans-serif";
+      ctx.globalAlpha = Math.min(1, failT * 4);
+      glow("#ff4d5e", 16); ctx.fillStyle = "#ff4d5e";
+      ctx.fillText(w.why === "spike" ? "¡PINCHADO!" : "¡SE ESCAPÓ!", W / 2, H / 2 - 10);
+      ctx.shadowBlur = 0; ctx.font = "600 14px Segoe UI, system-ui, sans-serif"; ctx.fillStyle = "#7fa6c8";
+      ctx.fillText("Probá de nuevo…", W / 2, H / 2 + 18);
+      ctx.restore();
+    }
+    // número de nivel al arrancar
+    if (mode === "play" && w.t < 1.4) {
+      ctx.save(); ctx.textAlign = "center"; ctx.globalAlpha = Math.min(1, (1.4 - w.t) * 2);
+      ctx.font = "900 13px Segoe UI, system-ui, sans-serif"; ctx.fillStyle = "#7fa6c8";
+      ctx.fillText(isMirror(cur) ? `ESPEJO ${cur - NL + 1}` : `NIVEL ${cur + 1}`, W / 2, H - 46);
+      ctx.font = "900 22px Segoe UI, system-ui, sans-serif"; ctx.fillStyle = "#e8f6ff"; glow("#27e8ff", 10);
+      ctx.fillText(defOf(cur).name.toUpperCase(), W / 2, H - 22);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+  function drawBubble(x, y, r, T) {
+    ctx.save();
+    const rg = ctx.createRadialGradient(x - r * 0.3, y - r * 0.35, 2, x, y, r);
+    rg.addColorStop(0, "rgba(255,255,255,0.35)"); rg.addColorStop(0.7, "rgba(39,232,255,0.08)"); rg.addColorStop(1, "rgba(39,232,255,0.3)");
+    ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    glow("#27e8ff", 10); ctx.strokeStyle = "rgba(160,240,255,0.75)"; ctx.lineWidth = 1.6; ctx.stroke();
+    ctx.shadowBlur = 0; ctx.strokeStyle = "rgba(255,255,255,0.8)"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(x, y, r * 0.72, Math.PI * 1.1, Math.PI * 1.45); ctx.stroke();
+    ctx.restore();
+  }
+
+  function frame(now) {
+    const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
+    last = now;
+    if (mode !== "pause") update(dt);
+    draw(now);
+    requestAnimationFrame(frame);
+  }
+  // vista de fondo: el primer nivel colgando detrás del menú
+  world = makeWorld(LEVELS[0], false);
+  world.ropes.forEach(r => chains.push(makeChain(r, world.orb.x, world.orb.y)));
+  chains.forEach((c, k) => { c.num = k + 1; c.pinA = c.rope.a; });
+  for (let i = 0; i < 60; i++) chains.forEach(c => simChain(c, world.orb));
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

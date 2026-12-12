@@ -33,6 +33,8 @@ const SCALE = 1.5;
     []                      -> no clickear nada: se captura la portada
 */
 const OVERRIDES = {
+  // Entramos al nivel 1 desde el menú de niveles; el toque en el medio del canvas (no corta nada) hace que Playwright scrollee hasta el orbe colgando, las estrellas y el portal.
+  "hilos-neon": { steps: ["#btnStart", "#gridA .lvl", { canvas: [0.5, 0.6] }], wait: 1200 },
   // Toque corto en el medio del canvas (no corta nada: hace falta deslizar 30 px) para que Playwright scrollee hasta la figura.
   "mitad-neon": { steps: ["#btnStart", { canvas: [0.5, 0.45] }], wait: 1200 },
   // Toque en el tablero (no hace nada en el juego) para que Playwright scrollee hasta el medio y la miniatura muestre el tablero con escombros y la bandeja de piezas.

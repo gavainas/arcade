@@ -1061,6 +1061,13 @@
       desc: "Una figura de luz y un solo tajo recto: partila justo por la mitad, sacale el 30% exacto o dividila en tercios con dos cortes. Errá por menos de 1 punto para un PERFECTO (racha hasta x5); más de 10 de error o quedarte sin tiempo te cuesta una vida. Con los niveles aparecen estrellas, lunas y corazones que giran y se mueven, y las figuras ★ doradas pagan doble y devuelven vidas. Récord guardado.",
       controles: "Deslizá en línea recta sobre la figura y soltá para cortar (la línea sigue de largo). Teclado: ← → giran la línea, ↑ ↓ la corren (Shift = fino), espacio/Enter corta, P pausa, M silencia",
       fecha: "2026-12-11", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
+    },
+    {
+      id: "hilos-neon", titulo: "Hilos Neón", archivo: "hilos-neon.html",
+      emoji: "🧵", categoria: "puzzle", tags: ["hilos", "cortar", "física", "péndulo", "burbujas", "estrellas", "niveles", "un jugador"],
+      desc: "Un orbe de luz cuelga de hilos: deslizá para cortarlos y dejalo hamacarse, volar y caer en el portal juntando las 3 estrellas. Anclas que enganchan hilos nuevos, burbujas que lo hacen flotar, paredes de luz para rebotar, pinchos y anclas sobre rieles. 12 niveles + 12 en modo espejo, PERFECTO con 3 ★ y progreso guardado.",
+      controles: "Deslizá el dedo o el mouse por encima de un hilo para cortarlo; tocá para reventar la burbuja. Teclado: 1-9 cortan el hilo con ese número, espacio revienta la burbuja, R reinicia, Enter sigue, L niveles, P pausa, M silencia",
+      fecha: "2026-12-12", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
     }
   ];
 
