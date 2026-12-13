@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>TANGRAM NEÓN · NEON ARCADE</title>
+<style>
+  :root{--bg:#070a16;--cyan:#27e8ff;--pink:#ff2bd6;--purple:#8a4bff;--gold:#ffd23b;--green:#39ff9e;--red:#ff4d5e;--ink:#e8f6ff;--muted:#7fa6c8;}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  body{background:radial-gradient(120% 70% at 50% -10%,#16204a 0%,var(--bg) 55%,#03040a 100%) fixed;color:var(--ink);
+    font-family:"Segoe UI",system-ui,sans-serif;min-height:100vh;padding:20px 14px 40px;display:flex;flex-direction:column;align-items:center;}
+  .stage{position:relative;width:100%;max-width:480px;}
+  .back{display:inline-block;color:var(--muted);text-decoration:none;font-size:13px;margin-bottom:10px;letter-spacing:.5px;}
+  .back:hover{color:var(--cyan);}
+  header{text-align:center;margin-bottom:10px;}
+  .logo{font-size:clamp(26px,7vw,40px);font-weight:900;letter-spacing:2px;line-height:1;
+    background:linear-gradient(90deg,var(--cyan),var(--pink),var(--purple),var(--gold),var(--cyan));background-size:300% auto;
+    -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite;}
+  @keyframes shine{to{background-position:300% center;}}
+  .sub{margin-top:6px;color:var(--cyan);font-weight:600;letter-spacing:5px;font-size:12px;}
+  .hud{display:flex;gap:8px;margin:4px 0 8px;font-size:11px;letter-spacing:1px;color:var(--muted);}
+  .hud .box{flex:1;text-align:center;background:linear-gradient(180deg,rgba(20,28,58,.7),rgba(10,14,30,.7));border:1px solid rgba(138,75,255,.25);border-radius:12px;padding:7px 4px;}
+  .hud .box b{display:block;font-size:18px;font-weight:900;color:var(--cyan);margin-top:2px;white-space:nowrap;}
+  .hud .box.p b{color:var(--pink);} .hud .box.g b{color:var(--gold);} .hud .box.v b{color:var(--purple);}
+  .status{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin:0 4px 8px;letter-spacing:.5px;gap:8px;}
+  .status b{color:var(--ink);} .status .streak b{color:var(--pink);}
+  .wrap{position:relative;border-radius:18px;overflow:hidden;border:1px solid rgba(138,75,255,.35);box-shadow:0 14px 40px rgba(0,0,0,.5);touch-action:none;user-select:none;-webkit-user-select:none;}
+  canvas{display:block;width:100%;height:auto;background:#050813;touch-action:none;}
+  .tools{display:flex;gap:8px;margin-top:10px;}
+  .tool{flex:1;cursor:pointer;border:1px solid rgba(39,232,255,.35);border-radius:12px;padding:10px 4px;font-size:13px;font-weight:800;letter-spacing:.5px;
+    color:var(--ink);background:linear-gradient(180deg,rgba(20,28,58,.85),rgba(10,14,30,.85));font-family:inherit;}
+  .tool:disabled{opacity:.35;cursor:default;}
+  .tool:not(:disabled):hover{border-color:var(--cyan);box-shadow:0 0 14px rgba(39,232,255,.25);}
+  .tool small{display:block;font-size:10px;color:var(--muted);font-weight:600;margin-top:2px;letter-spacing:1px;}
+  .hint{margin-top:10px;text-align:center;font-size:12px;color:var(--muted);line-height:1.5;}
+  .overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px;
+    background:rgba(5,7,15,.93);backdrop-filter:blur(3px);gap:11px;z-index:5;overflow-y:auto;}
+  .overlay.hidden{display:none;}
+  .overlay.soft{background:rgba(5,7,15,.72);}
+  .overlay h2{font-size:clamp(22px,6vw,30px);font-weight:900;letter-spacing:1px;background:linear-gradient(90deg,var(--cyan),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .overlay p{font-size:13.5px;color:var(--muted);line-height:1.5;max-width:400px;}
+  .overlay .big{font-size:48px;}
+  .btn{cursor:pointer;border:none;border-radius:999px;padding:12px 28px;font-size:15px;font-weight:800;letter-spacing:1px;color:#031018;font-family:inherit;
+    background:linear-gradient(90deg,var(--cyan),var(--pink));box-shadow:0 8px 24px rgba(255,43,214,.3);}
+  .btn:hover{transform:translateY(-2px);}
+  .btn.alt{background:linear-gradient(90deg,var(--gold),#ff9838);box-shadow:0 8px 24px rgba(255,210,59,.25);}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid rgba(39,232,255,.45);box-shadow:none;}
+  .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;}
+  .grid{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;width:100%;max-width:380px;}
+  .lvl{cursor:pointer;border:1px solid rgba(39,232,255,.35);border-radius:10px;padding:7px 0 5px;background:rgba(20,28,58,.8);color:var(--ink);font-family:inherit;font-weight:900;font-size:15px;}
+  .lvl small{display:block;font-size:9px;letter-spacing:1px;color:var(--gold);font-weight:700;margin-top:2px;min-height:11px;}
+  .lvl.named{border-color:rgba(255,43,214,.5);}
+  .lvl:disabled{opacity:.3;cursor:default;}
+  .lvl:not(:disabled):hover{border-color:var(--cyan);box-shadow:0 0 12px rgba(39,232,255,.3);}
+  .stars{font-size:34px;letter-spacing:6px;color:var(--gold);text-shadow:0 0 18px rgba(255,210,59,.6);}
+  .stars .off{color:#2a3352;text-shadow:none;}
+</style>
+</head>
+<body>
+<div class="stage">
+  <a class="back" href="index.html">← Volver al arcade</a>
+  <header><div class="logo">TANGRAM NEÓN</div><div class="sub">7 PIEZAS · 1 SILUETA</div></header>
+  <div class="hud">
+    <div class="box"><span id="l1">FIGURA</span><b id="h1">1</b></div>
+    <div class="box p"><span id="l2">TIEMPO</span><b id="h2">0:00</b></div>
+    <div class="box v"><span id="l3">ESTRELLAS</span><b id="h3">0</b></div>
+    <div class="box g"><span id="l4">RÉCORD</span><b id="h4">0</b></div>
+  </div>
+  <div class="status">
+    <span id="sName">🔺 <b>—</b></span>
+    <span>🧩 Cubierto <b id="sCov">0%</b></span>
+    <span class="streak" id="sExtra">💡 Pistas <b>0</b></span>
+  </div>
+  <div class="wrap" id="wrap">
+    <canvas id="cv" width="960" height="1110"></canvas>
+    <div class="overlay" id="ovStart">
+      <div class="big">🔺</div><h2>TANGRAM NEÓN</h2>
+      <p>Tenés las <b>7 piezas</b> del tangram: dos triángulos grandes, uno mediano, dos chicos, un cuadrado y un paralelogramo.<br>
+      <b>Arrastralas</b> sobre la silueta de luz hasta llenarla entera, sin pisarse y sin que nada quede afuera. <b>Tocá</b> una pieza para girarla y usá <b>ESPEJAR</b> para dar vuelta el paralelogramo.<br>
+      Una pieza se pone <b style="color:#39ff9e">verde</b> cuando está toda adentro de la silueta. Resolvé rápido y sin pistas para las <b style="color:#ffd23b">3 ★</b>.</p>
+      <div class="row">
+        <button class="btn" id="btnStart">FIGURAS</button>
+        <button class="btn alt" id="btnRush">⏱ DESAFÍO</button>
+      </div>
+      <p style="font-size:12px">En el <b style="color:#ffd23b">DESAFÍO</b> tenés 2 minutos y siluetas al azar: cada figura resuelta suma tiempo, y armarla en menos de 30 s arma <b style="color:#ff2bd6">racha</b> hasta x5.</p>
+    </div>
+    <div class="overlay hidden" id="ovLevels">
+      <h2>ELEGÍ UNA FIGURA</h2>
+      <p id="lvInfo" style="font-size:12.5px"></p>
+      <div class="grid" id="grid"></div>
+      <div class="row"><button class="btn ghost" id="btnBack">← VOLVER</button></div>
+    </div>
+    <div class="overlay soft hidden" id="ovWin">
+      <div class="big" id="winIcon">🎉</div><h2 id="winTitle">¡ARMADA!</h2>
+      <div class="stars" id="winStars"></div>
+      <p id="winText"></p>
+      <div class="row">
+        <button class="btn ghost" id="btnList">FIGURAS</button>
+        <button class="btn" id="btnNext">SIGUIENTE ▶</button>
+      </div>
+    </div>
+    <div class="overlay hidden" id="ovEnd">
+      <div class="big">⏱</div><h2>¡SE ACABÓ EL TIEMPO!</h2>
+      <p id="endText"></p>
+      <div class="row">
+        <button class="btn ghost" id="btnHome">MENÚ</button>
+        <button class="btn alt" id="btnAgain">OTRA VEZ</button>
+      </div>
+    </div>
+    <div class="overlay hidden" id="ovPause">
+      <div class="big">⏸️</div><h2>PAUSA</h2>
+      <p>La silueta te espera (el reloj también está parado).</p>
+      <div class="row">
+        <button class="btn ghost" id="btnQuit">MENÚ</button>
+        <button class="btn" id="btnResume">SEGUIR</button>
+      </div>
+    </div>
+  </div>
+  <div class="tools">
+    <button class="tool" id="tRot">⟳ GIRAR<small>R · tocar</small></button>
+    <button class="tool" id="tFlip">⇋ ESPEJAR<small>F</small></button>
+    <button class="tool" id="tHint">💡 PISTA<small>H</small></button>
+    <button class="tool" id="tSkip">↺ ORDENAR<small>X</small></button>
+    <button class="tool" id="tPause">⏸<small>P · M</small></button>
+  </div>
+  <div class="hint">Táctil / mouse: <b>arrastrá</b> las piezas a la silueta; <b>tocá</b> una para girarla 90°. Las piezas se acomodan solas a la grilla.<br>
+  Teclado: <b>1-7</b> / Tab eligen pieza, <b>flechas</b> / WASD la mueven, <b>R</b> gira (Q al revés), <b>F</b> espeja, <b>H</b> pista, <b>X</b> ordena la bandeja (en el desafío: saltar), <b>P</b> pausa, <b>M</b> silencia.</div>
+</div>
+<script>
+(() => {
+  "use strict";
+  const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+  const W = 480, H = 555;
+  ctx.scale(cv.width / W, cv.height / H);
+  const $ = id => document.getElementById(id);
+  const PROG_KEY = "tangram-neon-progreso", RUSH_KEY = "tangram-neon-best";
+
+  // ---------- mundo: grilla en unidades ----------
+  const WU = 14, HU = 16.2, U = W / WU;          // U px por unidad
+  const BOARD_H = 9.6;                            // zona de la silueta (en unidades)
+  const TRAY_Y = 10;                              // las piezas arrancan abajo de esto
+
+  // ---------- audio ----------
+  let actx = null, muted = false;
+  function ensureAudio() {
+    if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { actx = null; } }
+    if (actx && actx.state === "suspended") actx.resume();
+  }
+  function beep(f, d = 0.08, type = "square", v = 0.05, slide = 0, delay = 0) {
+    if (!actx || muted) return;
+    try {
+      const t = actx.currentTime + delay, o = actx.createOscillator(), g = actx.createGain();
+      o.type = type; o.frequency.setValueAtTime(f, t);
+      if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f + slide), t + d);
+      g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + d + 0.02);
+    } catch (e) {}
+  }
+  const sfx = {
+    pick: () => beep(620, 0.04, "triangle", 0.035),
+    drop: () => { beep(300, 0.06, "triangle", 0.05, -50); beep(150, 0.05, "sine", 0.04, 0, 0.02); },
+    fit: () => { beep(660, 0.06, "triangle", 0.045); beep(990, 0.08, "triangle", 0.04, 0, 0.05); },
+    rot: () => beep(720, 0.06, "sine", 0.04, 260),
+    flip: () => beep(520, 0.08, "sine", 0.04, -200),
+    hint: () => [660, 880].forEach((f, i) => beep(f, 0.1, "sine", 0.04, 0, i * 0.08)),
+    win: () => [523, 659, 784, 1047, 1319].forEach((f, i) => beep(f, 0.16, "square", 0.045, 0, i * 0.08)),
+    star: i => beep(1047 * Math.pow(1.26, i), 0.14, "triangle", 0.05),
+    tick: () => beep(1200, 0.03, "square", 0.02),
+    skip: () => beep(200, 0.14, "sawtooth", 0.04, -80),
+    over: () => [440, 330, 247, 165].forEach((f, i) => beep(f, 0.25, "sawtooth", 0.05, 0, i * 0.16))
+  };
+
+  // ---------- geometría del tangram ----------
+  // Grilla entera: el triángulo chico tiene hipotenusa 2, el cuadrado clásico es de 4×4.
+  // Todas las piezas, giradas de a 90°, tienen vértices enteros, así que basta con
+  // encajarlas a la grilla. Cada celda se parte en 4 "cuartos" (por sus diagonales) y
+  // cada pieza es una unión exacta de cuartos: así se compara la silueta sin errores.
+  const BASE = {
+    L: [[0, 0], [4, 0], [2, 2]],
+    M: [[0, 0], [2, 0], [0, 2]],
+    S: [[0, 0], [2, 0], [1, 1]],
+    Q: [[1, 0], [2, 1], [1, 2], [0, 1]],
+    P: [[0, 0], [2, 0], [3, 1], [1, 1]]
+  };
+  const SET = ["L", "L", "M", "S", "S", "Q", "P"];
+  const PCOL = { L0: "#27e8ff", L1: "#ff2bd6", M: "#8a4bff", S0: "#39ff9e", S1: "#ff9838", Q: "#ffd23b", P: "#4b7bff" };
+  const QS = [[.5, .2], [.8, .5], [.5, .8], [.2, .5]];
+  const key = (x, y, d) => (x + 64) * 512 + (y + 64) * 4 + d;
+  const unkey = k => [Math.floor(k / 512) - 64, Math.floor((k % 512) / 4) - 64, k % 4];
+
+  function norm(pts) {
+    const mx = Math.min(...pts.map(p => p[0])), my = Math.min(...pts.map(p => p[1]));
+    return pts.map(([x, y]) => [x - mx, y - my]);
+  }
+  function inPoly(px, py, poly) {
+    let c = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const [xi, yi] = poly[i], [xj, yj] = poly[j];
+      if (((yi > py) !== (yj > py)) && (px < (xj - xi) * (py - yi) / (yj - yi) + xi)) c = !c;
+    }
+    return c;
+  }
+  function quartersOf(poly) {
+    const xs = poly.map(p => p[0]), ys = poly.map(p => p[1]), out = [];
+    for (let cy = Math.floor(Math.min(...ys)); cy < Math.ceil(Math.max(...ys)); cy++)
+      for (let cx = Math.floor(Math.min(...xs)); cx < Math.ceil(Math.max(...xs)); cx++)
+        for (let d = 0; d < 4; d++) if (inPoly(cx + QS[d][0], cy + QS[d][1], poly)) out.push([cx, cy, d]);
+    return out;
+  }
+  const OCACHE = {};
+  function orient(t, rot, flip) {
+    const id = t + rot + flip;
+    if (OCACHE[id]) return OCACHE[id];
+    let p = BASE[t].map(a => a.slice());
+    if (flip) p = p.map(([x, y]) => [-x, y]).reverse();
+    for (let i = 0; i < rot; i++) p = p.map(([x, y]) => [-y, x]);
+    p = norm(p);
+    const o = { p, q: quartersOf(p), w: Math.max(...p.map(a => a[0])), h: Math.max(...p.map(a => a[1])) };
+    return (OCACHE[id] = o);
+  }
+  // Orientaciones distintas de cada tipo (para el generador y el solucionador)
+  const ORS = {};
+  for (const t of Object.keys(BASE)) {
+    const seen = new Set(); ORS[t] = [];
+    for (let f = 0; f < 2; f++) for (let r = 0; r < 4; r++) {
+      const o = orient(t, r, f), s = JSON.stringify(o.p.slice().sort());
+      if (!seen.has(s)) { seen.add(s); ORS[t].push({ r, f, ...o }); }
+    }
+  }
+  function nbrs(x, y, d) {
+    const o = [[x, y - 1, 2], [x + 1, y, 3], [x, y + 1, 0], [x - 1, y, 1]][d];
+    return [o, [x, y, (d + 1) % 4], [x, y, (d + 3) % 4]];
+  }
+
+  // Solucionador exacto (cubrir la silueta con las 7 piezas): se usa para las figuras clásicas.
+  function solvePoly(poly) {
+    const tq = quartersOf(poly);
+    if (tq.length !== 64) return null;
+    const target = new Set(tq.map(a => key(...a))), order = [...target].sort((a, b) => a - b);
+    const cov = new Set(), counts = { L: 2, M: 1, S: 2, Q: 1, P: 1 }, sol = [];
+    function rec() {
+      let first = null;
+      for (const k of order) if (!cov.has(k)) { first = k; break; }
+      if (first === null) return true;
+      const [fx, fy, fd] = unkey(first);
+      for (const t in counts) {
+        if (!counts[t]) continue;
+        for (const o of ORS[t]) for (const [qx, qy, qd] of o.q) {
+          if (qd !== fd) continue;
+          const dx = fx - qx, dy = fy - qy, ks = o.q.map(([x, y, d]) => key(x + dx, y + dy, d));
+          if (ks.some(k => !target.has(k) || cov.has(k))) continue;
+          ks.forEach(k => cov.add(k)); counts[t]--; sol.push({ t, r: o.r, f: o.f, x: dx, y: dy });
+          if (rec()) return true;
+          sol.pop(); counts[t]++; ks.forEach(k => cov.delete(k));
+        }
+      }
+      return false;
+    }
+    return rec() ? sol : null;
+  }
+
+  // Generador de siluetas: se apoyan las piezas una contra otra (compartiendo lados),
+  // sin agujeros. Como sale de una solución, siempre tiene solución.
+  function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function generate(seed, maxW = 10, maxH = 7) {
+    const R = mulberry(seed);
+    for (let tries = 0; tries < 300; tries++) {
+      const order = SET.slice();
+      for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+      const occ = new Set(), sol = []; let ok = true, bx0 = 0, by0 = 0, bx1 = 0, by1 = 0;
+      for (let i = 0; i < order.length; i++) {
+        const t = order[i], ors = ORS[t];
+        if (i === 0) {
+          const o = ors[Math.floor(R() * ors.length)];
+          o.q.forEach(([x, y, d]) => occ.add(key(x, y, d)));
+          sol.push({ t, r: o.r, f: o.f, x: 0, y: 0 }); bx1 = o.w; by1 = o.h; continue;
+        }
+        const cands = [];
+        for (const o of ors) {
+          for (let y = by0 - o.h; y <= by1; y++) for (let x = bx0 - o.w; x <= bx1; x++) {
+            if (Math.max(bx1, x + o.w) - Math.min(bx0, x) > maxW || Math.max(by1, y + o.h) - Math.min(by0, y) > maxH) continue;
+            let bad = false, c = 0;
+            for (const [a, b, d] of o.q) if (occ.has(key(a + x, b + y, d))) { bad = true; break; }
+            if (bad) continue;
+            for (const [a, b, d] of o.q) for (const n of nbrs(a + x, b + y, d)) if (occ.has(key(...n))) c++;
+            if (c >= 2) cands.push({ o, x, y, c });
+          }
+        }
+        if (!cands.length) { ok = false; break; }
+        let tot = 0; cands.forEach(cd => { cd.wt = Math.pow(cd.c, 2.2); tot += cd.wt; });
+        let r = R() * tot, pick = cands[0];
+        for (const cd of cands) { r -= cd.wt; if (r <= 0) { pick = cd; break; } }
+        pick.o.q.forEach(([a, b, d]) => occ.add(key(a + pick.x, b + pick.y, d)));
+        sol.push({ t, r: pick.o.r, f: pick.o.f, x: pick.x, y: pick.y });
+        bx0 = Math.min(bx0, pick.x); by0 = Math.min(by0, pick.y); bx1 = Math.max(bx1, pick.x + pick.o.w); by1 = Math.max(by1, pick.y + pick.o.h);
+      }
+      if (!ok) continue;
+      // sin agujeros: desde afuera se tiene que llegar a todo lo vacío
+      const seen = new Set([key(bx0 - 1, by0 - 1, 0)]), st = [[bx0 - 1, by0 - 1, 0]];
+      while (st.length) {
+        const [x, y, d] = st.pop();
+        for (const n of nbrs(x, y, d)) {
+          if (n[0] < bx0 - 1 || n[1] < by0 - 1 || n[0] > bx1 || n[1] > by1) continue;
+          const k = key(...n); if (seen.has(k) || occ.has(k)) continue;
+          seen.add(k); st.push(n);
+        }
+      }
+      if (seen.size + occ.size !== (bx1 - bx0 + 2) * (by1 - by0 + 2) * 4) continue;
+      sol.forEach(s => { s.x -= bx0; s.y -= by0; });
+      return sol;
+    }
+    return null;
+  }
+
+  // ---------- figuras ----------
+  // Clásicas (verificadas con el solucionador) + siluetas generadas con semilla fija.
+  const CLASSIC = {
+    triangulo: { n: "Triángulo", e: "🔺", poly: [[0, 4], [8, 4], [4, 0]] },
+    hexagono: { n: "Hexágono", e: "⬡", poly: [[2, 0], [4, 0], [6, 2], [4, 4], [2, 4], [0, 2]] },
+    corona: { n: "Corona", e: "👑", poly: [[0, 0], [2, 2], [4, 2], [6, 0], [6, 4], [0, 4]] },
+    barco: { n: "Barco", e: "⛵", poly: [[0, 4], [2, 4], [4, 2], [6, 4], [8, 4], [6, 6], [2, 6]] },
+    cuna: { n: "Cuña", e: "📐", poly: [[0, 0], [2, 0], [6, 4], [0, 4]] },
+    corazon: { n: "Corazón", e: "💜", poly: [[0, 2], [2, 0], [3, 1], [4, 0], [6, 2], [3, 5]] },
+    ola: { n: "Ola", e: "🌊", poly: [[0, 2], [2, 0], [4, 2], [6, 0], [8, 2], [6, 4], [4, 2], [2, 4]] },
+    gorro: { n: "Gorro de bruja", e: "🧙", poly: [[3, 0], [6, 3], [7, 4], [-1, 4], [0, 3]] },
+    rampa: { n: "Rampa", e: "▱", poly: [[0, 4], [4, 4], [8, 0], [4, 0]] },
+    ladrillo: { n: "Ladrillo", e: "🧱", poly: [[0, 2], [2, 0], [6, 4], [4, 6]] },
+    cuadrado: { n: "Cuadrado", e: "⬛", poly: [[0, 0], [4, 0], [4, 4], [0, 4]] }
+  };
+  const LEVELS = [
+    { c: "triangulo", guide: true }, { c: "hexagono", guide: true }, { g: 11 }, { c: "corona" }, { g: 23 }, { c: "barco" },
+    { g: 5 }, { c: "cuna" }, { g: 38 }, { c: "corazon" }, { g: 17 }, { c: "ola" },
+    { g: 42 }, { c: "gorro" }, { g: 29 }, { c: "rampa" }, { g: 64 }, { c: "ladrillo" },
+    { g: 77 }, { g: 91 }, { g: 103 }, { g: 128 }, { g: 151 }, { c: "cuadrado" }
+  ];
+  const figCache = {};
+  function figure(i) {
+    if (figCache[i]) return figCache[i];
+    const L = LEVELS[i]; let sol, name, emoji;
+    if (L.c) { const C = CLASSIC[L.c]; sol = solvePoly(C.poly); name = C.n; emoji = C.e; }
+    else { sol = generate(L.g * 7919 + 13); name = "Silueta " + (i + 1); emoji = "✨"; }
+    return (figCache[i] = { sol, name, emoji, guide: !!L.guide, named: !!L.c });
+  }
+
+  // ---------- progreso ----------
+  let prog = { stars: {}, score: {} }, rushBest = 0;
+  try { const p = JSON.parse(localStorage.getItem(PROG_KEY)); if (p && p.stars) prog = { stars: p.stars || {}, score: p.score || {} }; } catch (e) {}
+  try { rushBest = parseInt(localStorage.getItem(RUSH_KEY)) || 0; } catch (e) {}
+  function saveProg() { try { localStorage.setItem(PROG_KEY, JSON.stringify(prog)); } catch (e) {} }
+  const totalStars = () => Object.values(prog.stars).reduce((a, b) => a + b, 0);
+  const totalScore = () => Object.values(prog.score).reduce((a, b) => a + b, 0);
+  const unlocked = i => i === 0 || (prog.stars[i - 1] || 0) > 0 || (prog.stars[i] || 0) > 0;
+
+  // ---------- estado ----------
+  let mode = "menu", state = "menu";   // mode: "camp" | "rush"; state: menu | play | won | pause | over
+  let levelIdx = 0, fig = null, pieces = [], sil = null, silSet = null, sel = -1, drag = null;
+  let elapsed = 0, hints = 0, hintGhost = null, lastCov = 0, wonT = 0;
+  let rushTime = 0, rushScore = 0, rushCount = 0, rushStreak = 0, rushSeed = 0;
+  let parts = [], floats = [], t0 = performance.now(), solvedFx = 0;
+
+  function makeSil(sol) {
+    const set = new Set(), polys = [];
+    for (const s of sol) {
+      const o = orient(s.t, s.r, s.f);
+      o.q.forEach(([x, y, d]) => set.add(key(x + s.x, y + s.y, d)));
+      polys.push(o.p.map(([x, y]) => [x + s.x, y + s.y]));
+    }
+    let w = 0, h = 0; polys.forEach(p => p.forEach(([x, y]) => { w = Math.max(w, x); h = Math.max(h, y); }));
+    const ox = Math.floor((WU - w) / 2), oy = Math.max(0, Math.floor((BOARD_H - h) / 2));
+    // desplazar a su lugar en el tablero
+    const shifted = new Set();
+    for (const k of set) { const [x, y, d] = unkey(k); shifted.add(key(x + ox, y + oy, d)); }
+    // bordes de la silueta (lados de cuartos sin vecino)
+    const edges = [];
+    for (const k of shifted) {
+      const [x, y, d] = unkey(k), A = [[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1]], c = [x + .5, y + .5];
+      const n = nbrs(x, y, d);
+      if (!shifted.has(key(...n[0]))) edges.push([A[d], A[(d + 1) % 4]]);
+      if (!shifted.has(key(...n[1]))) edges.push([A[(d + 1) % 4], c]);
+      if (!shifted.has(key(...n[2]))) edges.push([A[d], c]);
+    }
+    return {
+      set: shifted, edges, ox, oy, w, h,
+      polys: polys.map(p => p.map(([x, y]) => [x + ox, y + oy])),
+      sol: sol.map(s => ({ ...s, x: s.x + ox, y: s.y + oy }))
+    };
+  }
+
+  function layoutTray(randomOrient) {
+    // fila 1: L L M · fila 2: Q P S S (mezcladas dentro de cada fila)
+    const rows = [[0, 1, 2], [5, 6, 3, 4]];
+    rows.forEach(r => { for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } });
+    rows.forEach((r, ri) => {
+      const ws = r.map(i => { const p = pieces[i]; if (randomOrient) { p.r = (Math.random() < .5 ? 0 : 2) + (p.t === "M" || p.t === "Q" ? Math.floor(Math.random() * 2) : 0); p.f = p.t === "P" && Math.random() < .5 ? 1 : 0; } return orient(p.t, p.r, p.f).w; });
+      const total = ws.reduce((a, b) => a + b, 0) + (r.length - 1);
+      let x = Math.floor((WU - total) / 2);
+      r.forEach((i, k) => {
+        const p = pieces[i], o = orient(p.t, p.r, p.f);
+        p.x = x; p.y = TRAY_Y + ri * 3; x += ws[k] + 1;
+        p.ax = p.x; p.ay = p.y; p.ar = p.r; p.af = p.f;
+      });
+    });
+  }
+
+  function loadFigure(f) {
+    fig = f; sil = makeSil(f.sol); silSet = sil.set;
+    let si = 0, li = 0;
+    pieces = SET.map((t, i) => {
+      const col = t === "L" ? PCOL["L" + (li++)] : t === "S" ? PCOL["S" + (si++)] : PCOL[t];
+      return { t, r: 0, f: 0, x: 0, y: 0, col, dx: 0, dy: 0, fx: 0, fy: 0, pop: 0.3 + i * 0.05, inside: false, glow: 0, id: i };
+    });
+    layoutTray(true);
+    pieces.forEach(p => { p.fx = p.x; p.fy = p.y; });
+    sel = -1; drag = null; hints = 0; hintGhost = null; elapsed = 0; lastCov = 0; solvedFx = 0;
+    evaluate(false);
+  }
+
+  function pieceQuarters(p) { const o = orient(p.t, p.r, p.f); return o.q.map(([x, y, d]) => key(x + p.x, y + p.y, d)); }
+  function piecePoly(p, fx, fy) { const o = orient(p.t, p.r, p.f); const X = fx == null ? p.fx : fx, Y = fy == null ? p.fy : fy; return o.p.map(([x, y]) => [x + X, y + Y]); }
+
+  function evaluate(fx) {
+    const cnt = new Map();
+    const qs = pieces.map(pieceQuarters);
+    qs.forEach(ks => ks.forEach(k => cnt.set(k, (cnt.get(k) || 0) + 1)));
+    let good = 0;
+    for (const k of silSet) if (cnt.get(k) === 1) good++;
+    pieces.forEach((p, i) => {
+      const was = p.inside;
+      p.inside = qs[i].every(k => silSet.has(k) && cnt.get(k) === 1);
+      if (fx && p.inside && !was) { p.glow = 1; sfx.fit(); burst(p, p.col, 10); }
+    });
+    lastCov = good / silSet.size;
+    $("sCov").textContent = Math.round(lastCov * 100) + "%";
+    if (good === silSet.size && state === "play") solved();
+  }
+
+  // ---------- partículas ----------
+  function burst(p, col, n) {
+    const o = orient(p.t, p.r, p.f), cx = (p.fx + o.w / 2) * U, cy = (p.fy + o.h / 2) * U;
+    for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, s = 40 + Math.random() * 140; parts.push({ x: cx, y: cy, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: .6, max: .6, col, s: 2 + Math.random() * 2 }); }
+  }
+
+  // ---------- flujo de juego ----------
+  function hideAll() { ["ovStart", "ovLevels", "ovWin", "ovEnd", "ovPause"].forEach(id => $(id).classList.add("hidden")); }
+  function showMenu() { hideAll(); state = "menu"; mode = "menu"; $("ovStart").classList.remove("hidden"); updHud(); }
+  function showLevels() {
+    hideAll(); state = "menu"; mode = "camp";
+    const g = $("grid"); g.innerHTML = "";
+    LEVELS.forEach((L, i) => {
+      const b = document.createElement("button");
+      b.className = "lvl" + (L.c ? " named" : "");
+      const st = prog.stars[i] || 0;
+      b.innerHTML = (L.c ? CLASSIC[L.c].e : (i + 1)) + "<small>" + (st ? "★".repeat(st) : unlocked(i) ? "" : "🔒") + "</small>";
+      b.title = L.c ? CLASSIC[L.c].n : "Silueta " + (i + 1);
+      b.disabled = !unlocked(i);
+      b.onclick = () => startLevel(i);
+      g.appendChild(b);
+    });
+    $("lvInfo").innerHTML = `★ <b style="color:#ffd23b">${totalStars()}</b> / ${LEVELS.length * 3} · Puntos <b style="color:#27e8ff">${totalScore()}</b><br>Las rosadas son figuras clásicas; resolvé una para destrabar la siguiente.`;
+    $("ovLevels").classList.remove("hidden");
+    updHud();
+  }
+  function startLevel(i) {
+    ensureAudio(); hideAll();
+    mode = "camp"; levelIdx = i; loadFigure(figure(i)); state = "play"; updHud();
+  }
+  function startRush() {
+    ensureAudio(); hideAll();
+    mode = "rush"; rushTime = 120; rushScore = 0; rushCount = 0; rushStreak = 0; rushSeed = Math.floor(Math.random() * 1e9);
+    nextRush(); state = "play"; updHud();
+  }
+  function nextRush() {
+    rushSeed++;
+    const maxW = Math.min(10, 6 + rushCount), maxH = Math.min(7, 5 + Math.floor(rushCount / 2));
+    const sol = generate(rushSeed, maxW, maxH) || generate(rushSeed + 99);
+    loadFigure({ sol, name: "Silueta " + (rushCount + 1), emoji: "✨", guide: false });
+  }
+
+  function solved() {
+    state = "won"; wonT = 0; solvedFx = 1; drag = null; sel = -1; hintGhost = null;
+    sfx.win();
+    pieces.forEach(p => burst(p, p.col, 16));
+    if (mode === "camp") {
+      const par = fig.guide ? 45 : fig.named ? 90 : 75;
+      let stars = hints === 0 && elapsed <= par ? 3 : (hints <= 1 && elapsed <= par * 2) ? 2 : 1;
+      const pts = Math.max(100, Math.round(500 + Math.max(0, par * 2 - elapsed) * 6 - hints * 120 + (stars === 3 ? 200 : 0)));
+      const prevS = prog.stars[levelIdx] || 0, prevP = prog.score[levelIdx] || 0;
+      prog.stars[levelIdx] = Math.max(prevS, stars); prog.score[levelIdx] = Math.max(prevP, pts); saveProg();
+      setTimeout(() => {
+        $("winIcon").textContent = fig.emoji === "✨" ? "🎉" : fig.emoji;
+        $("winTitle").textContent = stars === 3 ? "¡PERFECTO!" : "¡ARMADA!";
+        $("winStars").innerHTML = [0, 1, 2].map(i => i < stars ? "★" : '<span class="off">★</span>').join("");
+        $("winText").innerHTML = `<b>${fig.name}</b> en <b>${fmt(elapsed)}</b>${hints ? ` con ${hints} pista${hints > 1 ? "s" : ""}` : " sin pistas"}.<br>+${pts} puntos${pts > prevP && prevP ? " (¡mejoraste tu marca!)" : ""}` +
+          (stars < 3 ? `<br><small>3 ★: sin pistas y en menos de ${fmt(par)}.</small>` : "");
+        $("btnNext").style.display = levelIdx < LEVELS.length - 1 ? "" : "none";
+        $("ovWin").classList.remove("hidden");
+        for (let i = 0; i < stars; i++) setTimeout(() => sfx.star(i), 200 + i * 180);
+      }, 900);
+    } else {
+      rushCount++;
+      const fast = elapsed <= 30 && hints === 0;
+      rushStreak = fast ? Math.min(5, rushStreak + 1) : 0;
+      const m = Math.max(1, rushStreak);
+      const pts = Math.round((200 + Math.max(0, 60 - elapsed) * 8) * m);
+      rushScore += pts; rushTime += 25;
+      floats.push({ x: W / 2, y: (BOARD_H / 2) * U, txt: (fast ? "⚡ RELÁMPAGO x" + m + "  " : "¡ARMADA! ") + "+" + pts, col: fast ? "#ff2bd6" : "#39ff9e", life: 1.4, size: 22 });
+      floats.push({ x: W / 2, y: (BOARD_H / 2) * U + 30, txt: "+25 s", col: "#ffd23b", life: 1.4, size: 18 });
+      if (rushScore > rushBest) { rushBest = rushScore; try { localStorage.setItem(RUSH_KEY, rushBest); } catch (e) {} }
+      setTimeout(() => { if (mode === "rush" && state === "won") { nextRush(); state = "play"; updHud(); } }, 1300);
+    }
+    updHud();
+  }
+  function rushOver() {
+    state = "over"; sfx.over();
+    $("endText").innerHTML = `Armaste <b style="color:#39ff9e">${rushCount}</b> silueta${rushCount === 1 ? "" : "s"} y sumaste <b style="color:#27e8ff">${rushScore}</b> puntos.<br>Récord del desafío: <b style="color:#ffd23b">${rushBest}</b>${rushScore >= rushBest && rushScore > 0 ? " — ¡NUEVO RÉCORD!" : ""}`;
+    $("ovEnd").classList.remove("hidden");
+  }
+
+  const fmt = s => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+  function updHud() {
+    if (mode === "rush") {
+      $("l1").textContent = "FIGURAS"; $("h1").textContent = rushCount;
+      $("l2").textContent = "QUEDAN"; $("h2").textContent = fmt(rushTime);
+      $("l3").textContent = "PUNTOS"; $("h3").textContent = rushScore;
+      $("l4").textContent = "RÉCORD"; $("h4").textContent = rushBest;
+      $("sExtra").innerHTML = "🔥 Racha <b>x" + Math.max(1, rushStreak) + "</b>";
+    } else {
+      $("l1").textContent = "FIGURA"; $("h1").textContent = (levelIdx + 1) + "/" + LEVELS.length;
+      $("l2").textContent = "TIEMPO"; $("h2").textContent = fmt(elapsed);
+      $("l3").textContent = "ESTRELLAS"; $("h3").textContent = totalStars();
+      $("l4").textContent = "PUNTOS"; $("h4").textContent = totalScore();
+      $("sExtra").innerHTML = "💡 Pistas <b>" + hints + "</b>";
+    }
+    $("sName").innerHTML = fig ? fig.emoji + " <b>" + fig.name + "</b>" : "🔺 <b>—</b>";
+    const playing = state === "play";
+    ["tRot", "tFlip", "tHint", "tSkip"].forEach(id => $(id).disabled = !playing);
+    $("tSkip").firstChild.textContent = mode === "rush" ? "⏭ SALTAR" : "↺ ORDENAR";
+    $("tSkip").querySelector("small").textContent = mode === "rush" ? "X · −15 s" : "X";
+    $("tPause").firstChild.textContent = muted ? "🔇" : "⏸";
+  }
+
+  // ---------- acciones sobre piezas ----------
+  function clampPiece(p) {
+    const o = orient(p.t, p.r, p.f);
+    p.x = Math.max(0, Math.min(Math.floor(WU) - o.w, p.x));
+    p.y = Math.max(0, Math.min(Math.floor(HU) - o.h, p.y));
+  }
+  function toTop(i) { const p = pieces.splice(i, 1)[0]; pieces.push(p); return pieces.length - 1; }
+  function rotate(i, dir = 1) {
+    if (i < 0 || state !== "play") return;
+    const p = pieces[i], o = orient(p.t, p.r, p.f), cx = p.x + o.w / 2, cy = p.y + o.h / 2;
+    p.r = (p.r + (dir > 0 ? 1 : 3)) % 4;
+    const n = orient(p.t, p.r, p.f);
+    p.x = Math.round(cx - n.w / 2); p.y = Math.round(cy - n.h / 2); clampPiece(p);
+    p.fx = p.x; p.fy = p.y; p.spin = -dir;
+    sfx.rot(); evaluate(true);
+  }
+  function flip(i) {
+    if (i < 0 || state !== "play") return;
+    const p = pieces[i], o = orient(p.t, p.r, p.f), cx = p.x + o.w / 2, cy = p.y + o.h / 2;
+    p.f = 1 - p.f;
+    const n = orient(p.t, p.r, p.f);
+    p.x = Math.round(cx - n.w / 2); p.y = Math.round(cy - n.h / 2); clampPiece(p);
+    p.fx = p.x; p.fy = p.y; p.squash = 1;
+    sfx.flip(); evaluate(true);
+  }
+  function move(i, dx, dy) {
+    if (i < 0 || state !== "play") return;
+    const p = pieces[i]; p.x += dx; p.y += dy; clampPiece(p);
+    sfx.pick(); evaluate(true);
+  }
+  function giveHint() {
+    if (state !== "play") return;
+    // una pieza de la solución que todavía no esté bien puesta
+    const placed = pieces.filter(p => p.inside).map(p => pieceQuarters(p).join(","));
+    const cand = sil.sol.filter(s => { const o = orient(s.t, s.r, s.f); const ks = o.q.map(([x, y, d]) => key(x + s.x, y + s.y, d)).join(","); return !placed.includes(ks); });
+    if (!cand.length) return;
+    const s = cand[Math.floor(Math.random() * cand.length)];
+    hintGhost = { s, life: 4.5 };
+    hints++;
+    if (mode === "rush") { rushTime = Math.max(1, rushTime - 10); floats.push({ x: W / 2, y: 30, txt: "−10 s", col: "#ff4d5e", life: 1, size: 18 }); }
+    // marcar la pieza del mismo tipo que conviene usar
+    const same = pieces.map((p, i) => i).filter(i => pieces[i].t === s.t && !pieces[i].inside);
+    if (same.length) { sel = same[0]; pieces[sel].glow = 1; }
+    sfx.hint(); updHud();
+  }
+  function arrange() {
+    if (state !== "play") return;
+    if (mode === "rush") {
+      rushTime = Math.max(1, rushTime - 15); rushStreak = 0; sfx.skip();
+      floats.push({ x: W / 2, y: 30, txt: "SALTADA · −15 s", col: "#ff4d5e", life: 1.2, size: 18 });
+      nextRush(); updHud(); return;
+    }
+    // devolver a su lugar de la bandeja (y como venían) las piezas que no están bien puestas
+    pieces.forEach(p => { if (!p.inside) { p.x = p.ax; p.y = p.ay; p.r = p.ar; p.f = p.af; } });
+    sfx.drop(); evaluate(true);
+  }
+
+  // ---------- entrada: puntero ----------
+  function toWorld(e) {
+    const r = cv.getBoundingClientRect();
+    return { x: (e.clientX - r.left) / r.width * W / U, y: (e.clientY - r.top) / r.height * H / U };
+  }
+  function hitPiece(x, y) {
+    for (let i = pieces.length - 1; i >= 0; i--) if (inPoly(x, y, piecePoly(pieces[i], pieces[i].x, pieces[i].y))) return i;
+    // tolerancia: la pieza más cercana a menos de media unidad
+    let best = -1, bd = 0.55;
+    pieces.forEach((p, i) => { const o = orient(p.t, p.r, p.f), cx = p.x + o.w / 2, cy = p.y + o.h / 2, d = Math.hypot(cx - x, cy - y) - Math.max(o.w, o.h) / 2 * 0.7; if (d < bd) { bd = d; best = i; } });
+    return best;
+  }
+  cv.addEventListener("pointerdown", e => {
+    if (state !== "play") return;
+    ensureAudio(); e.preventDefault();
+    const w = toWorld(e), i = hitPiece(w.x, w.y);
+    if (i < 0) { sel = -1; return; }
+    const j = toTop(i); sel = j;
+    const p = pieces[j];
+    drag = { i: j, ox: w.x - p.x, oy: w.y - p.y, sx: w.x, sy: w.y, moved: false, t: performance.now(), id: e.pointerId };
+    p.lift = 1; sfx.pick();
+    try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  cv.addEventListener("pointermove", e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const w = toWorld(e), p = pieces[drag.i];
+    if (Math.hypot(w.x - drag.sx, w.y - drag.sy) > 0.25) drag.moved = true;
+    if (drag.moved) {
+      const o = orient(p.t, p.r, p.f);
+      p.fx = Math.max(-0.5, Math.min(WU - o.w + 0.5, w.x - drag.ox));
+      p.fy = Math.max(-0.5, Math.min(HU - o.h + 0.5, w.y - drag.oy));
+    }
+  });
+  function endDrag(e) {
+    if (!drag || (e && e.pointerId !== drag.id)) return;
+    const p = pieces[drag.i]; p.lift = 0;
+    if (!drag.moved && performance.now() - drag.t < 450) { rotate(drag.i, 1); }
+    else if (drag.moved) {
+      p.x = Math.round(p.fx); p.y = Math.round(p.fy); clampPiece(p);
+      sfx.drop(); evaluate(true);
+    }
+    drag = null;
+  }
+  cv.addEventListener("pointerup", endDrag);
+  cv.addEventListener("pointercancel", endDrag);
+  cv.addEventListener("contextmenu", e => { e.preventDefault(); if (state !== "play") return; const w = toWorld(e), i = hitPiece(w.x, w.y); if (i >= 0) { sel = toTop(i); flip(sel); } });
+
+  // ---------- entrada: teclado ----------
+  window.addEventListener("keydown", e => {
+    const k = e.key.toLowerCase();
+    if (k === "m") { muted = !muted; updHud(); return; }
+    if (k === "p" || k === "escape") { togglePause(); e.preventDefault(); return; }
+    if (state === "won" && (k === "enter" || k === " ") && mode === "camp" && !$("ovWin").classList.contains("hidden")) { e.preventDefault(); if (levelIdx < LEVELS.length - 1) startLevel(levelIdx + 1); else showLevels(); return; }
+    if (state !== "play") return;
+    if (k >= "1" && k <= "7") { const id = +k - 1; sel = pieces.findIndex(p => p.id === id); sel = toTop(sel); pieces[sel].glow = 0.6; sfx.pick(); e.preventDefault(); return; }
+    if (k === "tab") { e.preventDefault(); const cur = sel >= 0 ? pieces[sel].id : -1; const nid = (cur + (e.shiftKey ? 6 : 1) + 7) % 7; sel = toTop(pieces.findIndex(p => p.id === nid)); pieces[sel].glow = 0.6; sfx.pick(); return; }
+    if (sel < 0 && ["arrowleft", "arrowright", "arrowup", "arrowdown", "w", "a", "s", "d", "r", "q", "f", "e"].includes(k)) { sel = toTop(pieces.findIndex(p => p.id === 0)); }
+    if (k === "arrowleft" || k === "a") { move(sel, -1, 0); e.preventDefault(); }
+    else if (k === "arrowright" || k === "d") { move(sel, 1, 0); e.preventDefault(); }
+    else if (k === "arrowup" || k === "w") { move(sel, 0, -1); e.preventDefault(); }
+    else if (k === "arrowdown" || k === "s") { move(sel, 0, 1); e.preventDefault(); }
+    else if (k === "r" || k === "e" || k === " ") { rotate(sel, 1); e.preventDefault(); }
+    else if (k === "q") rotate(sel, -1);
+    else if (k === "f") flip(sel);
+    else if (k === "h") giveHint();
+    else if (k === "x") arrange();
+  });
+
+  function togglePause() {
+    if (state === "play") { state = "pause"; $("ovPause").classList.remove("hidden"); updHud(); }
+    else if (state === "pause") { state = "play"; $("ovPause").classList.add("hidden"); updHud(); }
+  }
+
+  $("btnStart").onclick = () => { ensureAudio(); showLevels(); };
+  $("btnRush").onclick = startRush;
+  $("btnBack").onclick = showMenu;
+  $("btnList").onclick = showLevels;
+  $("btnNext").onclick = () => startLevel(Math.min(LEVELS.length - 1, levelIdx + 1));
+  $("btnAgain").onclick = startRush;
+  $("btnHome").onclick = showMenu;
+  $("btnResume").onclick = togglePause;
+  $("btnQuit").onclick = () => { hideAll(); if (mode === "rush") showMenu(); else showLevels(); };
+  $("tRot").onclick = () => { if (sel < 0) sel = toTop(pieces.findIndex(p => p.id === 0)); rotate(sel, 1); };
+  $("tFlip").onclick = () => { if (sel < 0) sel = toTop(pieces.findIndex(p => p.t === "P")); flip(sel); };
+  $("tHint").onclick = giveHint;
+  $("tSkip").onclick = arrange;
+  $("tPause").onclick = () => { if (state === "play" || state === "pause") togglePause(); else { muted = !muted; updHud(); } };
+
+  // ---------- dibujo ----------
+  const hexA = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
+  function pathPoly(pts, s = U, ox = 0, oy = 0) {
+    ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(ox + x * s, oy + y * s) : ctx.moveTo(ox + x * s, oy + y * s)); ctx.closePath();
+  }
+  function drawBg(t) {
+    // grilla de puntos en el tablero
+    ctx.fillStyle = "rgba(127,166,200,.13)";
+    for (let y = 0; y <= Math.floor(BOARD_H); y++) for (let x = 0; x <= WU; x++) { ctx.beginPath(); ctx.arc(x * U, y * U, 1.2, 0, 7); ctx.fill(); }
+    // separador de bandeja
+    const ty = (TRAY_Y - 0.35) * U;
+    const g = ctx.createLinearGradient(0, ty, 0, H); g.addColorStop(0, "rgba(138,75,255,.10)"); g.addColorStop(1, "rgba(138,75,255,.02)");
+    ctx.fillStyle = g; ctx.fillRect(0, ty, W, H - ty);
+    ctx.strokeStyle = "rgba(138,75,255,.35)"; ctx.setLineDash([6, 8]); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(10, ty); ctx.lineTo(W - 10, ty); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = "rgba(127,166,200,.45)"; ctx.font = "700 10px Segoe UI, system-ui"; ctx.textAlign = "left";
+    ctx.fillText("BANDEJA", 12, ty + 13);
+  }
+  function drawSil(t) {
+    if (!sil) return;
+    const pulse = 0.5 + 0.5 * Math.sin(t * 2.2);
+    const won = state === "won" || solvedFx > 0;
+    const base = won ? "#ffd23b" : "#27e8ff";
+    ctx.save();
+    // relleno opaco en un canvas aparte y después con transparencia: así no se ven las uniones internas
+    if (!sil.img || sil.img.col !== base) {
+      const oc = document.createElement("canvas"); oc.width = cv.width; oc.height = cv.height;
+      const o2 = oc.getContext("2d"); o2.scale(cv.width / W, cv.height / H);
+      o2.fillStyle = base; o2.strokeStyle = base; o2.lineWidth = 1.2; o2.lineJoin = "round";
+      sil.polys.forEach(p => { o2.beginPath(); p.forEach(([x, y], i) => i ? o2.lineTo(x * U, y * U) : o2.moveTo(x * U, y * U)); o2.closePath(); o2.fill(); o2.stroke(); });
+      oc.col = base; sil.img = oc;
+    }
+    ctx.globalAlpha = won ? 0.22 : 0.10 + pulse * 0.03;
+    ctx.drawImage(sil.img, 0, 0, W, H);
+    ctx.globalAlpha = 1;
+    if (fig.guide && state === "play") {
+      ctx.strokeStyle = "rgba(39,232,255,.22)"; ctx.setLineDash([4, 5]); ctx.lineWidth = 1.2;
+      sil.polys.forEach(p => { pathPoly(p); ctx.stroke(); }); ctx.setLineDash([]);
+    }
+    ctx.shadowColor = base; ctx.shadowBlur = 14 + pulse * 6;
+    ctx.strokeStyle = hexA(base, 0.85); ctx.lineWidth = 2.4; ctx.lineCap = "round";
+    ctx.beginPath(); sil.edges.forEach(([a, b]) => { ctx.moveTo(a[0] * U, a[1] * U); ctx.lineTo(b[0] * U, b[1] * U); }); ctx.stroke();
+    ctx.restore();
+  }
+  function drawPiece(p, i, t) {
+    const o = orient(p.t, p.r, p.f);
+    const lifted = drag && drag.i === i && drag.moved;
+    const cx = (p.fx + o.w / 2) * U, cy = (p.fy + o.h / 2) * U;
+    const pop = p.pop > 0 ? 1 - p.pop * 2 : 1;
+    const sc = Math.max(0.2, pop) * (lifted ? 1.06 : 1) * (1 + (p.glow || 0) * 0.06);
+    const won = state === "won";
+    const col = won ? "#ffd23b" : p.col;
+    ctx.save();
+    ctx.translate(cx, cy); ctx.scale(sc * (p.squash ? 1 - Math.sin(p.squash * Math.PI) * 0.9 : 1), sc); if (p.spin) ctx.rotate(p.spin * Math.PI / 2);
+    const pts = o.p.map(([x, y]) => [x - o.w / 2, y - o.h / 2]);
+    if (lifted) { ctx.save(); ctx.translate(4, 6); pathPoly(pts); ctx.fillStyle = "rgba(0,0,0,.45)"; ctx.fill(); ctx.restore(); }
+    pathPoly(pts);
+    const g = ctx.createLinearGradient(-o.w / 2 * U, -o.h / 2 * U, o.w / 2 * U, o.h / 2 * U);
+    g.addColorStop(0, hexA(col, p.inside || won ? 0.55 : 0.38)); g.addColorStop(1, hexA(col, p.inside || won ? 0.28 : 0.16));
+    ctx.fillStyle = g; ctx.fill();
+    ctx.shadowColor = col; ctx.shadowBlur = 10 + (p.glow || 0) * 18 + (i === sel ? 8 : 0);
+    ctx.strokeStyle = p.inside && !won ? "#39ff9e" : col; ctx.lineWidth = i === sel ? 3 : 2; ctx.lineJoin = "round";
+    pathPoly(pts.map(([x, y]) => [x * 0.985, y * 0.985])); ctx.stroke();
+    if (i === sel && state === "play") {
+      ctx.shadowBlur = 0; ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.setLineDash([3, 5]); ctx.lineWidth = 1.2;
+      ctx.lineDashOffset = -t * 20; pathPoly(pts.map(([x, y]) => [x * 0.8, y * 0.8])); ctx.stroke(); ctx.setLineDash([]);
+    }
+    ctx.restore();
+  }
+  function drawGhostTarget() {
+    // dónde cae la pieza que estás arrastrando
+    if (!drag || !drag.moved) return;
+    const p = pieces[drag.i], o = orient(p.t, p.r, p.f);
+    let x = Math.round(p.fx), y = Math.round(p.fy);
+    x = Math.max(0, Math.min(Math.floor(WU) - o.w, x)); y = Math.max(0, Math.min(Math.floor(HU) - o.h, y));
+    const ks = o.q.map(([a, b, d]) => key(a + x, b + y, d)), inside = ks.every(k => silSet.has(k));
+    ctx.save(); pathPoly(o.p.map(([a, b]) => [a + x, b + y]));
+    ctx.strokeStyle = inside ? "rgba(57,255,158,.8)" : "rgba(232,246,255,.35)"; ctx.setLineDash([5, 5]); ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.restore();
+  }
+  function drawHint(t) {
+    if (!hintGhost) return;
+    const s = hintGhost.s, o = orient(s.t, s.r, s.f), a = Math.min(1, hintGhost.life) * (0.55 + 0.45 * Math.sin(t * 8));
+    ctx.save(); pathPoly(o.p.map(([x, y]) => [x + s.x, y + s.y]));
+    ctx.fillStyle = `rgba(255,210,59,${a * 0.25})`; ctx.fill();
+    ctx.shadowColor = "#ffd23b"; ctx.shadowBlur = 16; ctx.strokeStyle = `rgba(255,210,59,${a})`; ctx.lineWidth = 2.5; ctx.setLineDash([7, 5]); ctx.stroke();
+    ctx.restore();
+  }
+
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    const t = (now - t0) / 1000;
+    if (state === "play") {
+      elapsed += dt;
+      if (mode === "rush") {
+        const before = rushTime; rushTime -= dt;
+        if (rushTime <= 10 && Math.ceil(rushTime) !== Math.ceil(before)) sfx.tick();
+        if (rushTime <= 0) { rushTime = 0; rushOver(); }
+      }
+      if (Math.floor(elapsed * 4) !== Math.floor((elapsed - dt) * 4)) updHud();
+    }
+    // animación de piezas hacia su lugar
+    pieces.forEach((p, i) => {
+      if (!(drag && drag.i === i && drag.moved)) { p.fx += (p.x - p.fx) * Math.min(1, dt * 18); p.fy += (p.y - p.fy) * Math.min(1, dt * 18); }
+      if (p.pop > 0) p.pop = Math.max(0, p.pop - dt);
+      if (p.glow > 0) p.glow = Math.max(0, p.glow - dt * 1.5);
+      if (p.spin) { p.spin *= Math.pow(0.0005, dt); if (Math.abs(p.spin) < 0.01) p.spin = 0; }
+      if (p.squash) { p.squash = Math.max(0, p.squash - dt * 4); }
+    });
+    if (hintGhost) { hintGhost.life -= dt; if (hintGhost.life <= 0) hintGhost = null; }
+    if (solvedFx > 0 && state !== "won") solvedFx = Math.max(0, solvedFx - dt);
+
+    ctx.clearRect(0, 0, W, H);
+    drawBg(t);
+    if (fig) {
+      drawSil(t); drawHint(t); drawGhostTarget();
+      pieces.forEach((p, i) => drawPiece(p, i, t));
+    }
+    // partículas y textos
+    parts = parts.filter(p => (p.life -= dt) > 0);
+    parts.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.96; p.vy *= 0.96; ctx.globalAlpha = p.life / p.max; ctx.fillStyle = p.col; ctx.fillRect(p.x - p.s / 2, p.y - p.s / 2, p.s, p.s); });
+    ctx.globalAlpha = 1;
+    floats = floats.filter(f => (f.life -= dt) > 0);
+    floats.forEach(f => {
+      ctx.globalAlpha = Math.min(1, f.life * 1.5); ctx.fillStyle = f.col; ctx.shadowColor = f.col; ctx.shadowBlur = 12;
+      ctx.font = `900 ${f.size}px Segoe UI, system-ui`; ctx.textAlign = "center"; ctx.fillText(f.txt, f.x, f.y); f.y -= dt * 22;
+    });
+    ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+    if (!fig) {
+      // portada: silueta decorativa
+      ctx.fillStyle = "rgba(39,232,255,.06)"; ctx.fillRect(0, 0, W, H);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  // portada con una figura de fondo
+  loadFigure(figure(0)); state = "menu"; mode = "menu";
+  updHud();
+  requestAnimationFrame(frame);
+
+  // ganchos para pruebas automáticas
+  window.__tangram = { LEVELS, figure, solvePoly, generate, orient, get pieces() { return pieces; }, get state() { return state; }, get sil() { return sil; }, evaluate: () => evaluate(true), startLevel, startRush };
+})();
+</script>
+</body>
+</html>

@@ -1068,6 +1068,13 @@
       desc: "Un orbe de luz cuelga de hilos: deslizá para cortarlos y dejalo hamacarse, volar y caer en el portal juntando las 3 estrellas. Anclas que enganchan hilos nuevos, burbujas que lo hacen flotar, paredes de luz para rebotar, pinchos y anclas sobre rieles. 12 niveles + 12 en modo espejo, PERFECTO con 3 ★ y progreso guardado.",
       controles: "Deslizá el dedo o el mouse por encima de un hilo para cortarlo; tocá para reventar la burbuja. Teclado: 1-9 cortan el hilo con ese número, espacio revienta la burbuja, R reinicia, Enter sigue, L niveles, P pausa, M silencia",
       fecha: "2026-12-12", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
+    },
+    {
+      id: "tangram-neon", titulo: "Tangram Neón", archivo: "tangram-neon.html",
+      emoji: "🔺", categoria: "puzzle", tags: ["tangram", "piezas", "siluetas", "geometría", "encajar", "figuras", "niveles", "contrarreloj", "un jugador"],
+      desc: "Las 7 piezas del tangram y una silueta de luz: arrastralas, girálas y espejá el paralelogramo hasta llenarla entera sin pisarse. 24 figuras (clásicas como el barco, la corona o el corazón, y siluetas misteriosas) con 3 ★ por resolver rápido y sin pistas, más un DESAFÍO de 2 minutos con siluetas al azar, racha RELÁMPAGO hasta x5 y récord guardado.",
+      controles: "Arrastrá las piezas a la silueta y tocá una para girarla 90° (clic derecho o ESPEJAR la da vuelta). Teclado: 1-7 / Tab eligen pieza, flechas/WASD la mueven, R gira (Q al revés), F espeja, H pista, X ordena (en el desafío: saltar), P pausa, M silencia",
+      fecha: "2026-12-13", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
     }
   ];
 
