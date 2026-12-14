@@ -1075,6 +1075,13 @@
       desc: "Las 7 piezas del tangram y una silueta de luz: arrastralas, girálas y espejá el paralelogramo hasta llenarla entera sin pisarse. 24 figuras (clásicas como el barco, la corona o el corazón, y siluetas misteriosas) con 3 ★ por resolver rápido y sin pistas, más un DESAFÍO de 2 minutos con siluetas al azar, racha RELÁMPAGO hasta x5 y récord guardado.",
       controles: "Arrastrá las piezas a la silueta y tocá una para girarla 90° (clic derecho o ESPEJAR la da vuelta). Teclado: 1-7 / Tab eligen pieza, flechas/WASD la mueven, R gira (Q al revés), F espeja, H pista, X ordena (en el desafío: saltar), P pausa, M silencia",
       fecha: "2026-12-13", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
+    },
+    {
+      id: "barra-neon", titulo: "Barra Neón", archivo: "barra-neon.html",
+      emoji: "🥤", categoria: "arcade", tags: ["barra", "licuados", "servir", "carriles", "atajar", "reflejos", "rondas", "un jugador"],
+      desc: "Cuatro barras, una canilla y clientes que no paran de entrar: mandá licuados deslizando para empujarlos hasta sacarlos por la puerta y atajá los vasos vacíos que te devuelven. Un vaso que no choca con nadie se estrella y un cliente en tu canilla te cuesta una vida. Desde la ronda 3 cada uno pide un sabor de color, con apurados, tozudos y clientes ★ dorados, racha hasta x5 e \"invita la casa\". Récord guardado.",
+      controles: "Tocá otra barra para ir y tocá la tuya para servir (o los botones SUBIR / SERVIR / BAJAR). Teclado: ↑ ↓ / W S cambian de barra, espacio / ← sirven, 1-3 (o Q E) eligen sabor, C invita la casa, P pausa, M silencia",
+      fecha: "2026-12-14", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
     }
   ];
 

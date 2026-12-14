@@ -33,6 +33,8 @@ const SCALE = 1.5;
     []                      -> no clickear nada: se captura la portada
 */
 const OVERRIDES = {
+  // Toque arriba del canvas (va a la barra de arriba) para que Playwright scrollee al tope; esperamos a que pase el cartel de la ronda y entren los primeros clientes.
+  "barra-neon": { steps: ["#btnStart", { canvas: [0.5, 0.004] }], wait: 7000 },
   // Entramos a la figura 1 (Triángulo, con guía) desde el menú de figuras: la miniatura muestra el HUD y la silueta de luz.
   "tangram-neon": { steps: ["#btnStart", "#grid .lvl"], wait: 1200 },
   // Entramos al nivel 1 desde el menú de niveles; el toque en el medio del canvas (no corta nada) hace que Playwright scrollee hasta el orbe colgando, las estrellas y el portal.
