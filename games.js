@@ -1082,6 +1082,13 @@
       desc: "Cuatro barras, una canilla y clientes que no paran de entrar: mandá licuados deslizando para empujarlos hasta sacarlos por la puerta y atajá los vasos vacíos que te devuelven. Un vaso que no choca con nadie se estrella y un cliente en tu canilla te cuesta una vida. Desde la ronda 3 cada uno pide un sabor de color, con apurados, tozudos y clientes ★ dorados, racha hasta x5 e \"invita la casa\". Récord guardado.",
       controles: "Tocá otra barra para ir y tocá la tuya para servir (o los botones SUBIR / SERVIR / BAJAR). Teclado: ↑ ↓ / W S cambian de barra, espacio / ← sirven, 1-3 (o Q E) eligen sabor, C invita la casa, P pausa, M silencia",
       fecha: "2026-12-14", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
+    },
+    {
+      id: "piramide-neon", titulo: "Pirámide Neón", archivo: "piramide-neon.html",
+      emoji: "🔶", categoria: "arcade", tags: ["pirámide", "cubos", "saltar", "pintar", "isométrico", "esquivar", "niveles", "un jugador"],
+      desc: "Sos Prisma, una chispa que salta en diagonal por una pirámide isométrica de 28 cubos de luz: cada cubo que pisás cambia de color y hay que dejarlos todos del color OBJETIVO, sin saltar al vacío. Gotas rojas que bajan rebotando, gomas verdes que despintan (¡atrapalas!) y una sombra que te persigue. Desde el nivel 2 cada cubo pide dos pisadas y desde el 3 se despintan si te pasás. Pulso que pulveriza a los enemigos cercanos, estrellas ★ y récord guardado.",
+      controles: "Tocá arriba-izq., arriba-der., abajo-izq. o abajo-der. de Prisma (o los botones ↖ ↗ ↙ ↘) para saltar. Teclado: flechas (← ↖, ↑ ↗, ↓ ↙, → ↘), Q E A D o numérico 7 9 1 3; espacio/1 lanza el pulso, P pausa, M silencia",
+      fecha: "2026-12-15", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
     }
   ];
 

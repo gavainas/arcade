@@ -33,6 +33,8 @@ const SCALE = 1.5;
     []                      -> no clickear nada: se captura la portada
 */
 const OVERRIDES = {
+  // El toque en el canvas cae durante el cartel de la ronda (no mueve a Prisma) y sólo hace que Playwright scrollee al tope (barra de OBJETIVO y la punta de la pirámide); esperamos a que caiga el primer enemigo.
+  "piramide-neon": { steps: ["#btnStart", { canvas: [0.5, 0.004] }], wait: 3400 },
   // Toque arriba del canvas (va a la barra de arriba) para que Playwright scrollee al tope; esperamos a que pase el cartel de la ronda y entren los primeros clientes.
   "barra-neon": { steps: ["#btnStart", { canvas: [0.5, 0.004] }], wait: 7000 },
   // Entramos a la figura 1 (Triángulo, con guía) desde el menú de figuras: la miniatura muestra el HUD y la silueta de luz.
