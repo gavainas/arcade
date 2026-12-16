@@ -1089,6 +1089,13 @@
       desc: "Sos Prisma, una chispa que salta en diagonal por una pirámide isométrica de 28 cubos de luz: cada cubo que pisás cambia de color y hay que dejarlos todos del color OBJETIVO, sin saltar al vacío. Gotas rojas que bajan rebotando, gomas verdes que despintan (¡atrapalas!) y una sombra que te persigue. Desde el nivel 2 cada cubo pide dos pisadas y desde el 3 se despintan si te pasás. Pulso que pulveriza a los enemigos cercanos, estrellas ★ y récord guardado.",
       controles: "Tocá arriba-izq., arriba-der., abajo-izq. o abajo-der. de Prisma (o los botones ↖ ↗ ↙ ↘) para saltar. Teclado: flechas (← ↖, ↑ ↗, ↓ ↙, → ↘), Q E A D o numérico 7 9 1 3; espacio/1 lanza el pulso, P pausa, M silencia",
       fecha: "2026-12-15", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
+    },
+    {
+      id: "escalada-neon", titulo: "Escalada Neón", archivo: "escalada-neon.html",
+      emoji: "🧗", categoria: "reflejos", tags: ["escalada", "trepar", "presas", "agarre", "resistencia", "piedras", "altura", "infinito", "un jugador"],
+      desc: "Trepá una pared de luz infinita presa por presa: tocá una presa dentro de tu alcance y la mano libre va para allá, mientras el AGARRE se gasta (las regletas cansan más y con una sola mano el doble). Presas flojas que se desarman, resbalosas que te sueltan, presas sobre rieles, repisas cada 30 m para recuperar aire, magnesio, estrellas, piedras que caen desde los 40 m, racha hasta x5 y récord de altura.",
+      controles: "Tocá o hacé clic en una presa iluminada para agarrarla (se mueve la mano más lejana). Teclado: flechas/WASD eligen la presa más a mano en esa dirección (Q E en diagonal), 1-9 agarran la presa numerada, espacio usa magnesio, P pausa, M silencia",
+      fecha: "2026-12-16", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
     }
   ];
 

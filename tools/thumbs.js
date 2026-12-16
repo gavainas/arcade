@@ -30,9 +30,12 @@ const SCALE = 1.5;
     "selector"              -> clickea ese elemento del DOM
     { canvas: [fx, fy] }    -> clickea el canvas en esa fracción (0-1) de su caja,
                                para menús que se dibujan adentro del canvas
+    { key: "ArrowUp" }      -> aprieta esa tecla (para mover al jugador antes de la foto)
     []                      -> no clickear nada: se captura la portada
 */
 const OVERRIDES = {
+  // Trepamos unas presas con el teclado (flecha arriba) y tocamos el borde derecho del canvas (ahí no hay presas) para que Playwright scrollee hasta él y la miniatura lo muestre colgado entre presas de colores.
+  "escalada-neon": { steps: ["#btnStart", { key: "ArrowUp" }, { key: "ArrowUp" }, { key: "ArrowUp" }, { canvas: [0.985, 0.5] }], wait: 1300 },
   // El toque en el canvas cae durante el cartel de la ronda (no mueve a Prisma) y sólo hace que Playwright scrollee al tope (barra de OBJETIVO y la punta de la pirámide); esperamos a que caiga el primer enemigo.
   "piramide-neon": { steps: ["#btnStart", { canvas: [0.5, 0.004] }], wait: 3400 },
   // Toque arriba del canvas (va a la barra de arriba) para que Playwright scrollee al tope; esperamos a que pase el cartel de la ronda y entren los primeros clientes.
@@ -329,6 +332,8 @@ async function shoot(page, game) {
     try {
       if (typeof step === "object" && step.canvas) {
         await clickCanvas(page, step.canvas);
+      } else if (typeof step === "object" && step.key) {
+        await page.keyboard.press(step.key);
       } else {
         const el = page.locator(step).first();
         if (!(await el.isVisible({ timeout: 250 }))) {

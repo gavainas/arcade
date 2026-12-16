@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ESCALADA NEÓN · NEON ARCADE</title>
+<style>
+  :root{--bg:#070a16;--cyan:#27e8ff;--pink:#ff2bd6;--purple:#8a4bff;--gold:#ffd23b;--green:#39ff9e;--red:#ff4d5e;--ink:#e8f6ff;--muted:#7fa6c8;}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  body{background:radial-gradient(120% 70% at 50% -10%,#16204a 0%,var(--bg) 55%,#03040a 100%) fixed;color:var(--ink);
+    font-family:"Segoe UI",system-ui,sans-serif;min-height:100vh;padding:16px 14px 36px;display:flex;flex-direction:column;align-items:center;}
+  .stage{position:relative;width:100%;max-width:480px;}
+  .back{display:inline-block;color:var(--muted);text-decoration:none;font-size:13px;margin-bottom:8px;letter-spacing:.5px;}
+  .back:hover{color:var(--cyan);}
+  header{text-align:center;margin-bottom:8px;}
+  .logo{font-size:clamp(24px,7vw,38px);font-weight:900;letter-spacing:2px;line-height:1;
+    background:linear-gradient(90deg,var(--cyan),var(--purple),var(--pink),var(--cyan));background-size:300% auto;
+    -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite;}
+  @keyframes shine{to{background-position:300% center;}}
+  .sub{margin-top:5px;color:var(--pink);font-weight:600;letter-spacing:5px;font-size:11px;}
+  .hud{display:flex;gap:8px;margin:4px 0 8px;font-size:11px;letter-spacing:1px;color:var(--muted);}
+  .hud .box{flex:1;text-align:center;background:linear-gradient(180deg,rgba(20,28,58,.7),rgba(10,14,30,.7));border:1px solid rgba(138,75,255,.25);border-radius:12px;padding:6px 4px;}
+  .hud .box b{display:block;font-size:17px;font-weight:900;color:var(--cyan);margin-top:2px;}
+  .hud .box.p b{color:var(--pink);} .hud .box.g b{color:var(--gold);} .hud .box.r b{color:var(--red);}
+  .wrap{position:relative;border-radius:18px;overflow:hidden;border:1px solid rgba(138,75,255,.35);box-shadow:0 14px 40px rgba(0,0,0,.5);touch-action:none;user-select:none;-webkit-user-select:none;}
+  canvas{display:block;width:100%;height:auto;background:#040817;cursor:pointer;touch-action:none;}
+  .tools{display:flex;gap:8px;margin-top:9px;}
+  .tool{flex:1;cursor:pointer;border:1px solid rgba(138,75,255,.35);border-radius:12px;padding:9px 6px;font-size:13px;font-weight:800;letter-spacing:.5px;
+    color:var(--ink);background:linear-gradient(180deg,rgba(20,28,58,.85),rgba(10,14,30,.85));touch-action:manipulation;}
+  .tool:disabled{opacity:.35;cursor:default;}
+  .tool small{display:block;font-size:10px;color:var(--muted);font-weight:600;margin-top:2px;letter-spacing:1px;}
+  .tool.chalk{flex:1.4;border-color:rgba(255,255,255,.35);}
+  .tool.chalk.ready{box-shadow:0 0 16px rgba(255,255,255,.28);border-color:#fff;}
+  .tool.on{transform:scale(.96);filter:brightness(1.4);}
+  .hint{margin-top:10px;text-align:center;font-size:12px;color:var(--muted);line-height:1.5;}
+  .overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px;
+    background:rgba(5,7,15,.9);backdrop-filter:blur(3px);gap:11px;z-index:5;overflow-y:auto;}
+  .overlay.hidden{display:none;}
+  .overlay h2{font-size:clamp(22px,6vw,30px);font-weight:900;letter-spacing:1px;background:linear-gradient(90deg,var(--cyan),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .overlay p{font-size:13px;color:var(--muted);line-height:1.5;max-width:400px;}
+  .overlay .big{font-size:48px;}
+  .legend{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:12.5px;text-align:left;color:var(--ink);max-width:380px;}
+  .legend span:nth-child(odd){font-weight:900;white-space:nowrap;}
+  .btn{cursor:pointer;border:none;border-radius:999px;padding:13px 32px;font-size:15px;font-weight:800;letter-spacing:1px;color:#031018;
+    background:linear-gradient(90deg,var(--cyan),var(--pink));box-shadow:0 8px 24px rgba(255,43,214,.3);}
+  .btn:hover{transform:translateY(-2px);}
+</style>
+</head>
+<body>
+<div class="stage">
+  <a class="back" href="index.html">← Volver al arcade</a>
+  <header><div class="logo">ESCALADA NEÓN</div><div class="sub">AGARRÁ · TREPÁ · NO MIRES ABAJO</div></header>
+  <div class="hud">
+    <div class="box">PUNTOS<b id="hScore">0</b></div>
+    <div class="box p">ALTURA<b id="hAlt">0 m</b></div>
+    <div class="box r">VIDAS<b id="hLives">3</b></div>
+    <div class="box g">RÉCORD<b id="hBest">0</b></div>
+  </div>
+  <div class="wrap" id="wrap">
+    <canvas id="cv" width="540" height="640"></canvas>
+    <div class="overlay" id="ovStart">
+      <div class="big">🧗</div><h2>ESCALADA NEÓN</h2>
+      <p>Trepá una pared de luz infinita <b>presa por presa</b>: tocá una presa iluminada (dentro del círculo de alcance) y tu mano libre va para allá. Mientras colgás se gasta el <b style="color:#39ff9e">AGARRE</b>: si llega a cero, te caés.</p>
+      <div class="legend">
+        <span style="color:#39ff9e">● Presa</span><span>grande y cómoda: casi no cansa.</span>
+        <span style="color:#27e8ff">▬ Regleta</span><span>finita: el agarre baja mucho más rápido.</span>
+        <span style="color:#ff9838">✸ Floja</span><span>se desarma un ratito después de agarrarla.</span>
+        <span style="color:#4b7bff">◆ Resbalosa</span><span>la mano se te suelta sola si te quedás.</span>
+        <span style="color:#ff2bd6">⇆ Riel</span><span>se mueve de lado a lado y te lleva con ella.</span>
+        <span style="color:#8a4bff">═ Repisa</span><span>recuperás agarre, +1 magnesio y es tu punto de regreso.</span>
+        <span style="color:#ffd23b">★ Estrella</span><span>en presas difíciles: puntos extra.</span>
+        <span style="color:#ff4d5e">▼ Piedras</span><span>desde los 40 m caen piedras: mirá el aviso y correte.</span>
+      </div>
+      <p>Trepar rápido arma <b>racha</b> hasta x5. Con una sola mano te cansás el doble. El <b>MAGNESIO</b> te devuelve agarre. 3 vidas.</p>
+      <button class="btn" id="btnStart">¡A TREPAR!</button>
+    </div>
+    <div class="overlay hidden" id="ovEnd">
+      <div class="big">🪂</div><h2>¡TE CAÍSTE!</h2>
+      <p id="endText"></p>
+      <button class="btn" id="btnAgain">OTRA VEZ</button>
+    </div>
+    <div class="overlay hidden" id="ovPause">
+      <div class="big">⏸️</div><h2>PAUSA</h2>
+      <p>Tranqui, mientras esté en pausa no se te cansan los brazos.</p>
+      <button class="btn" id="btnResume">SEGUIR</button>
+    </div>
+  </div>
+  <div class="tools">
+    <button class="tool chalk" id="tChalk" disabled>✋ MAGNESIO<small id="tChalkN">ESPACIO · ×2</small></button>
+    <button class="tool" id="tPause" disabled>⏸️ PAUSA<small>P · frena todo</small></button>
+    <button class="tool" id="tSound">🔊 SONIDO<small>M · silenciar</small></button>
+  </div>
+  <div class="hint">Tocá o hacé clic en una presa iluminada para agarrarla con la mano libre (se mueve la mano que está más lejos). Teclado: las flechas eligen la presa más a mano en esa dirección, los números 1-9 agarran la presa con ese número, espacio usa magnesio, P pausa, M silencia.</div>
+</div>
+<script>
+(function () {
+  "use strict";
+  var cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+  var W = cv.width, H = cv.height;
+  var BEST_KEY = "escaladaNeonBest", MUTE_KEY = "escaladaNeonMute", ALT_KEY = "escaladaNeonAlt";
+  var CYAN = "#27e8ff", PINK = "#ff2bd6", PURPLE = "#8a4bff", GOLD = "#ffd23b", RED = "#ff4d5e", GREEN = "#39ff9e", ORANGE = "#ff9838", BLUE = "#4b7bff";
+  var M = 15;            // unidades por metro
+  var REACH = 150;       // alcance desde el cuerpo
+  var CHAIN = 95;        // distancia máxima entre presas del camino garantizado
+  var LEDGE_EVERY = 30;  // metros entre repisas
+  var COL = { jug: GREEN, crimp: CYAN, crumb: ORANGE, slip: BLUE, move: PINK, ledge: PURPLE };
+
+  // ---------- estado ----------
+  var mode = "menu", paused = false;
+  var score = 0, best = 0, bestAlt = 0, lives = 3, stamina = 100, chalk = 2;
+  var holds = [], rocks = [], warns = [], parts = [], floats = [];
+  var hands = [null, null], lastMoved = 1, checkpoint = null;
+  var camY = 0, t = 0, maxAlt = 0, altPts = 0, streak = 0, idleT = 0, rockT = 0, invT = 0, shake = 0;
+  var genY = 0, genX = 270, nextLedgeAlt = LEDGE_EVERY, banner = null, fallAnim = null, overAt = 0;
+  var starsGot = 0, ledgesGot = 0, kbdLabels = false, labelList = [], lowWarnT = 0, chalkFx = 0, uid = 0;
+  var muted = false;
+
+  try { best = parseInt(localStorage.getItem(BEST_KEY)) || 0; } catch (e) {}
+  try { bestAlt = parseInt(localStorage.getItem(ALT_KEY)) || 0; } catch (e) {}
+  try { muted = localStorage.getItem(MUTE_KEY) === "1"; } catch (e) {}
+
+  var $ = function (id) { return document.getElementById(id); };
+  var hScore = $("hScore"), hAlt = $("hAlt"), hLives = $("hLives"), hBest = $("hBest");
+  hBest.textContent = best;
+
+  // ---------- sonido ----------
+  var AC = null;
+  function ac() {
+    if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } }
+    if (AC && AC.state === "suspended") AC.resume();
+    return AC;
+  }
+  function tone(f, d, type, vol, slide, delay) {
+    if (muted) return; var a = ac(); if (!a) return;
+    var t0 = a.currentTime + (delay || 0), o = a.createOscillator(), g = a.createGain();
+    o.type = type || "sine"; o.frequency.setValueAtTime(f, t0);
+    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f * slide), t0 + d);
+    g.gain.setValueAtTime(vol || 0.12, t0); g.gain.exponentialRampToValueAtTime(0.0008, t0 + d);
+    o.connect(g); g.connect(a.destination); o.start(t0); o.stop(t0 + d + 0.02);
+  }
+  function noise(d, vol, hp) {
+    if (muted) return; var a = ac(); if (!a) return;
+    var n = Math.floor(a.sampleRate * d), b = a.createBuffer(1, n, a.sampleRate), ch = b.getChannelData(0);
+    for (var i = 0; i < n; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / n);
+    var s = a.createBufferSource(), g = a.createGain(), f = a.createBiquadFilter();
+    f.type = "highpass"; f.frequency.value = hp || 1500;
+    s.buffer = b; g.gain.value = vol || 0.2; s.connect(f); f.connect(g); g.connect(a.destination); s.start();
+  }
+  var sfx = {
+    grab: function (k) { tone(260 + k * 70, 0.07, "triangle", 0.08, 1.4); noise(0.04, 0.05, 3000); },
+    far: function () { tone(160, 0.12, "square", 0.04, 0.8); },
+    crack: function () { noise(0.18, 0.16, 900); tone(140, 0.2, "sawtooth", 0.05, 0.5); },
+    slip: function () { tone(500, 0.25, "sine", 0.06, 0.4); },
+    star: function () { [784, 988, 1175, 1568].forEach(function (f, i) { tone(f, 0.1, "triangle", 0.08, 1, i * 0.045); }); },
+    ledge: function () { [523, 659, 784, 1046].forEach(function (f, i) { tone(f, 0.18, "triangle", 0.09, 1, i * 0.07); }); },
+    chalk: function () { noise(0.35, 0.12, 2500); tone(880, 0.15, "sine", 0.05, 1.3); },
+    warn: function () { tone(988, 0.08, "square", 0.04); tone(988, 0.08, "square", 0.04, 1, 0.13); },
+    rock: function () { noise(0.12, 0.08, 400); },
+    fall: function () { tone(700, 1.0, "sine", 0.1, 0.12); },
+    hit: function () { noise(0.3, 0.3, 700); tone(220, 0.35, "sawtooth", 0.1, 0.35); },
+    tired: function () { tone(220, 0.1, "square", 0.04, 0.9); },
+    over: function () { [392, 330, 262, 196].forEach(function (f, i) { tone(f, 0.25, "sawtooth", 0.07, 1, i * 0.16); }); }
+  };
+
+  // ---------- helpers ----------
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function altOf(y) { return Math.max(0, -y / M); }
+  function addFloat(x, y, txt, col, big) { floats.push({ x: x, y: y, txt: txt, col: col || "#fff", t: 0, big: !!big }); }
+  function burst(x, y, col, n, sp) {
+    for (var i = 0; i < n; i++) {
+      var a = Math.random() * Math.PI * 2, s = rnd(0.3, 1) * (sp || 160);
+      parts.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 40, life: rnd(0.4, 0.9), t: 0, col: col, r: rnd(1.5, 3.5) });
+    }
+  }
+  function mult() { return Math.min(5, 1 + Math.floor(streak / 3)); }
+  function addScore(n) {
+    score += n;
+    if (score > best) { best = score; hBest.textContent = best; try { localStorage.setItem(BEST_KEY, best); } catch (e) {} }
+    updHud();
+  }
+  function updHud() {
+    hScore.textContent = score; hAlt.textContent = Math.floor(maxAlt) + " m"; hLives.textContent = lives;
+    var b = $("tChalk"); b.disabled = !(mode === "play" && chalk > 0);
+    b.classList.toggle("ready", mode === "play" && chalk > 0 && stamina < 60);
+    $("tChalkN").textContent = "ESPACIO · ×" + chalk;
+    $("tPause").disabled = !(mode === "play" || mode === "fall");
+  }
+
+  // ---------- presas ----------
+  function holdX(h) { return h.type === "move" ? h.bx + Math.sin(t * h.sp + h.ph) * h.amp : h.x; }
+  function closest(h, px) { return h.type === "ledge" ? { x: clamp(px, h.x - h.w / 2 + 6, h.x + h.w / 2 - 6), y: h.y } : { x: holdX(h), y: h.y }; }
+  function handPos(hd) { return hd.h.type === "ledge" ? { x: hd.h.x + hd.ox, y: hd.h.y } : { x: holdX(hd.h), y: hd.h.y }; }
+  function pickType(a) {
+    var w;
+    if (a < 22) w = { jug: 80, crimp: 20 };
+    else if (a < 55) w = { jug: 48, crimp: 30, crumb: 22 };
+    else if (a < 100) w = { jug: 34, crimp: 24, crumb: 20, slip: 11, move: 11 };
+    else w = { jug: 24, crimp: 26, crumb: 20, slip: 15, move: 15 };
+    var tot = 0, k; for (k in w) tot += w[k];
+    var r = Math.random() * tot; for (k in w) { r -= w[k]; if (r <= 0) return k; }
+    return "jug";
+  }
+  function mkHold(x, y, type) {
+    var h = { id: ++uid, x: x, y: y, type: type, w: 0, crumbT: null, broken: false, star: false, slipT: 0, bx: x, amp: 0, sp: 0, ph: 0, path: false, wob: rnd(0, 6) };
+    if (type === "move") { h.amp = rnd(22, 34); h.bx = clamp(x, 40 + h.amp, W - 40 - h.amp); h.sp = rnd(1.1, 1.8); h.ph = rnd(0, 6.28); h.x = h.bx; }
+    return h;
+  }
+  function farFromAll(x, y, d) {
+    for (var i = holds.length - 1; i >= 0 && i > holds.length - 40; i--) {
+      var h = holds[i]; if (h.type === "ledge") { if (Math.abs(y - h.y) < 30 && Math.abs(x - h.x) < h.w / 2 + 20) return false; continue; }
+      var dx = holdX(h) - x, dy = h.y - y; if (dx * dx + dy * dy < d * d) return false;
+    }
+    return true;
+  }
+  function addLedge(y, a) {
+    var w = Math.max(140, 300 - a * 1.2), x = clamp(genX + rnd(-60, 60), w / 2 + 20, W - w / 2 - 20);
+    var l = mkHold(x, y, "ledge"); l.w = w; l.px = clamp(genX, x - w / 2 + 20, x + w / 2 - 20); l.alt = Math.round(a);
+    holds.push(l); genX = l.px; return l;
+  }
+  function generate(toY) {
+    while (genY > toY) {
+      var a = altOf(genY);
+      var dy = 58 + Math.min(26, a * 0.25) + rnd(0, 12);
+      var ny = genY - dy, na = altOf(ny);
+      if (na >= nextLedgeAlt) {
+        genY = -nextLedgeAlt * M; addLedge(genY, nextLedgeAlt); nextLedgeAlt += LEDGE_EVERY;
+        continue;
+      }
+      var maxDx = Math.sqrt(Math.max(0, CHAIN * CHAIN - dy * dy));
+      var nx = clamp(genX + rnd(-maxDx, maxDx), 46, W - 46);
+      if (Math.abs(nx - genX) > maxDx) nx = genX + Math.sign(nx - genX) * maxDx;
+      var type = pickType(na);
+      var h = mkHold(nx, ny, type); h.path = true;
+      if (type === "move") { h.amp = Math.min(h.amp, 24); h.bx = nx; h.x = nx; }
+      holds.push(h);
+      genX = nx; genY = ny;
+      // presas de adorno / desvío
+      var extra = Math.random() < 0.85 ? (Math.random() < 0.5 ? 1 : 2) : 0;
+      for (var k = 0; k < extra; k++) {
+        for (var tries = 0; tries < 8; tries++) {
+          var ex = rnd(40, W - 40), ey = ny + rnd(-30, 30);
+          if (!farFromAll(ex, ey, 62)) continue;
+          var d = mkHold(ex, ey, pickType(na + 10));
+          if (na > 6 && Math.abs(ex - nx) > 120 && Math.random() < 0.3) d.star = true;
+          holds.push(d); break;
+        }
+      }
+    }
+  }
+  function prune() {
+    var lim = Math.max(checkpoint ? checkpoint.y : 0, camY + H) + 700;
+    holds = holds.filter(function (h) { return h.y < lim || h === checkpoint || isHeld(h); });
+  }
+  function isHeld(h) { return (hands[0] && hands[0].h === h) || (hands[1] && hands[1].h === h); }
+
+  // ---------- trepador ----------
+  function bodyRef() {
+    var a = hands[0] ? handPos(hands[0]) : null, b = hands[1] ? handPos(hands[1]) : null;
+    if (a && b) return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    var p = a || b; if (!p) return null;
+    return { x: p.x + (a ? 6 : -6), y: p.y + 6 };
+  }
+  function reachable(h, px) {
+    if (h.broken) return null;
+    var b = bodyRef(); if (!b) return null;
+    if (h.type !== "ledge" && isHeld(h)) return null;
+    var c = closest(h, px == null ? b.x : px);
+    var dx = c.x - b.x, dy = c.y - b.y;
+    return dx * dx + dy * dy <= REACH * REACH ? c : null;
+  }
+  function grab(h, px) {
+    var c = reachable(h, px); if (!c) return false;
+    var hi;
+    if (!hands[0]) hi = 0; else if (!hands[1]) hi = 1;
+    else {
+      var p0 = handPos(hands[0]), p1 = handPos(hands[1]);
+      var d0 = Math.hypot(p0.x - c.x, p0.y - c.y), d1 = Math.hypot(p1.x - c.x, p1.y - c.y);
+      hi = Math.abs(d0 - d1) < 6 ? 1 - lastMoved : (d0 > d1 ? 0 : 1);
+    }
+    var old = hands[hi] ? handPos(hands[hi]) : (bodyRef() || c);
+    var prevMult = mult();
+    hands[hi] = { h: h, ox: h.type === "ledge" ? c.x - h.x : 0, ax: old.x, ay: old.y, anim: 0 };
+    lastMoved = hi;
+    h.slipT = 0;
+    if (h.type === "crumb" && h.crumbT == null) h.crumbT = Math.max(0.95, 1.45 - altOf(h.y) / 400);
+    sfx.grab(Math.min(6, Math.floor(altOf(h.y) / 20)));
+    burst(c.x, c.y, COL[h.type], 5, 60);
+    if (h.star) {
+      h.star = false; starsGot++; sfx.star();
+      var sp = 150 * mult(); addScore(sp); addFloat(c.x, c.y - 20, "★ +" + sp, GOLD, true); burst(c.x, c.y, GOLD, 18, 200);
+    }
+    if (h.type === "ledge") {
+      if (checkpoint !== h) {
+        if (!h.visited) {
+          h.visited = true; ledgesGot++;
+          if (h.alt > 0) {
+            sfx.ledge(); var bonus = 200 + h.alt * 4; addScore(bonus);
+            chalk = Math.min(3, chalk + 1);
+            banner = { txt: "REPISA · " + h.alt + " m", sub: "+" + bonus + " · +1 magnesio", t: 0, col: PURPLE };
+          }
+        }
+        checkpoint = h;
+      }
+    }
+    // altura y racha
+    var b = bodyRef(), a = altOf(b.y);
+    if (a > maxAlt + 0.01) {
+      if (idleT < 1.1) streak++; else streak = Math.max(0, Math.floor(streak / 2));
+      var gain = a - maxAlt; maxAlt = a;
+      altPts += gain * 10 * mult();
+      var whole = Math.floor(altPts); if (whole > 0) { altPts -= whole; addScore(whole); }
+      if (mult() > prevMult) { addFloat(b.x, b.y - 60, "RACHA x" + mult(), PINK, true); tone(660 + mult() * 110, 0.12, "square", 0.05, 1.3); }
+      if (maxAlt > bestAlt) { bestAlt = Math.floor(maxAlt); try { localStorage.setItem(ALT_KEY, bestAlt); } catch (e) {} }
+    }
+    idleT = 0;
+    updHud();
+    return true;
+  }
+  function release(hi, why) {
+    var hd = hands[hi]; if (!hd) return;
+    var p = handPos(hd);
+    hands[hi] = null;
+    if (why) addFloat(p.x, p.y - 14, why, why === "¡SE ROMPIÓ!" ? ORANGE : BLUE);
+    if (!hands[0] && !hands[1]) startFall(why || "¡SIN AGARRE!");
+  }
+  function startFall(why) {
+    if (mode !== "play") return;
+    var b = bodyRef() || { x: W / 2, y: camY + H / 2 };
+    hands = [null, null];
+    mode = "fall"; streak = 0;
+    fallAnim = { x: b.x, y: b.y, vy: -120, vx: rnd(-60, 60), rot: 0, t: 0, why: why };
+    sfx.fall(); shake = 10;
+    addFloat(b.x, b.y - 30, why, RED, true);
+    updHud();
+  }
+  function respawn() {
+    lives--;
+    if (lives <= 0) { lives = 0; gameOver(); return; }
+    // las presas flojas arriba del punto de regreso vuelven a estar sanas
+    holds.forEach(function (h) { if (h.y < checkpoint.y + 5) { h.broken = false; h.crumbT = null; h.slipT = 0; } });
+    var c = checkpoint, px = c.px != null ? c.px : c.x;
+    hands = [{ h: c, ox: clamp(px - 20, c.x - c.w / 2 + 8, c.x + c.w / 2 - 8) - c.x, ax: 0, ay: 0, anim: 1 },
+             { h: c, ox: clamp(px + 20, c.x - c.w / 2 + 8, c.x + c.w / 2 - 8) - c.x, ax: 0, ay: 0, anim: 1 }];
+    stamina = 100; rocks = []; warns = []; invT = 2; idleT = 0; rockT = 3;
+    mode = "play"; fallAnim = null;
+    banner = { txt: "¡DE NUEVO!", sub: lives === 1 ? "última vida" : lives + " vidas", t: 0, col: CYAN };
+    updHud();
+  }
+  function gameOver() {
+    mode = "over"; overAt = performance.now(); sfx.over();
+    $("endText").innerHTML = "Llegaste a <b style='color:#ff2bd6'>" + Math.floor(maxAlt) + " m</b> con <b style='color:#27e8ff'>" + score + "</b> puntos.<br>" +
+      "Estrellas: <b style='color:#ffd23b'>" + starsGot + "</b> · Repisas: <b style='color:#8a4bff'>" + Math.max(0, ledgesGot - 1) + "</b><br>" +
+      "Récord: <b style='color:#ffd23b'>" + best + "</b> · Mayor altura: <b>" + bestAlt + " m</b>";
+    $("ovEnd").classList.remove("hidden");
+    updHud();
+  }
+  function useChalk() {
+    if (mode !== "play" || paused || chalk <= 0) return;
+    if (stamina >= 99) { addFloat(W / 2, camY + 70, "¡YA TENÉS LAS MANOS SECAS!", "#fff"); return; }
+    chalk--; stamina = Math.min(100, stamina + 45); chalkFx = 1; sfx.chalk();
+    var b = bodyRef(); if (b) { burst(b.x, b.y + 20, "#ffffff", 22, 120); addFloat(b.x, b.y - 40, "MAGNESIO +45", "#fff"); }
+    var bt = $("tChalk"); bt.classList.add("on"); setTimeout(function () { bt.classList.remove("on"); }, 120);
+    updHud();
+  }
+
+  // ---------- partida ----------
+  function newGame() {
+    ac();
+    holds = []; rocks = []; warns = []; parts = []; floats = [];
+    score = 0; lives = 3; stamina = 100; chalk = 2; maxAlt = 0; altPts = 0; streak = 0; idleT = 0; rockT = 4; invT = 0;
+    starsGot = 0; ledgesGot = 0; uid = 0; t = 0; lastMoved = 1;
+    genY = 0; genX = W / 2; nextLedgeAlt = LEDGE_EVERY;
+    var ground = mkHold(W / 2, 0, "ledge"); ground.w = W - 40; ground.px = W / 2; ground.alt = 0; ground.ground = true; ground.visited = true;
+    holds.push(ground); checkpoint = ground; ledgesGot = 1;
+    generate(-H * 2);
+    hands = [{ h: ground, ox: -20, ax: 0, ay: 0, anim: 1 }, { h: ground, ox: 20, ax: 0, ay: 0, anim: 1 }];
+    camY = -H * 0.62;
+    mode = "play"; paused = false;
+    banner = { txt: "¡A TREPAR!", sub: "tocá una presa iluminada", t: 0, col: GREEN };
+    $("ovStart").classList.add("hidden"); $("ovEnd").classList.add("hidden"); $("ovPause").classList.add("hidden");
+    updHud();
+  }
+
+  // ---------- update ----------
+  function update(dt) {
+    t += dt;
+    if (banner) { banner.t += dt; if (banner.t > 2.2) banner = null; }
+    if (shake > 0) shake = Math.max(0, shake - dt * 30);
+    if (chalkFx > 0) chalkFx = Math.max(0, chalkFx - dt * 1.5);
+    for (var i = parts.length - 1; i >= 0; i--) { var p = parts[i]; p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 300 * dt; if (p.t > p.life) parts.splice(i, 1); }
+    for (i = floats.length - 1; i >= 0; i--) { floats[i].t += dt; floats[i].y -= 30 * dt; if (floats[i].t > 1.3) floats.splice(i, 1); }
+    // rocas cayendo (siguen en la caída también)
+    for (i = rocks.length - 1; i >= 0; i--) {
+      var r = rocks[i]; r.vy += 600 * dt; r.y += r.vy * dt; r.rot += r.vr * dt;
+      if (Math.random() < 0.5) parts.push({ x: r.x + rnd(-4, 4), y: r.y - 8, vx: 0, vy: -20, life: 0.3, t: 0, col: "#ff8a6e", r: 1.5 });
+      if (r.y > camY + H + 60) rocks.splice(i, 1);
+    }
+    if (mode === "menu") { camY -= dt * 18; return; }
+    if (mode === "fall") {
+      var f = fallAnim; f.t += dt; f.vy += 900 * dt; f.y += f.vy * dt; f.x += f.vx * dt; f.rot += dt * 5;
+      if (f.t > 1.3) respawn();
+      return;
+    }
+    if (mode !== "play") return;
+
+    // presas
+    for (i = 0; i < holds.length; i++) {
+      var h = holds[i];
+      if (h.crumbT != null && !h.broken) {
+        h.crumbT -= dt;
+        if (h.crumbT <= 0) {
+          h.broken = true; sfx.crack(); burst(holdX(h), h.y, ORANGE, 16, 150);
+          for (var hi = 0; hi < 2; hi++) if (hands[hi] && hands[hi].h === h && mode === "play") release(hi, "¡SE ROMPIÓ!");
+          if (mode !== "play") return;
+        }
+      }
+    }
+    for (hi = 0; hi < 2; hi++) {
+      var hd = hands[hi]; if (!hd) continue;
+      hd.anim = Math.min(1, hd.anim + dt / 0.13);
+      if (hd.h.type === "slip") {
+        hd.h.slipT += dt;
+        if (hd.h.slipT > 1.5) { hd.h.slipT = 0; sfx.slip(); release(hi, "¡SE RESBALÓ!"); if (mode !== "play") return; }
+      }
+    }
+
+    // agarre
+    var a = maxAlt, onLedge = false, drain = 4 + Math.min(7, a / 28), n = 0;
+    for (hi = 0; hi < 2; hi++) {
+      hd = hands[hi]; if (!hd) continue; n++;
+      var ty = hd.h.type;
+      if (ty === "ledge") onLedge = true;
+      drain += ty === "crimp" ? 6 : ty === "slip" ? 4 : ty === "move" ? 2.5 : ty === "crumb" ? 1.5 : 0;
+    }
+    if (n === 1) drain = drain * 1.8 + 3;
+    if (onLedge) stamina = Math.min(100, stamina + 45 * dt);
+    else stamina -= drain * dt;
+    if (stamina < 25 && !onLedge) { lowWarnT -= dt; if (lowWarnT <= 0) { sfx.tired(); lowWarnT = 0.5; } }
+    if (stamina <= 0) { stamina = 0; startFall("¡SIN FUERZA!"); return; }
+
+    idleT += dt;
+    if (idleT > 1.6 && streak > 0 && !onLedge) streak = 0;
+    if (invT > 0) invT -= dt;
+
+    var b = bodyRef();
+    // cámara
+    var target = b.y - H * 0.6;
+    camY += (target - camY) * Math.min(1, dt * 3.2);
+    generate(camY - H);
+    if (Math.random() < 0.02) prune();
+
+    // piedras
+    if (maxAlt >= 40) {
+      rockT -= dt;
+      if (rockT <= 0) {
+        rockT = Math.max(1.2, 4.6 - (maxAlt - 40) / 45) * rnd(0.8, 1.2);
+        var wx = clamp(b.x + rnd(-110, 110), 30, W - 30);
+        warns.push({ x: wx, t: 0, dur: Math.max(0.8, 1.25 - maxAlt / 800), big: maxAlt > 120 && Math.random() < 0.3 });
+        sfx.warn();
+      }
+    }
+    for (i = warns.length - 1; i >= 0; i--) {
+      var w = warns[i]; w.t += dt;
+      if (w.t >= w.dur) { rocks.push({ x: w.x, y: camY - 30, vy: 260, r: w.big ? 19 : 12, rot: 0, vr: rnd(-6, 6) }); sfx.rock(); warns.splice(i, 1); }
+    }
+    if (invT <= 0) {
+      var cx = b.x, cy = b.y + 48;
+      for (i = 0; i < rocks.length; i++) {
+        r = rocks[i]; var dx = r.x - cx, dy2 = r.y - cy;
+        if (dx * dx + dy2 * dy2 < (r.r + 20) * (r.r + 20)) { sfx.hit(); burst(r.x, r.y, "#ff8a6e", 20, 220); rocks.splice(i, 1); startFall("¡PIEDRAZO!"); return; }
+      }
+    }
+  }
+
+  // ---------- dibujo ----------
+  function sy(y) { return y - camY; }
+  function drawWall() {
+    var g = ctx.createLinearGradient(0, 0, 0, H);
+    var hue = (220 + Math.min(80, maxAlt * 0.35)) | 0;
+    g.addColorStop(0, "hsl(" + hue + ",55%,9%)"); g.addColorStop(1, "hsl(" + (hue + 20) + ",50%,4%)");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    // paneles de la pared
+    ctx.strokeStyle = "rgba(138,75,255,0.09)"; ctx.lineWidth = 1;
+    var P = 90, off = ((-camY) % P + P) % P;
+    for (var y = off - P; y < H + P; y += P) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+      var row = Math.round((y - off + camY) / P), sh = (row & 1) ? P / 2 : 0;
+      for (var x = sh; x < W; x += P) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + P); ctx.stroke(); }
+    }
+    // tornillos/agujeros decorativos
+    ctx.fillStyle = "rgba(127,166,200,0.12)";
+    for (y = off - P; y < H + P; y += P) for (x = 22; x < W; x += 45) {
+      var k = Math.round((y - off + camY) / P) * 7 + x;
+      if ((k * 37) % 5 === 0) { ctx.beginPath(); ctx.arc(x + ((k * 13) % 20), y + 30 + ((k * 7) % 30), 2, 0, 6.28); ctx.fill(); }
+    }
+    // marcas de altura
+    ctx.font = "bold 11px system-ui"; ctx.textAlign = "left";
+    var m0 = Math.floor(altOf(camY + H) / 10) * 10;
+    for (var m = m0; m < m0 + 60; m += 10) {
+      var yy = sy(-m * M); if (yy < -10 || yy > H + 10) continue;
+      ctx.strokeStyle = m % 50 === 0 ? "rgba(255,210,59,0.35)" : "rgba(39,232,255,0.18)";
+      ctx.beginPath(); ctx.moveTo(0, yy); ctx.lineTo(m % 50 === 0 ? 26 : 14, yy); ctx.stroke();
+      ctx.fillStyle = m % 50 === 0 ? "rgba(255,210,59,0.7)" : "rgba(127,166,200,0.45)";
+      ctx.fillText(m + " m", 4, yy - 4);
+    }
+    // récord de altura
+    if (bestAlt > 5) {
+      var by = sy(-bestAlt * M);
+      if (by > -5 && by < H + 5) {
+        ctx.setLineDash([6, 6]); ctx.strokeStyle = "rgba(255,210,59,0.5)"; ctx.beginPath(); ctx.moveTo(0, by); ctx.lineTo(W, by); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = GOLD; ctx.textAlign = "right"; ctx.fillText("RÉCORD " + bestAlt + " m", W - 6, by - 4);
+      }
+    }
+    // suelo / ciudad
+    var gy = sy(0);
+    if (gy < H + 10) {
+      ctx.fillStyle = "#050611"; ctx.fillRect(0, gy + 8, W, H - gy);
+      for (var i = 0; i < 14; i++) {
+        var bx = i * 40 + ((i * 17) % 13), bh = 30 + ((i * 53) % 70);
+        ctx.fillStyle = "rgba(20,24,52,0.9)"; ctx.fillRect(bx, gy + 150 - bh, 34, bh + 300);
+        ctx.fillStyle = i % 3 ? "rgba(39,232,255,0.35)" : "rgba(255,43,214,0.35)";
+        for (var wy = gy + 158 - bh; wy < gy + 150; wy += 12) for (var wx = bx + 5; wx < bx + 30; wx += 9) if (((wx + wy) * 31) % 7 < 3) ctx.fillRect(wx, wy, 4, 5);
+      }
+    }
+  }
+  function drawHold(h, reach) {
+    if (h.broken) return;
+    var x = holdX(h), y = sy(h.y); if (y < -40 || y > H + 40) return;
+    var col = COL[h.type], a = reach ? 1 : 0.38;
+    ctx.save(); ctx.globalAlpha = a;
+    if (h.type === "crumb" && h.crumbT != null) { x += Math.sin(t * 60) * (1.45 - h.crumbT) * 2.5; }
+    if (h.type === "slip" && isHeld(h)) { y += h.slipT * 4; }
+    ctx.shadowColor = col; ctx.shadowBlur = reach ? 14 : 4; ctx.fillStyle = col; ctx.strokeStyle = col; ctx.lineWidth = 2;
+    if (h.type === "ledge") {
+      ctx.fillStyle = h.ground ? "rgba(39,232,255,0.25)" : "rgba(138,75,255,0.35)";
+      ctx.fillRect(h.x - h.w / 2, y - 6, h.w, 14);
+      ctx.fillStyle = h.ground ? CYAN : PURPLE; ctx.fillRect(h.x - h.w / 2, y - 6, h.w, 3);
+      ctx.shadowBlur = 0;
+      if (!h.ground) { ctx.fillStyle = "rgba(232,246,255,0.7)"; ctx.font = "bold 10px system-ui"; ctx.textAlign = "center"; ctx.fillText(h.alt + " m · REPISA", h.x, y + 22); }
+    } else if (h.type === "jug") {
+      ctx.beginPath(); ctx.ellipse(x, y, 13, 10, 0, 0, 6.28); ctx.fill();
+      ctx.shadowBlur = 0; ctx.fillStyle = "rgba(0,0,0,0.45)"; ctx.beginPath(); ctx.ellipse(x, y - 2, 7, 4, 0, 0, 6.28); ctx.fill();
+    } else if (h.type === "crimp") {
+      ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x - 13, y - 3, 26, 6, 3) : ctx.rect(x - 13, y - 3, 26, 6); ctx.fill();
+    } else if (h.type === "crumb") {
+      ctx.beginPath();
+      for (var i = 0; i < 7; i++) { var an = i / 7 * 6.28 + h.wob, rr = (i & 1) ? 8 : 12; ctx.lineTo(x + Math.cos(an) * rr, y + Math.sin(an) * rr); }
+      ctx.closePath(); ctx.fill();
+      ctx.shadowBlur = 0; ctx.strokeStyle = "rgba(0,0,0,0.6)"; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(x - 6, y - 4); ctx.lineTo(x, y + 1); ctx.lineTo(x + 5, y - 3); ctx.stroke();
+      if (h.crumbT != null) {
+        ctx.globalAlpha = 1; ctx.strokeStyle = RED; ctx.lineWidth = 2.5; ctx.beginPath();
+        ctx.arc(x, y, 17, -Math.PI / 2, -Math.PI / 2 + 6.28 * Math.max(0, h.crumbT / 1.45)); ctx.stroke();
+      }
+    } else if (h.type === "slip") {
+      ctx.beginPath(); ctx.moveTo(x, y - 12); ctx.lineTo(x + 11, y); ctx.lineTo(x, y + 12); ctx.lineTo(x - 11, y); ctx.closePath(); ctx.fill();
+      ctx.shadowBlur = 0; ctx.fillStyle = "rgba(255,255,255,0.6)"; ctx.beginPath(); ctx.ellipse(x - 3, y - 4, 3, 2, -0.6, 0, 6.28); ctx.fill();
+      ctx.fillStyle = BLUE; var dpy = (t * 30 + h.wob * 10) % 22; ctx.globalAlpha = a * (1 - dpy / 22); ctx.beginPath(); ctx.arc(x + 2, y + 12 + dpy, 2, 0, 6.28); ctx.fill();
+    } else if (h.type === "move") {
+      ctx.shadowBlur = 0; ctx.globalAlpha = a * 0.45; ctx.lineWidth = 2; ctx.setLineDash([4, 5]);
+      ctx.beginPath(); ctx.moveTo(h.bx - h.amp - 6, y); ctx.lineTo(h.bx + h.amp + 6, y); ctx.stroke(); ctx.setLineDash([]);
+      ctx.globalAlpha = a; ctx.shadowBlur = reach ? 14 : 4;
+      ctx.beginPath(); ctx.arc(x, y, 10, 0, 6.28); ctx.fill();
+      ctx.shadowBlur = 0; ctx.fillStyle = "#1a0620"; ctx.font = "bold 11px system-ui"; ctx.textAlign = "center"; ctx.fillText("⇆", x, y + 4);
+    }
+    ctx.restore();
+    if (h.star) {
+      ctx.save(); ctx.translate(x, y - 20); ctx.rotate(Math.sin(t * 2 + h.wob) * 0.3);
+      ctx.fillStyle = GOLD; ctx.shadowColor = GOLD; ctx.shadowBlur = 12; ctx.font = "16px system-ui"; ctx.textAlign = "center"; ctx.fillText("★", 0, 6);
+      ctx.restore();
+    }
+    if (reach && h.type !== "ledge") {
+      ctx.strokeStyle = "rgba(255,255,255," + (0.25 + 0.2 * Math.sin(t * 5 + h.wob)) + ")"; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(x, y, 19, 0, 6.28); ctx.stroke();
+    }
+  }
+  function limb(x1, y1, x2, y2, bend, col, w) {
+    var mx = (x1 + x2) / 2, my = (y1 + y2) / 2, dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1;
+    var ex = mx + (-dy / L) * bend, ey = my + (dx / L) * bend;
+    ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = "round"; ctx.lineJoin = "round";
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(ex, ey); ctx.lineTo(x2, y2); ctx.stroke();
+  }
+  function drawClimber() {
+    var b, hp = [];
+    if (mode === "fall" && fallAnim) {
+      var f = fallAnim;
+      ctx.save(); ctx.translate(f.x, sy(f.y) + 40); ctx.rotate(f.rot);
+      ctx.shadowColor = RED; ctx.shadowBlur = 12;
+      ctx.strokeStyle = RED; ctx.fillStyle = RED;
+      ctx.beginPath(); ctx.arc(0, -32, 9, 0, 6.28); ctx.fill();
+      limb(0, -22, 0, 12, 0, RED, 5);
+      limb(-8, -18, -26, -42, 4, RED, 3.5); limb(8, -18, 26, -42, -4, RED, 3.5);
+      limb(-4, 12, -16, 38, -4, RED, 4); limb(4, 12, 16, 38, 4, RED, 4);
+      ctx.restore();
+      return;
+    }
+    b = bodyRef(); if (!b) return;
+    for (var i = 0; i < 2; i++) {
+      var hd = hands[i]; if (!hd) { hp.push(null); continue; }
+      var p = handPos(hd);
+      if (hd.h.type === "slip") p.y += hd.h.slipT * 4;
+      var k = hd.anim < 1 ? 1 - Math.pow(1 - hd.anim, 3) : 1;
+      hp.push({ x: hd.ax + (p.x - hd.ax) * k, y: hd.ay + (p.y - hd.ay) * k });
+    }
+    var bx = b.x, by = sy(b.y);
+    var tired = stamina < 25 ? Math.sin(t * 40) * (25 - stamina) / 12 : 0;
+    var headY = by + 16, shY = by + 28, hipY = by + 64;
+    var sway = Math.sin(t * 1.7) * 3 + tired;
+    var col = invT > 0 && Math.floor(t * 10) % 2 ? "rgba(39,232,255,0.4)" : CYAN;
+    ctx.save(); ctx.shadowColor = CYAN; ctx.shadowBlur = 12;
+    // brazos
+    var sL = { x: bx - 9 + tired, y: shY }, sR = { x: bx + 9 + tired, y: shY };
+    for (i = 0; i < 2; i++) {
+      var s = i === 0 ? sL : sR, side = i === 0 ? -1 : 1;
+      var q = hp[i];
+      if (q) limb(s.x, s.y, q.x, sy(q.y), side * 7, col, 4);
+      else limb(s.x, s.y, s.x + side * 16, s.y + 26 + Math.sin(t * 6) * 4, side * -5, col, 4);
+    }
+    // torso + cabeza
+    limb(bx + tired, shY - 2, bx + sway, hipY, 0, col, 6);
+    ctx.fillStyle = col; ctx.beginPath(); ctx.arc(bx + tired, headY, 9, 0, 6.28); ctx.fill();
+    ctx.shadowBlur = 0; ctx.fillStyle = PINK; ctx.fillRect(bx + tired - 9, headY - 4, 18, 3); // vincha
+    // piernas
+    ctx.shadowBlur = 10;
+    limb(bx + sway - 3, hipY, bx + sway - 14, hipY + 34 + Math.sin(t * 2.1) * 3, 6, col, 4.5);
+    limb(bx + sway + 3, hipY, bx + sway + 14, hipY + 34 + Math.cos(t * 2.3) * 3, -6, col, 4.5);
+    // manos
+    ctx.fillStyle = "#fff";
+    for (i = 0; i < 2; i++) if (hp[i]) { ctx.beginPath(); ctx.arc(hp[i].x, sy(hp[i].y), 4.5, 0, 6.28); ctx.fill(); }
+    // bolsa de magnesio
+    ctx.shadowBlur = 0; ctx.fillStyle = chalkFx > 0 ? "#fff" : "rgba(255,255,255,0.6)"; ctx.fillRect(bx + sway - 5, hipY - 2, 10, 8);
+    ctx.restore();
+    if (chalkFx > 0) {
+      ctx.fillStyle = "rgba(255,255,255," + chalkFx * 0.25 + ")"; ctx.beginPath(); ctx.arc(bx, by + 40, 60 * (1.2 - chalkFx * 0.5), 0, 6.28); ctx.fill();
+    }
+  }
+  function drawStamina() {
+    var x = 70, y = 12, w = W - 140, h = 12;
+    ctx.fillStyle = "rgba(5,7,15,0.75)"; ctx.fillRect(x - 4, y - 4, w + 8, h + 8);
+    var s = stamina / 100, col = s > 0.5 ? GREEN : s > 0.25 ? GOLD : RED;
+    if (s < 0.25 && Math.floor(t * 6) % 2) col = "#ff9aa5";
+    ctx.fillStyle = "rgba(255,255,255,0.08)"; ctx.fillRect(x, y, w, h);
+    ctx.save(); ctx.shadowColor = col; ctx.shadowBlur = 10; ctx.fillStyle = col; ctx.fillRect(x, y, w * s, h); ctx.restore();
+    ctx.fillStyle = "#fff"; ctx.font = "bold 10px system-ui"; ctx.textAlign = "center"; ctx.fillText("AGARRE", W / 2, y + 10);
+    ctx.textAlign = "left"; ctx.fillStyle = PINK; ctx.font = "bold 12px system-ui";
+    if (mult() > 1) ctx.fillText("x" + mult(), x + w + 10, y + 11);
+    ctx.textAlign = "right"; ctx.fillStyle = "#fff"; ctx.fillText("✋" + chalk, x - 10, y + 11);
+  }
+  function draw() {
+    ctx.save();
+    if (shake > 0) ctx.translate(rnd(-shake, shake), rnd(-shake, shake));
+    drawWall();
+    var b = mode === "play" ? bodyRef() : null;
+    // círculo de alcance
+    if (b) {
+      ctx.setLineDash([5, 7]); ctx.strokeStyle = "rgba(39,232,255,0.16)"; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(b.x, sy(b.y), REACH, 0, 6.28); ctx.stroke(); ctx.setLineDash([]);
+    }
+    computeLabels();
+    for (var i = 0; i < holds.length; i++) {
+      var h = holds[i];
+      var rc = b ? !!reachable(h) : (mode === "menu");
+      if (h.type === "ledge" && isHeld(h)) rc = true;
+      drawHold(h, rc);
+    }
+    if (kbdLabels) labelList.forEach(function (l) {
+      var lx = l.x + (l.h.type === "ledge" ? 0 : 15), ly = sy(l.y) - (l.h.type === "ledge" ? 18 : 18);
+      ctx.fillStyle = "rgba(5,7,15,0.85)"; ctx.strokeStyle = "rgba(255,255,255,0.5)"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(lx, ly, 9, 0, 6.28); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#fff"; ctx.font = "bold 11px system-ui"; ctx.textAlign = "center"; ctx.fillText(l.n, lx, ly + 4);
+    });
+    drawClimber();
+    // piedras
+    for (i = 0; i < rocks.length; i++) {
+      var r = rocks[i]; ctx.save(); ctx.translate(r.x, sy(r.y)); ctx.rotate(r.rot);
+      ctx.fillStyle = "#c86a52"; ctx.shadowColor = RED; ctx.shadowBlur = 10; ctx.beginPath();
+      for (var k = 0; k < 7; k++) { var an = k / 7 * 6.28, rr = r.r * (k % 2 ? 0.8 : 1.05); ctx.lineTo(Math.cos(an) * rr, Math.sin(an) * rr); }
+      ctx.closePath(); ctx.fill(); ctx.restore();
+    }
+    // avisos de piedra
+    for (i = 0; i < warns.length; i++) {
+      var w = warns[i], on = Math.floor(w.t * 10) % 2 === 0;
+      ctx.save(); ctx.globalAlpha = on ? 1 : 0.5;
+      ctx.fillStyle = RED; ctx.shadowColor = RED; ctx.shadowBlur = 14;
+      var wy = 38, sz = w.big ? 15 : 11;
+      ctx.beginPath(); ctx.moveTo(w.x - sz, wy); ctx.lineTo(w.x + sz, wy); ctx.lineTo(w.x, wy + sz * 1.6); ctx.closePath(); ctx.fill();
+      ctx.shadowBlur = 0; ctx.fillStyle = "#fff"; ctx.font = "bold 12px system-ui"; ctx.textAlign = "center"; ctx.fillText("!", w.x, wy + 12);
+      ctx.globalAlpha = 0.12; ctx.fillStyle = RED; ctx.fillRect(w.x - (w.big ? 26 : 18), wy, (w.big ? 52 : 36), H);
+      ctx.restore();
+    }
+    // partículas
+    for (i = 0; i < parts.length; i++) {
+      var p = parts[i]; ctx.globalAlpha = Math.max(0, 1 - p.t / p.life); ctx.fillStyle = p.col;
+      ctx.beginPath(); ctx.arc(p.x, sy(p.y), p.r, 0, 6.28); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    for (i = 0; i < floats.length; i++) {
+      var fl = floats[i]; ctx.globalAlpha = Math.max(0, 1 - fl.t / 1.3);
+      ctx.fillStyle = fl.col; ctx.font = "bold " + (fl.big ? 18 : 13) + "px system-ui"; ctx.textAlign = "center";
+      ctx.fillText(fl.txt, clamp(fl.x, 70, W - 70), sy(fl.y));
+    }
+    ctx.globalAlpha = 1;
+    ctx.restore();
+    if (mode !== "menu") drawStamina();
+    if (banner) {
+      var bt = banner.t, al = bt < 0.25 ? bt / 0.25 : bt > 1.8 ? Math.max(0, (2.2 - bt) / 0.4) : 1;
+      ctx.save(); ctx.globalAlpha = al; ctx.textAlign = "center";
+      ctx.fillStyle = "rgba(5,7,15,0.7)"; ctx.fillRect(0, H * 0.28 - 34, W, 62);
+      ctx.fillStyle = banner.col; ctx.shadowColor = banner.col; ctx.shadowBlur = 16; ctx.font = "900 26px system-ui"; ctx.fillText(banner.txt, W / 2, H * 0.28);
+      ctx.shadowBlur = 0; ctx.fillStyle = "#e8f6ff"; ctx.font = "bold 12px system-ui"; ctx.fillText(banner.sub, W / 2, H * 0.28 + 20);
+      ctx.restore();
+    }
+  }
+  // presas al alcance numeradas de izquierda a derecha (para teclado)
+  function computeLabels() {
+    labelList = [];
+    if (mode !== "play") return;
+    var b = bodyRef(); if (!b) return;
+    var list = [];
+    holds.forEach(function (h) {
+      if (h.type === "ledge") {
+        var c = reachable(h, b.x); if (!c) return;
+        // en la repisa: un punto a cada lado del cuerpo
+        list.push({ h: h, x: clamp(b.x - 30, h.x - h.w / 2 + 8, h.x + h.w / 2 - 8), y: h.y });
+        list.push({ h: h, x: clamp(b.x + 30, h.x - h.w / 2 + 8, h.x + h.w / 2 - 8), y: h.y });
+      } else if (reachable(h)) list.push({ h: h, x: holdX(h), y: h.y });
+    });
+    list.sort(function (p, q) { return p.x - q.x; });
+    list = list.slice(0, 9);
+    list.forEach(function (l, i) { l.n = i + 1; });
+    labelList = list;
+  }
+
+  // ---------- input ----------
+  function tapAt(x, y) {
+    if (mode !== "play" || paused) return;
+    var wy = y + camY, best_ = null, bd = 46 * 46, nearAny = null, nd = 30 * 30;
+    for (var i = 0; i < holds.length; i++) {
+      var h = holds[i]; if (h.broken) continue;
+      var c = closest(h, x), dx = c.x - x, dy = c.y - wy, d = dx * dx + dy * dy;
+      if (reachable(h, x)) { if (d < bd) { bd = d; best_ = h; } }
+      else if (d < nd) { nd = d; nearAny = h; }
+    }
+    if (best_) grab(best_, x);
+    else if (nearAny) { sfx.far(); addFloat(x, wy - 14, isHeld(nearAny) ? "YA LA TENÉS" : "¡MUY LEJOS!", "#9fb6d6"); }
+  }
+  function dirMove(dx, dy) {
+    if (mode !== "play" || paused) return;
+    var b = bodyRef(); if (!b) return;
+    computeLabels();
+    var bestL = null, bs = -1e9;
+    labelList.forEach(function (l) {
+      var vx = l.x - b.x, vy = l.y - b.y, L = Math.hypot(vx, vy) || 1, cs = (vx * dx + vy * dy) / L;
+      if (cs < 0.35) return;
+      var heldHere = hands.some(function (hd) { return hd && hd.h === l.h && Math.abs(handPos(hd).x - l.x) < 12; });
+      if (heldHere) return;
+      var sc = cs * 1.2 + (L / REACH) * 0.5;
+      if (sc > bs) { bs = sc; bestL = l; }
+    });
+    if (bestL) grab(bestL.h, bestL.x); else sfx.far();
+  }
+  cv.addEventListener("pointerdown", function (e) {
+    e.preventDefault();
+    var rc = cv.getBoundingClientRect();
+    kbdLabels = false;
+    tapAt((e.clientX - rc.left) * W / rc.width, (e.clientY - rc.top) * H / rc.height);
+  });
+  cv.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  document.addEventListener("keydown", function (e) {
+    var k = e.key;
+    if (k === " " || k.indexOf("Arrow") === 0) e.preventDefault();
+    if (mode === "menu" || mode === "over") {
+      if ((k === "Enter" || k === " ") && (mode === "menu" || performance.now() - overAt > 1200)) newGame();
+      return;
+    }
+    if (k === "p" || k === "P" || k === "Escape") { setPause(!paused); return; }
+    if (k === "m" || k === "M") { setMute(!muted); return; }
+    if (paused) { if (k === "Enter" || k === " ") setPause(false); return; }
+    if (e.repeat) return;
+    kbdLabels = true;
+    if (k === " " || k === "c" || k === "C") { useChalk(); return; }
+    if (k >= "1" && k <= "9") { computeLabels(); var l = labelList[+k - 1]; if (l) grab(l.h, l.x); else sfx.far(); return; }
+    var lk = k.toLowerCase();
+    if (k === "ArrowUp" || lk === "w") dirMove(0, -1);
+    else if (k === "ArrowDown" || lk === "s") dirMove(0, 1);
+    else if (k === "ArrowLeft" || lk === "a") dirMove(-1, -0.35);
+    else if (k === "ArrowRight" || lk === "d") dirMove(1, -0.35);
+    else if (lk === "q") dirMove(-0.7, -0.7);
+    else if (lk === "e") dirMove(0.7, -0.7);
+  });
+
+  // ---------- pausa / sonido ----------
+  function setPause(p) {
+    if (mode === "menu" || mode === "over") p = false;
+    paused = p;
+    $("ovPause").classList.toggle("hidden", !p);
+  }
+  function setMute(m) {
+    muted = m; try { localStorage.setItem(MUTE_KEY, m ? "1" : "0"); } catch (e) {}
+    $("tSound").innerHTML = (m ? "🔇 MUDO" : "🔊 SONIDO") + "<small>M · " + (m ? "activar" : "silenciar") + "</small>";
+  }
+  setMute(muted);
+  $("tChalk").addEventListener("click", useChalk);
+  $("tPause").addEventListener("click", function () { setPause(!paused); });
+  $("tSound").addEventListener("click", function () { setMute(!muted); });
+  $("btnResume").addEventListener("click", function () { setPause(false); });
+  $("btnStart").addEventListener("click", newGame);
+  $("btnAgain").addEventListener("click", newGame);
+  document.addEventListener("visibilitychange", function () { if (document.hidden && (mode === "play" || mode === "fall")) setPause(true); });
+
+  // ---------- loop ----------
+  var last = performance.now();
+  function frame(now) {
+    var dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (!paused) update(dt);
+    draw();
+    requestAnimationFrame(frame);
+  }
+  // pared de muestra detrás del menú
+  (function () {
+    var ground = mkHold(W / 2, 0, "ledge"); ground.w = W - 40; ground.ground = true; holds.push(ground);
+    generate(-H * 40); camY = -H * 0.7;
+  })();
+  updHud();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
