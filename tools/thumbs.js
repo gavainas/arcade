@@ -34,6 +34,8 @@ const SCALE = 1.5;
     []                      -> no clickear nada: se captura la portada
 */
 const OVERRIDES = {
+  // Toque arriba del canvas (arrastre de un instante, casi no mueve la bici) para que Playwright scrollee al tope y la miniatura muestre la avenida con casas, buzones prendidos y la bici.
+  "cartero-neon": { steps: ["#btnStart", { canvas: [0.5, 0.004] }], wait: 1600 },
   // Trepamos unas presas con el teclado (flecha arriba) y tocamos el borde derecho del canvas (ahí no hay presas) para que Playwright scrollee hasta él y la miniatura lo muestre colgado entre presas de colores.
   "escalada-neon": { steps: ["#btnStart", { key: "ArrowUp" }, { key: "ArrowUp" }, { key: "ArrowUp" }, { canvas: [0.985, 0.5] }], wait: 1300 },
   // El toque en el canvas cae durante el cartel de la ronda (no mueve a Prisma) y sólo hace que Playwright scrollee al tope (barra de OBJETIVO y la punta de la pirámide); esperamos a que caiga el primer enemigo.

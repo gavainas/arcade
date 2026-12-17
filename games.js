@@ -1096,6 +1096,13 @@
       desc: "Trepá una pared de luz infinita presa por presa: tocá una presa dentro de tu alcance y la mano libre va para allá, mientras el AGARRE se gasta (las regletas cansan más y con una sola mano el doble). Presas flojas que se desarman, resbalosas que te sueltan, presas sobre rieles, repisas cada 30 m para recuperar aire, magnesio, estrellas, piedras que caen desde los 40 m, racha hasta x5 y récord de altura.",
       controles: "Tocá o hacé clic en una presa iluminada para agarrarla (se mueve la mano más lejana). Teclado: flechas/WASD eligen la presa más a mano en esa dirección (Q E en diagonal), 1-9 agarran la presa numerada, espacio usa magnesio, P pausa, M silencia",
       fecha: "2026-12-16", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
+    },
+    {
+      id: "cartero-neon", titulo: "Cartero Neón", archivo: "cartero-neon.html",
+      emoji: "📮", categoria: "arcade", tags: ["cartero", "repartir", "paquetes", "bici", "puntería", "esquivar", "rutas", "un jugador"],
+      desc: "Repartí paquetes en bici por una avenida de luz: tiralos hacia el costado a las casas con el buzón prendido, adelantándote porque el paquete sigue avanzando con vos. Al buzón es DIRECTO (racha hasta x5), al jardín vale menos y a la casa equivocada resta. Casas ★ URGENTES, cajas para recargar la bolsa, conos, autos, contramano, peatones, perros que se calman con un paquete y charcos que patinan. Ruta PERFECTA con vida extra y récord guardado.",
+      controles: "Arrastrá sobre la calle para moverte de costado; botones TIRAR ⬅ / TIRAR ➡ y FRENO / TURBO (mantenelos). Teclado: ← → se mueven, ↑ ↓ turbo / freno, A o Z tira a la izquierda, D o X a la derecha, P pausa, M silencia",
+      fecha: "2026-12-17", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
     }
   ];
 
