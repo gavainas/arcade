@@ -34,6 +34,8 @@ const SCALE = 1.5;
     []                      -> no clickear nada: se captura la portada
 */
 const OVERRIDES = {
+  // Toque sobre la plataforma (en la ronda 1 no hay mixtos, así que no hace nada) para que Playwright scrollee al medio del canvas y se vean la cinta y los tachos; esperamos a que pase el cartel de la ronda y la cinta traiga los primeros residuos a la plataforma.
+  "reciclaje-neon": { steps: ["#btnStart", { canvas: [0.5, 0.48] }], wait: 6500 },
   // Toque arriba del canvas (arrastre de un instante, casi no mueve la bici) para que Playwright scrollee al tope y la miniatura muestre la avenida con casas, buzones prendidos y la bici.
   "cartero-neon": { steps: ["#btnStart", { canvas: [0.5, 0.004] }], wait: 1600 },
   // Trepamos unas presas con el teclado (flecha arriba) y tocamos el borde derecho del canvas (ahí no hay presas) para que Playwright scrollee hasta él y la miniatura lo muestre colgado entre presas de colores.

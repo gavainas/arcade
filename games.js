@@ -1103,6 +1103,13 @@
       desc: "Repartí paquetes en bici por una avenida de luz: tiralos hacia el costado a las casas con el buzón prendido, adelantándote porque el paquete sigue avanzando con vos. Al buzón es DIRECTO (racha hasta x5), al jardín vale menos y a la casa equivocada resta. Casas ★ URGENTES, cajas para recargar la bolsa, conos, autos, contramano, peatones, perros que se calman con un paquete y charcos que patinan. Ruta PERFECTA con vida extra y récord guardado.",
       controles: "Arrastrá sobre la calle para moverte de costado; botones TIRAR ⬅ / TIRAR ➡ y FRENO / TURBO (mantenelos). Teclado: ← → se mueven, ↑ ↓ turbo / freno, A o Z tira a la izquierda, D o X a la derecha, P pausa, M silencia",
       fecha: "2026-12-17", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
+    },
+    {
+      id: "reciclaje-neon", titulo: "Reciclaje Neón", archivo: "reciclaje-neon.html",
+      emoji: "♻️", categoria: "reflejos", tags: ["reciclaje", "separar", "clasificar", "tachos", "cinta", "residuos", "rapidez", "un jugador"],
+      desc: "Una cinta trae residuos a la plataforma y tenés que tirar cada uno al tacho de su material deslizando hacia él: plástico, papel o vidrio. Si la cinta se llena, se atasca. MIXTOS que hay que desarmar en dos, PILAS que van al tacho rojo antes de derramarse, residuos ★ dorados x3, bonus por rapidez, racha hasta x5 y, desde la ronda 4, tachos que cambian de lugar. Ronda limpia devuelve una vida.",
+      controles: "Deslizá desde cualquier lado hacia el tacho (← ↓ →, pilas ↑) o tocá el tacho; tocá un MIXTO en la plataforma para desarmarlo. Teclado: flechas o WASD tiran al tacho de ese lado, ESPACIO o E desarma, P pausa, M silencia",
+      fecha: "2026-12-18", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
     }
   ];
 
