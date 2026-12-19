@@ -1110,6 +1110,13 @@
       desc: "Una cinta trae residuos a la plataforma y tenés que tirar cada uno al tacho de su material deslizando hacia él: plástico, papel o vidrio. Si la cinta se llena, se atasca. MIXTOS que hay que desarmar en dos, PILAS que van al tacho rojo antes de derramarse, residuos ★ dorados x3, bonus por rapidez, racha hasta x5 y, desde la ronda 4, tachos que cambian de lugar. Ronda limpia devuelve una vida.",
       controles: "Deslizá desde cualquier lado hacia el tacho (← ↓ →, pilas ↑) o tocá el tacho; tocá un MIXTO en la plataforma para desarmarlo. Teclado: flechas o WASD tiran al tacho de ese lado, ESPACIO o E desarma, P pausa, M silencia",
       fecha: "2026-12-18", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
+    },
+    {
+      id: "paracaidas-neon", titulo: "Paracaídas Neón", archivo: "paracaidas-neon.html",
+      emoji: "🪂", categoria: "reflejos", tags: ["paracaidas", "caida libre", "aros", "viento", "aterrizaje", "diana", "timing", "un jugador"],
+      desc: "Saltá del avión, pasá por los aros en caída libre y elegí cuándo abrir: cuanto más bajo, más puntos, pero menos tiempo para corregir el viento y caer en la diana. Frená justo antes de tocar el piso para un aterrizaje suave x1.5. Pájaros, drones, nubes de tormenta, laguna y árboles fuera de la pista. Salto perfecto = vida extra.",
+      controles: "Mantené apretada la mitad izquierda o derecha (o ← →) para moverte; botón de abajo, ESPACIO o ↑ para abrir el paracaídas y para frenar. P pausa, M silencia",
+      fecha: "2026-12-19", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
     }
   ];
 
