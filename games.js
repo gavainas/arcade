@@ -1117,6 +1117,13 @@
       desc: "Saltá del avión, pasá por los aros en caída libre y elegí cuándo abrir: cuanto más bajo, más puntos, pero menos tiempo para corregir el viento y caer en la diana. Frená justo antes de tocar el piso para un aterrizaje suave x1.5. Pájaros, drones, nubes de tormenta, laguna y árboles fuera de la pista. Salto perfecto = vida extra.",
       controles: "Mantené apretada la mitad izquierda o derecha (o ← →) para moverte; botón de abajo, ESPACIO o ↑ para abrir el paracaídas y para frenar. P pausa, M silencia",
       fecha: "2026-12-19", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
+    },
+    {
+      id: "safari-neon", titulo: "Safari Neón", archivo: "safari-neon.html",
+      emoji: "📸", categoria: "reflejos", tags: ["safari", "fotografia", "camara", "animales", "zoom", "punteria", "timing", "un jugador"],
+      desc: "Recorré la sabana de luz en jeep con la cámara en la mano y cumplí los 3 encargos de la revista: la jirafa comiendo, el león rugiendo, la garza en vuelo… Encuadrá entero, grande y centrado, y acompañá al animal con el visor para que no salga movida (con más zoom, más cuesta). Momentos x2, animales dorados x3, racha hasta x5, arbustos que tapan, baches y rollo limitado.",
+      controles: "Mouse apunta y click dispara; en el celu arrastrá para apuntar y tocá (o el botón 📷) para disparar. Zoom con la rueda, los botones − + o Q / E. Teclado: flechas o WASD para el visor y ESPACIO para la foto. P pausa, M silencia",
+      fecha: "2026-12-20", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
     }
   ];
 

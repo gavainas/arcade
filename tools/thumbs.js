@@ -34,6 +34,8 @@ const SCALE = 1.5;
     []                      -> no clickear nada: se captura la portada
 */
 const OVERRIDES = {
+  // Click del mouse arriba del canvas (durante el cartel del safari no dispara) para que Playwright scrollee al tope; esperamos a que pase el cartel y se vean los encargos, el visor y el obturador.
+  "safari-neon": { steps: ["#btnStart", { canvas: [0.62, 0.004] }], wait: 3200 },
   // Toque arriba del canvas (mueve un instante al paracaidista) para que Playwright scrollee al tope; esperamos a que pase el cartel del salto y se vean aros, nubes y el altímetro.
   "paracaidas-neon": { steps: ["#btnStart", { canvas: [0.5, 0.004] }], wait: 3500 },
   // Toque sobre la plataforma (en la ronda 1 no hay mixtos, así que no hace nada) para que Playwright scrollee al medio del canvas y se vean la cinta y los tachos; esperamos a que pase el cartel de la ronda y la cinta traiga los primeros residuos a la plataforma.
