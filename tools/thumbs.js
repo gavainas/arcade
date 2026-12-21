@@ -34,6 +34,8 @@ const SCALE = 1.5;
     []                      -> no clickear nada: se captura la portada
 */
 const OVERRIDES = {
+  // Toque corto en el medio del canvas (apenas levanta la tabla) para que Playwright scrollee hasta la ola; la foto sale con la pared, el tubo y el surfista bajando.
+  "surf-neon": { steps: ["#btnStart", { canvas: [0.5, 0.42] }], wait: 1750 },
   // Click del mouse arriba del canvas (durante el cartel del safari no dispara) para que Playwright scrollee al tope; esperamos a que pase el cartel y se vean los encargos, el visor y el obturador.
   "safari-neon": { steps: ["#btnStart", { canvas: [0.62, 0.004] }], wait: 3200 },
   // Toque arriba del canvas (mueve un instante al paracaidista) para que Playwright scrollee al tope; esperamos a que pase el cartel del salto y se vean aros, nubes y el altímetro.

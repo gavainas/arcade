@@ -1124,6 +1124,13 @@
       desc: "Recorré la sabana de luz en jeep con la cámara en la mano y cumplí los 3 encargos de la revista: la jirafa comiendo, el león rugiendo, la garza en vuelo… Encuadrá entero, grande y centrado, y acompañá al animal con el visor para que no salga movida (con más zoom, más cuesta). Momentos x2, animales dorados x3, racha hasta x5, arbustos que tapan, baches y rollo limitado.",
       controles: "Mouse apunta y click dispara; en el celu arrastrá para apuntar y tocá (o el botón 📷) para disparar. Zoom con la rueda, los botones − + o Q / E. Teclado: flechas o WASD para el visor y ESPACIO para la foto. P pausa, M silencia",
       fecha: "2026-12-20", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
+    },
+    {
+      id: "surf-neon", titulo: "Surf Neón", archivo: "surf-neon.html",
+      emoji: "🏄", categoria: "deportes", tags: ["surf", "ola", "tubo", "aereo", "giros", "un boton", "fisica", "un jugador"],
+      desc: "La ola rompe detrás tuyo y te persigue: mantené apretado para subir por la pared y soltá para bajar ganando velocidad. Metete en el tubo pegado a la rompiente, salí volando por el labio y girá 360, 720 o 1080 en el aire, pero caé con la tabla derecha. Estrellas, ★ dorados, racha hasta x5, rocas, bodyboarders y gaviotas. Ola perfecta = vida extra.",
+      controles: "Mantené apretada la pantalla, el mouse, ESPACIO o ↑ para subir; soltá para bajar. En el aire soltá y volvé a apretar para girar, y soltá para caer derecho. P pausa, M silencia",
+      fecha: "2026-12-21", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
     }
   ];
 
