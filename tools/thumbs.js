@@ -34,6 +34,8 @@ const SCALE = 1.5;
     []                      -> no clickear nada: se captura la portada
 */
 const OVERRIDES = {
+  // Toque en el medio del canvas durante el cartel del pedido (no toca la arcilla) para que Playwright scrollee al torno.
+  "alfarero-neon": { steps: ["#btnStart", { canvas: [0.5, 0.5] }], wait: 2300 },
   // Toque corto en el medio del canvas (apenas levanta la tabla) para que Playwright scrollee hasta la ola; la foto sale con la pared, el tubo y el surfista bajando.
   "surf-neon": { steps: ["#btnStart", { canvas: [0.5, 0.42] }], wait: 1750 },
   // Click del mouse arriba del canvas (durante el cartel del safari no dispara) para que Playwright scrollee al tope; esperamos a que pase el cartel y se vean los encargos, el visor y el obturador.

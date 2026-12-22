@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ALFARERO NEÓN · NEON ARCADE</title>
+<style>
+  :root{--bg:#070a16;--cyan:#27e8ff;--pink:#ff2bd6;--purple:#8a4bff;--gold:#ffd23b;--green:#39ff9e;--red:#ff4d5e;--ink:#e8f6ff;--muted:#7fa6c8;}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  body{background:radial-gradient(120% 70% at 50% -10%,#16204a 0%,var(--bg) 55%,#03040a 100%) fixed;color:var(--ink);
+    font-family:"Segoe UI",system-ui,sans-serif;min-height:100vh;padding:16px 14px 36px;display:flex;flex-direction:column;align-items:center;}
+  .stage{position:relative;width:100%;max-width:480px;}
+  .back{display:inline-block;color:var(--muted);text-decoration:none;font-size:13px;margin-bottom:8px;letter-spacing:.5px;}
+  .back:hover{color:var(--cyan);}
+  header{text-align:center;margin-bottom:8px;}
+  .logo{font-size:clamp(24px,7vw,38px);font-weight:900;letter-spacing:2px;line-height:1;
+    background:linear-gradient(90deg,var(--cyan),var(--pink),var(--purple),var(--cyan));background-size:300% auto;
+    -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite;}
+  @keyframes shine{to{background-position:300% center;}}
+  .sub{margin-top:5px;color:var(--pink);font-weight:600;letter-spacing:5px;font-size:11px;}
+  .hud{display:flex;gap:8px;margin:4px 0 6px;font-size:11px;letter-spacing:1px;color:var(--muted);}
+  .hud .box{flex:1;text-align:center;background:linear-gradient(180deg,rgba(20,28,58,.7),rgba(10,14,30,.7));border:1px solid rgba(138,75,255,.25);border-radius:12px;padding:6px 4px;}
+  .hud .box b{display:block;font-size:17px;font-weight:900;color:var(--cyan);margin-top:2px;}
+  .hud .box.p b{color:var(--pink);} .hud .box.g b{color:var(--gold);} .hud .box.r b{color:var(--red);}
+  .status{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin:0 4px 7px;letter-spacing:.5px;}
+  .status b{color:var(--ink);} .status .streak b{color:var(--pink);}
+  .wrap{position:relative;border-radius:18px;overflow:hidden;border:1px solid rgba(138,75,255,.35);box-shadow:0 14px 40px rgba(0,0,0,.5);touch-action:none;user-select:none;-webkit-user-select:none;}
+  canvas{display:block;width:100%;height:auto;background:#050813;touch-action:none;}
+  .hint{margin-top:10px;text-align:center;font-size:12px;color:var(--muted);line-height:1.5;}
+  .hint b{color:var(--ink);}
+  .overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px;
+    background:rgba(5,7,15,.9);backdrop-filter:blur(3px);gap:10px;z-index:5;overflow-y:auto;}
+  .overlay.hidden{display:none;}
+  .overlay h2{font-size:clamp(22px,6vw,30px);font-weight:900;letter-spacing:1px;background:linear-gradient(90deg,var(--cyan),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .overlay p{font-size:13px;color:var(--muted);line-height:1.5;max-width:400px;}
+  .overlay .big{font-size:48px;}
+  .legend{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:12.5px;text-align:left;color:var(--ink);max-width:390px;}
+  .legend span:nth-child(odd){font-weight:900;white-space:nowrap;}
+  .btn{cursor:pointer;border:none;border-radius:999px;padding:13px 32px;font-size:15px;font-weight:800;letter-spacing:1px;color:#031018;font-family:inherit;
+    background:linear-gradient(90deg,var(--cyan),var(--pink));box-shadow:0 8px 24px rgba(255,43,214,.3);}
+  .btn:hover{transform:translateY(-2px);}
+  .final{font-size:15px;color:var(--ink);line-height:1.7;}
+  .final b{color:var(--gold);}
+  .newrec{color:var(--pink);font-weight:900;letter-spacing:2px;animation:blink .6s steps(2) infinite;}
+  .newrec.hidden{display:none;}
+  @keyframes blink{50%{opacity:.25;}}
+</style>
+</head>
+<body>
+<div class="stage">
+  <a class="back" href="index.html">← Volver al arcade</a>
+  <header><div class="logo">ALFARERO NEÓN</div><div class="sub">MOJÁ · MODELÁ · HORNEÁ</div></header>
+  <div class="hud">
+    <div class="box">PUNTOS<b id="hScore">0</b></div>
+    <div class="box p">PEDIDO<b id="hOrder">1</b></div>
+    <div class="box r">VIDAS<b id="hLives">♥♥♥</b></div>
+    <div class="box g">RÉCORD<b id="hBest">0</b></div>
+  </div>
+  <div class="status">
+    <span>🏺 Pieza <b id="sName">—</b></span>
+    <span>📐 Parecido <b id="sAcc">0%</b></span>
+    <span class="streak">🔥 Racha <b id="sStreak">x1</b></span>
+  </div>
+  <div class="wrap" id="wrap">
+    <canvas id="cv" width="960" height="1140"></canvas>
+    <div class="overlay" id="ovStart">
+      <div class="big">🏺</div><h2>ALFARERO NEÓN</h2>
+      <p>La arcilla gira en el torno. <b style="color:#e8f6ff">Apoyá el dedo en el borde y arrastrá</b> hacia adentro o hacia afuera hasta copiar la silueta de luz que pidió el cliente.</p>
+      <div class="legend">
+        <span style="color:#ff2bd6">〰 TEMBLOR</span><span>si tirás de golpe la pieza tiembla; si llega al tope, se desploma. Despacio y parejo.</span>
+        <span style="color:#27e8ff">💧 AGUA</span><span>modelar seca la arcilla: seca se pone dura y tiembla el doble. Mantené MOJAR.</span>
+        <span style="color:#ff9838">🔥 HORNO</span><span>con 70% de parecido ya podés hornear. Mantené para calentar y <b>soltá en la franja dorada</b>: x1.5.</span>
+        <span style="color:#ffd23b">★ ESTRELLAS</span><span>94% de parecido = 3 estrellas y sube la racha (hasta x5).</span>
+        <span style="color:#39ff9e">◉ BURBUJAS</span><span>desde el pedido 3: pinchalas antes de que revienten.</span>
+      </div>
+      <p>3 vidas. 97% de parecido + horneada dorada: <b style="color:#ffd23b">OBRA MAESTRA</b>, vida extra.</p>
+      <button class="btn" id="btnStart">¡AL TORNO!</button>
+    </div>
+    <div class="overlay hidden" id="ovEnd">
+      <h2>¡CERRÓ EL TALLER!</h2>
+      <canvas id="shelf" width="800" height="300" style="width:100%;max-width:400px;background:transparent;border-radius:12px"></canvas>
+      <div class="final" id="finalTxt"></div>
+      <div class="newrec hidden" id="newRec">★ NUEVO RÉCORD ★</div>
+      <button class="btn" id="btnAgain">AMASAR DE NUEVO</button>
+    </div>
+  </div>
+  <div class="hint"><b>Arrastrá</b> el borde para modelar · teclado: <b>↑ ↓</b> mueven la mano, <b>← →</b> achican / agrandan, <b>ESPACIO</b> moja (o pincha la burbuja), <b>ENTER</b> al horno · <b>P</b> pausa · <b>M</b> sonido</div>
+</div>
+<script>
+(function () {
+  "use strict";
+  var cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+  var W = cv.width, H = cv.height;
+  var BEST_KEY = "alfarero-neon-best";
+  var $ = function (id) { return document.getElementById(id); };
+  var hScore = $("hScore"), hOrder = $("hOrder"), hLives = $("hLives"), hBest = $("hBest");
+  var sName = $("sName"), sAcc = $("sAcc"), sStreak = $("sStreak");
+  var ovStart = $("ovStart"), ovEnd = $("ovEnd");
+  var best = 0;
+  try { best = parseInt(localStorage.getItem(BEST_KEY), 10) || 0; } catch (e) {}
+  hBest.textContent = best;
+
+  // ---------- Sonido ----------
+  var actx = null, muted = false;
+  function ac() { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === "suspended") actx.resume(); return actx; }
+  function tone(f, d, type, vol, slide) {
+    if (muted) return;
+    try {
+      var a = ac(), o = a.createOscillator(), g = a.createGain(), t = a.currentTime;
+      o.type = type || "sine"; o.frequency.setValueAtTime(f, t);
+      if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, slide), t + d);
+      g.gain.setValueAtTime(vol || 0.12, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + d + 0.02);
+    } catch (e) {}
+  }
+  function noise(d, vol, freq) {
+    if (muted) return;
+    try {
+      var a = ac(), n = Math.floor(a.sampleRate * d), b = a.createBuffer(1, n, a.sampleRate), ch = b.getChannelData(0);
+      for (var i = 0; i < n; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / n);
+      var s = a.createBufferSource(), g = a.createGain(), f = a.createBiquadFilter();
+      f.type = "lowpass"; f.frequency.value = freq || 900;
+      s.buffer = b; g.gain.value = vol || 0.2; s.connect(f); f.connect(g); g.connect(a.destination); s.start();
+    } catch (e) {}
+  }
+  function arp(fs, gap, type, vol) { fs.forEach(function (f, i) { setTimeout(function () { tone(f, 0.14, type || "triangle", vol || 0.1); }, i * (gap || 70)); }); }
+
+  // ---------- Utilidades ----------
+  var TAU = Math.PI * 2;
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function rand(a, b) { return a + Math.random() * (b - a); }
+  function rr(c, x, y, w, h, r) {
+    c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+  }
+  function text(t, x, y, s, col, al, glow) {
+    ctx.font = "900 " + s + "px 'Segoe UI',system-ui,sans-serif"; ctx.textAlign = al || "center"; ctx.textBaseline = "middle";
+    ctx.shadowColor = col; ctx.shadowBlur = glow === undefined ? 14 : glow; ctx.fillStyle = col; ctx.fillText(t, x, y); ctx.shadowBlur = 0;
+  }
+
+  // ---------- Piezas: radios de abajo hacia arriba ----------
+  var N = 56, CX = 480, BASE = 905, RMIN = 26, RMAX = 250, R0 = 135;
+  var SHAPES = [
+    { n: "Cuenco", h: 330, p: [95, 150, 195, 220, 232], lv: 1 },
+    { n: "Vaso", h: 440, p: [105, 112, 125, 142, 165], lv: 1 },
+    { n: "Mate", h: 380, p: [80, 150, 175, 150, 100, 112], lv: 1 },
+    { n: "Tinaja", h: 520, p: [95, 170, 212, 205, 150, 110, 130], lv: 2 },
+    { n: "Florero", h: 580, p: [100, 150, 170, 130, 80, 78, 125], lv: 2 },
+    { n: "Copa", h: 520, p: [150, 70, 45, 60, 150, 180, 175], lv: 3 },
+    { n: "Tulipán", h: 540, p: [120, 75, 85, 160, 185, 150, 190], lv: 3 },
+    { n: "Campana", h: 480, p: [215, 185, 150, 135, 118, 75, 55], lv: 3 },
+    { n: "Botella", h: 620, p: [130, 150, 150, 140, 80, 45, 42, 58], lv: 4 },
+    { n: "Reloj de arena", h: 560, p: [175, 165, 110, 52, 110, 165, 175], lv: 4 },
+    { n: "Ánfora", h: 620, p: [70, 95, 160, 205, 195, 110, 62, 70, 105], lv: 5 },
+    { n: "Trompo", h: 500, p: [50, 90, 190, 230, 170, 80, 60], lv: 5 },
+    { n: "Doble panza", h: 620, p: [110, 180, 175, 90, 95, 145, 135, 70, 95], lv: 6 },
+    { n: "Candelabro", h: 600, p: [190, 95, 50, 95, 55, 95, 50, 90, 135], lv: 7 },
+    { n: "Pagoda", h: 620, p: [200, 200, 110, 160, 155, 85, 120, 60, 55], lv: 8 }
+  ];
+  var GLAZES = [["#27e8ff", "#1b4d9e"], ["#ff2bd6", "#6a1b8f"], ["#39ff9e", "#0f6a5a"], ["#ff9838", "#8a2340"], ["#8a4bff", "#2a2080"], ["#ff6d8a", "#5a1b6f"]];
+
+  function profile(pts) {            // Catmull-Rom muestreado en N anillos
+    var out = [], m = pts.length - 1;
+    for (var i = 0; i < N; i++) {
+      var u = i / (N - 1) * m, k = Math.min(m - 1, Math.floor(u)), t = u - k;
+      var a = pts[Math.max(0, k - 1)], b = pts[k], c = pts[k + 1], d = pts[Math.min(m, k + 2)];
+      var v = 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
+      out.push(clamp(v, RMIN + 6, RMAX - 6));
+    }
+    return out;
+  }
+
+  // ---------- Estado ----------
+  var state = "start", paused = false, timeT = 0, stT = 0;
+  var score = 0, lives = 3, order = 1, streak = 0;
+  var r = [], target = [], hgt = 440, shape = SHAPES[0], glaze = GLAZES[0], pattern = 0, golden = false, memory = false, ghostT = 0;
+  var timeLeft = 40, timeMax = 40, water = 1, wob = 0, acc = 0, spin = 0, contact = false, lead = 0, usedKeys = false;
+  var bubble = null, bubbleIn = 9, lastTick = 0, lastShape = "";
+  var temp = 0, heating = false, zone = 0.75, zoneW = 0.08, kilnRes = null;
+  var res = null, shelf = [], parts = [], floats = [], toast = "", toastT = 0;
+  var totals = { ok: 0, stars: 0, master: 0, bestAcc: 0 };
+  var ptr = null, kh = N * 0.5, keys = {}, wetPtr = false, heatPtr = false;
+  var B_WET = { x: 40, y: 1012, w: 420, h: 104 }, B_KILN = { x: 500, y: 1012, w: 420, h: 104 };
+
+  function mult() { return 1 + Math.min(4, streak); }
+  function ringY(i) { return BASE - i / (N - 1) * hgt; }
+  function ringAt(y) { return clamp((BASE - y) / hgt * (N - 1), 0, N - 1); }
+  function radAt(f) { var k = Math.min(N - 2, Math.floor(f)); return r[k] + (r[k + 1] - r[k]) * (f - k); }
+  function wetHeld() { return state === "shape" && (wetPtr || (keys.wet && !contact)); }
+
+  function newGame() {
+    score = 0; lives = 3; order = 1; streak = 0; shelf = []; lastShape = "";
+    totals = { ok: 0, stars: 0, master: 0, bestAcc: 0 };
+    startOrder();
+  }
+  function startOrder() {
+    var pool = SHAPES.filter(function (s) { return s.lv <= order && s.n !== lastShape && s.lv >= Math.min(5, order - 4); });
+    if (order === 1) pool = [SHAPES[2]];
+    shape = pool[Math.floor(Math.random() * pool.length)]; lastShape = shape.n;
+    var pts = shape.p.slice();
+    if (order > 5) pts = pts.map(function (v) { return clamp(v * rand(0.88, 1.12), 42, 240); });
+    target = profile(pts); hgt = shape.h;
+    r = []; for (var i = 0; i < N; i++) r.push(R0);
+    golden = order % 4 === 0; memory = order >= 6 && order % 3 === 0;
+    glaze = golden ? ["#ffd23b", "#a8601a"] : GLAZES[Math.floor(Math.random() * GLAZES.length)];
+    pattern = Math.floor(Math.random() * 4);
+    timeMax = Math.max(22, 45 - order * 1.6); timeLeft = timeMax;
+    water = 1; wob = 0; bubble = null; bubbleIn = rand(6, 10); contact = false; ptr = null; wetPtr = heatPtr = false; keys = {};
+    kh = N * 0.5; ghostT = 5; parts = []; res = null; kilnRes = null;
+    measure(); setState("intro"); updateHud();
+    arp(golden ? [523, 659, 784, 1046] : [330, 440, 554], 80);
+  }
+  function setState(s) { state = s; stT = 0; }
+  function measure() {
+    var e = 0; for (var i = 0; i < N; i++) e += Math.abs(r[i] - target[i]);
+    acc = clamp(100 - e / N * Math.min(1.9, 1.45 + order * 0.035), 0, 100);
+  }
+  function starsOf(a) { return a >= 94 ? 3 : a >= 85 ? 2 : a >= 70 ? 1 : 0; }
+  function updateHud() {
+    hScore.textContent = score; hOrder.textContent = order;
+    var s = ""; for (var i = 0; i < lives; i++) s += "♥"; hLives.textContent = s || "—";
+    sName.textContent = shape.n + (golden ? " ★" : ""); sAcc.textContent = Math.floor(acc) + "%"; sStreak.textContent = "x" + mult();
+  }
+  function say(t) { toast = t; toastT = 1.6; }
+  function floater(t, x, y, col, s) { floats.push({ t: t, x: x, y: y, col: col, s: s || 32, l: 1.3 }); }
+  function burst(x, y, n, col, sp) {
+    for (var i = 0; i < n; i++) { var a = rand(0, TAU), v = rand(sp * 0.2, sp); parts.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - sp * 0.3, l: rand(0.4, 1), col: col, r: rand(2, 6) }); }
+  }
+
+  // ---------- Modelado ----------
+  // Lleva los anillos cercanos a f hacia el radio pedido; devuelve la velocidad aplicada en px/s
+  function press(f, want, dt) {
+    want = clamp(want, RMIN, RMAX);
+    var cur = radAt(f), d = want - cur, hard = water <= 0 ? 0.3 : 1;
+    var sp = clamp(Math.abs(d) * 9, 0, 330) * hard, sig = 1.9;
+    var i0 = Math.max(0, Math.floor(f - 7)), i1 = Math.min(N - 1, Math.ceil(f + 7));
+    for (var i = i0; i <= i1; i++) {
+      var g = Math.exp(-(i - f) * (i - f) / (2 * sig * sig)), di = want - r[i];
+      // sólo empuja en el sentido de la mano: un vecino que ya pasó ese radio no se toca
+      if (di * d <= 0) continue;
+      r[i] += clamp(di * Math.min(1, 9 * dt), -sp * dt, sp * dt) * g;
+    }
+    // la mano alisa lo que toca
+    var c = r.slice();
+    for (i = Math.max(1, i0 + 2); i <= Math.min(N - 2, i1 - 2); i++) r[i] += ((c[i - 1] + c[i + 1]) / 2 - c[i]) * Math.min(0.5, 6 * dt);
+    return sp;
+  }
+  function collapse() {
+    contact = false; lives--; streak = 0; setState("collapse");
+    burst(CX, BASE - hgt / 2, 60, "#c98bff", 520); noise(0.8, 0.4, 600); tone(200, 0.7, "sawtooth", 0.1, 45); updateHud();
+  }
+  function popBubble() {
+    var y = ringY(bubble.i), x = CX + bubble.fx * r[bubble.i];
+    score += 50; floater("+50", x, y - 30, "#39ff9e"); burst(x, y, 16, "#39ff9e", 260); tone(900, 0.09, "square", 0.06, 1500); bubble = null; bubbleIn = rand(6, 11); updateHud();
+  }
+  function toKiln(auto) {
+    if (state !== "shape") return;
+    if (acc < 70) {
+      if (!auto) { say("Todavía no se parece: llegá al 70%"); tone(160, 0.15, "square", 0.05); return; }
+      lives--; streak = 0; res = { ok: false }; setState("result"); arp([330, 262, 196], 120, "sawtooth", 0.06); updateHud(); return;
+    }
+    contact = false; ptr = null; wetPtr = heatPtr = false; keys = {}; temp = 0; heating = false;
+    zone = rand(0.66, 0.86); zoneW = Math.max(0.055, 0.1 - order * 0.004);
+    setState("kiln"); noise(0.5, 0.15, 400);
+  }
+  function endKiln() {
+    var d = Math.abs(temp - zone), k;
+    if (d <= zoneW / 2) k = { m: 1.5, t: "¡PUNTO JUSTO! x1.5", c: "#ffd23b", gold: true };
+    else if (d <= zoneW / 2 + 0.09) k = { m: 1.2, t: "BIEN COCIDA x1.2", c: "#39ff9e" };
+    else if (temp < zone) k = { m: 0.9, t: "MEDIO CRUDA x0.9", c: "#7fa6c8" };
+    else k = { m: 0.6, t: "¡SE PASÓ! x0.6", c: "#ff4d5e", burnt: true };
+    kilnRes = k;
+    var st = starsOf(acc), master = acc >= 97 && !!k.gold;
+    if (st === 3) streak++; else if (st === 1) streak = 0;
+    var tb = st >= 2 ? Math.round(timeLeft) * 5 : 0;
+    var pts = Math.round((acc * 5 + st * 100 + tb) * k.m * (golden ? 2 : 1) * mult());
+    score += pts; totals.ok++; totals.stars += st; totals.bestAcc = Math.max(totals.bestAcc, acc);
+    var life = false;
+    if (master) { totals.master++; if (lives < 5) { lives++; life = true; } }
+    res = { ok: true, st: st, pts: pts, tb: tb, k: k, master: master, life: life, m: mult(), acc: acc };
+    shelf.push({ r: r.slice(), h: hgt, g: glaze, p: pattern, st: st, acc: acc, burnt: !!k.burnt });
+    setState("result"); burst(CX, BASE - hgt / 2, 40, k.c, 480);
+    arp(master ? [523, 659, 784, 1046, 1318, 1568] : k.burnt ? [392, 330, 262] : [440, 554, 659, 880], 80); updateHud();
+  }
+  function next() {
+    if (state !== "result" && state !== "collapse") return;
+    if (lives <= 0) gameOver(); else { order++; startOrder(); }
+  }
+
+  function update(dt) {
+    timeT += dt; stT += dt; if (toastT > 0) toastT -= dt;
+    spin += dt * (state === "result" ? 1.6 : 7);
+    var i;
+    for (i = parts.length - 1; i >= 0; i--) { var q = parts[i]; q.l -= dt; q.vy += 700 * dt; q.x += q.vx * dt; q.y += q.vy * dt; if (q.l <= 0) parts.splice(i, 1); }
+    for (i = floats.length - 1; i >= 0; i--) { floats[i].l -= dt; floats[i].y -= 45 * dt; if (floats[i].l <= 0) floats.splice(i, 1); }
+    if (state === "intro") { if (stT > 1.7) setState("shape"); return; }
+    if (state === "collapse") {
+      for (i = 0; i < N; i++) { var goal = 215 * Math.sqrt(1 - Math.pow(i / N, 2)) + 20; r[i] += (goal - r[i]) * Math.min(1, 5 * dt); }
+      hgt += (110 - hgt) * Math.min(1, 5 * dt);
+      if (stT > 2.4) next(); return;
+    }
+    if (state === "result") { if (stT > (res.ok ? 5 : 3.5)) next(); return; }
+    if (state === "kiln") {
+      heating = heatPtr || !!keys.wet || !!keys.enter;
+      if (heating) { temp += dt * (0.2 + temp * (0.42 + Math.min(0.35, order * 0.025))); if (timeT - lastTick > 0.09) { lastTick = timeT; tone(160 + temp * 500, 0.07, "triangle", 0.05); } }
+      if (temp >= 1.08 || (!heating && temp > 0)) endKiln();
+      return;
+    }
+    // --- shape ---
+    timeLeft -= dt; if (ghostT > 0) ghostT -= dt;
+    if (timeLeft < 6 && Math.ceil(timeLeft) !== Math.ceil(timeLeft + dt)) tone(880, 0.06, "square", 0.05);
+    var sp = 0; contact = false; lead = 0;
+    if (wetHeld()) {
+      water = Math.min(1, water + dt * 1.5); ghostT = Math.max(ghostT, 0.9);
+      if (Math.random() < dt * 40) parts.push({ x: CX + rand(-150, 150), y: BASE - hgt - 30, vx: 0, vy: rand(50, 250), l: 0.7, col: "#27e8ff", r: 4 });
+      if (timeT - lastTick > 0.12) { lastTick = timeT; noise(0.1, 0.06, 2200); }
+    } else if (ptr) {
+      var f = ringAt(ptr.y), inY = ptr.y > BASE - hgt - 40 && ptr.y < BASE + 40;
+      if (!ptr.on && inY && Math.abs(Math.abs(ptr.x - CX) - radAt(f)) < 80) { ptr.on = true; ptr.side = ptr.x < CX ? -1 : 1; }
+      if (ptr.on && inY) { contact = true; kh = f; var want = (ptr.x - CX) * ptr.side; lead = want - radAt(f); sp = press(f, want, dt); }
+    } else {
+      var v = (keys.up ? 1 : 0) - (keys.down ? 1 : 0), hz = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+      if (v) kh = clamp(kh + v * dt * 24, 0, N - 1);
+      if (hz) { keys.t = Math.min(0.6, (keys.t || 0) + dt); contact = true; sp = press(kh, radAt(kh) + hz * (6 + keys.t * 14), dt); } else keys.t = 0;
+    }
+    if (contact && sp > 12) {
+      water = Math.max(0, water - dt * 0.105);
+      if (timeT - lastTick > 0.1) { lastTick = timeT; tone(110 + sp * 0.35, 0.09, "sine", 0.035); }
+    }
+    var dry = water < 0.25 ? 2 : 1;
+    if (sp > 110) wob += (sp - 110) / 220 * (0.75 + Math.min(0.6, order * 0.05)) * dry * dt; else wob -= 0.38 * dt;
+    wob = clamp(wob, 0, 1);
+    if (wob >= 1) { collapse(); return; }
+    // burbujas de aire
+    if (order >= 3) {
+      if (!bubble) { bubbleIn -= dt; if (bubbleIn <= 0 && timeLeft > 6) { bubble = { i: Math.floor(rand(6, N - 6)), fx: rand(-0.55, 0.55), t: 4.5 }; tone(300, 0.2, "sine", 0.08, 700); } }
+      else {
+        bubble.t -= dt;
+        if (bubble.t <= 0) {
+          var b = bubble.i, amp = (Math.random() < 0.5 && r[b] > 90) ? -42 : 42;
+          for (i = 0; i < N; i++) r[i] = clamp(r[i] + amp * Math.exp(-(i - b) * (i - b) / 14), RMIN, RMAX);
+          wob = Math.min(0.92, wob + 0.35); burst(CX + bubble.fx * r[b], ringY(b), 24, "#ff4d5e", 380); noise(0.25, 0.3, 1200);
+          floater("¡REVENTÓ!", CX, ringY(b) - 40, "#ff4d5e", 40); bubble = null; bubbleIn = rand(7, 12);
+        }
+      }
+    }
+    measure(); sAcc.textContent = Math.floor(acc) + "%";
+    if (timeLeft <= 0) { timeLeft = 0; toKiln(true); }
+  }
+
+  function gameOver() {
+    state = "over";
+    var rec = score > best;
+    if (rec) { best = score; try { localStorage.setItem(BEST_KEY, best); } catch (e) {} hBest.textContent = best; }
+    $("finalTxt").innerHTML = "Puntaje: <b>" + score + "</b><br>Piezas entregadas: <b>" + totals.ok + "</b> · Estrellas: <b>" + totals.stars + "</b><br>Mejor parecido: <b>" + totals.bestAcc.toFixed(1) + "%</b> · Obras maestras: <b>" + totals.master + "</b>";
+    $("newRec").classList.toggle("hidden", !rec);
+    drawShelf(); ovEnd.classList.remove("hidden"); arp([392, 330, 294, 262], 130);
+  }
+
+  // ---------- Dibujo ----------
+  // Dibuja una pieza en cualquier contexto: rs radios, x0/yb base, s escala
+  function pot(c, rs, x0, yb, h, s, look, off) {
+    var i, L = [], Rr = [], max = 0;
+    for (i = 0; i < N; i++) {
+      var y = yb - i / (N - 1) * h * s, o = off ? off(i) : 0;
+      L.push([x0 + o - rs[i] * s, y]); Rr.push([x0 + o + rs[i] * s, y]); if (rs[i] > max) max = rs[i];
+    }
+    max *= s;
+    function body() {
+      c.beginPath(); c.moveTo(L[0][0], L[0][1]);
+      for (i = 1; i < N; i++) c.lineTo(L[i][0], L[i][1]);
+      var t = N - 1; c.ellipse((L[t][0] + Rr[t][0]) / 2, L[t][1], rs[t] * s, rs[t] * s * 0.16, 0, Math.PI, 0);
+      for (i = N - 1; i >= 0; i--) c.lineTo(Rr[i][0], Rr[i][1]);
+      c.ellipse((L[0][0] + Rr[0][0]) / 2, L[0][1], rs[0] * s, rs[0] * s * 0.16, 0, 0, Math.PI); c.closePath();
+    }
+    c.save();
+    var g = c.createLinearGradient(x0 - max, 0, x0 + max, 0);
+    g.addColorStop(0, look.dark); g.addColorStop(0.3, look.col); g.addColorStop(0.42, look.hi); g.addColorStop(0.6, look.col); g.addColorStop(1, look.dark);
+    body(); c.shadowColor = look.glow; c.shadowBlur = 30 * s; c.fillStyle = g; c.fill(); c.shadowBlur = 0;
+    body(); c.clip();
+    // surcos horizontales
+    for (i = 2; i < N; i += look.raw ? 2 : 4) {
+      c.strokeStyle = "rgba(10,4,30," + (look.raw ? 0.2 : 0.1) + ")"; c.lineWidth = 2 * s;
+      c.beginPath(); c.ellipse((L[i][0] + Rr[i][0]) / 2, L[i][1], rs[i] * s, rs[i] * s * 0.16, 0, 0, Math.PI); c.stroke();
+    }
+    function dot(i, a, rad, col) {
+      var cs = Math.cos(a); if (cs < 0.06) return;
+      i = clamp(Math.round(i), 0, N - 1);
+      c.globalAlpha = Math.min(1, cs * 1.6); c.fillStyle = col; c.beginPath();
+      c.ellipse((L[i][0] + Rr[i][0]) / 2 + Math.sin(a) * rs[i] * s, L[i][1] + cs * rs[i] * s * 0.16, rad * s * cs, rad * s, 0, 0, TAU); c.fill(); c.globalAlpha = 1;
+    }
+    var k;
+    if (look.raw) {          // marcas que giran con el torno
+      for (k = 0; k < 40; k++) dot((k * 17) % N, look.spin + k * 2.4, 4, k % 2 ? "rgba(255,225,255,.4)" : "rgba(30,8,60,.45)");
+      if (look.dry > 0) {    // grietas
+        c.strokeStyle = "rgba(20,5,40," + look.dry * 0.8 + ")"; c.lineWidth = 3;
+        for (k = 0; k < 7; k++) {
+          var a = look.spin + k * 0.9; if (Math.cos(a) < 0) continue;
+          c.beginPath(); for (var m = 0; m < 7; m++) { var ii = (k * 7 + m * 2) % N; if (ii < m * 2) break; var xx = x0 + Math.sin(a + (m % 2) * 0.12) * rs[ii] * s; m ? c.lineTo(xx, L[ii][1]) : c.moveTo(xx, L[ii][1]); } c.stroke();
+        }
+      }
+    } else {
+      var w = look.line;
+      if (look.p === 0 || look.p === 2) [0.22, 0.27, 0.72, 0.77].forEach(function (q) {
+        var i = Math.round(q * (N - 1)); c.strokeStyle = w; c.lineWidth = 6 * s; c.beginPath(); c.ellipse(x0, L[i][1], rs[i] * s, rs[i] * s * 0.16, 0, 0, Math.PI); c.stroke();
+      });
+      if (look.p === 1 || look.p === 2) for (k = 0; k < 96; k++) dot(N * 0.5 + Math.sin(k / 96 * TAU * 8) * 4.5, look.spin + k / 96 * TAU, 6, w);
+      if (look.p === 3) for (k = 0; k < 60; k++) dot((0.2 + 0.15 * (k % 5)) * N, look.spin + Math.floor(k / 5) / 12 * TAU + (k % 2) * 0.26, 9, w);
+      if (look.p === 0) for (k = 0; k < 12; k++) dot(N * 0.5, look.spin + k / 12 * TAU, 13, w);
+    }
+    c.restore();
+    // boca
+    var t = N - 1, mx = (L[t][0] + Rr[t][0]) / 2;
+    c.beginPath(); c.ellipse(mx, L[t][1], rs[t] * s, rs[t] * s * 0.16, 0, 0, TAU); c.fillStyle = "#12071f"; c.fill();
+    c.strokeStyle = look.hi; c.lineWidth = 5 * s; c.stroke();
+  }
+  function glazeLook(q, sp) { return { col: q.burnt ? "#4a3550" : q.g[0], dark: q.burnt ? "#150d1c" : q.g[1], hi: q.burnt ? "#7a6080" : "#ffffff", glow: q.burnt ? "#ff4d5e" : q.g[0], line: q.burnt ? "#221428" : "rgba(8,10,40,.75)", p: q.p, spin: sp }; }
+
+  function drawBack() {
+    var g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#0b0f2c"); g.addColorStop(0.7, "#160a30"); g.addColorStop(1, "#06060f");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    // ventana del taller
+    ctx.strokeStyle = "rgba(39,232,255,.1)"; ctx.lineWidth = 3;
+    for (var i = 0; i < 9; i++) { ctx.beginPath(); ctx.moveTo(i * 120, 120); ctx.lineTo(i * 120, BASE + 20); ctx.stroke(); }
+    // estantes con las últimas piezas
+    [330, 620].forEach(function (y, row) {
+      [0, 1].forEach(function (sd) {
+        var x = sd ? W - 190 : 100, idx = shelf.length - 1 - (row * 2 + sd);
+        ctx.strokeStyle = "rgba(138,75,255,.45)"; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 90, y); ctx.stroke();
+        if (idx >= 0) { ctx.globalAlpha = 0.5; var q = shelf[idx]; pot(ctx, q.r, x + 45, y - 8, q.h, 0.18, glazeLook(q, 0.4)); ctx.globalAlpha = 1; }
+      });
+    });
+    g = ctx.createRadialGradient(CX, 560, 40, CX, 560, 460); g.addColorStop(0, "rgba(138,75,255,.28)"); g.addColorStop(1, "rgba(138,75,255,0)");
+    ctx.fillStyle = g; ctx.fillRect(0, 100, W, 880);
+  }
+  function drawWheel() {
+    ctx.fillStyle = "#1a1440"; ctx.beginPath(); ctx.ellipse(CX, BASE + 34, 300, 50, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = "#2a2060"; ctx.strokeStyle = "#8a4bff"; ctx.lineWidth = 4; ctx.shadowColor = "#8a4bff"; ctx.shadowBlur = 20;
+    ctx.beginPath(); ctx.ellipse(CX, BASE + 16, 300, 50, 0, 0, TAU); ctx.fill(); ctx.stroke(); ctx.shadowBlur = 0;
+    for (var k = 0; k < 10; k++) { var a = spin + k / 10 * TAU; ctx.fillStyle = k % 2 ? "#27e8ff" : "#ff2bd6"; ctx.beginPath(); ctx.ellipse(CX + Math.sin(a) * 278, BASE + 16 + Math.cos(a) * 44, 7, 4, 0, 0, TAU); ctx.fill(); }
+  }
+  function drawGhost(alpha) {
+    ctx.save(); ctx.globalAlpha = alpha; ctx.strokeStyle = golden ? "#ffd23b" : "#27e8ff"; ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = 14; ctx.lineWidth = 5; ctx.setLineDash([16, 10]);
+    [-1, 1].forEach(function (s) { ctx.beginPath(); for (var i = 0; i < N; i++) { var x = CX + s * target[i], y = ringY(i); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke(); });
+    ctx.setLineDash([]); ctx.lineWidth = 2; ctx.globalAlpha = alpha * 0.5;
+    ctx.beginPath(); ctx.ellipse(CX, ringY(N - 1), target[N - 1], target[N - 1] * 0.16, 0, 0, TAU); ctx.stroke(); ctx.restore();
+  }
+  function meter(x, v, col, icon, warn) {
+    var y0 = 420, h = 440; ctx.fillStyle = "rgba(6,8,22,.8)"; rr(ctx, x - 17, y0, 34, h, 17); ctx.fill();
+    ctx.strokeStyle = warn && Math.sin(timeT * 16) > 0 ? "#ffffff" : col; ctx.lineWidth = 3; ctx.stroke();
+    ctx.save(); rr(ctx, x - 12, y0 + 5, 24, h - 10, 12); ctx.clip(); ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 16; ctx.fillRect(x - 12, y0 + 5 + (h - 10) * (1 - v), 24, h); ctx.restore();
+    text(icon, x, y0 - 28, 34, "#ffffff", "center", 0);
+  }
+  function button(b, label, col, on, dim) {
+    ctx.globalAlpha = dim ? 0.45 : 1; rr(ctx, b.x, b.y, b.w, b.h, 30); ctx.fillStyle = on ? col : "rgba(14,18,44,.92)"; ctx.fill();
+    ctx.strokeStyle = col; ctx.lineWidth = 4; ctx.shadowColor = col; ctx.shadowBlur = 16; ctx.stroke(); ctx.shadowBlur = 0;
+    text(label, b.x + b.w / 2, b.y + b.h / 2 + 2, 36, on ? "#06101c" : col, "center", 0); ctx.globalAlpha = 1;
+  }
+
+  function draw() {
+    drawBack();
+    var fired = state === "result" && res && res.ok, inK = state === "kiln";
+    if (inK) {   // boca del horno
+      ctx.save(); ctx.shadowColor = "#ff7a2b"; ctx.shadowBlur = 30 + temp * 50; ctx.fillStyle = "rgba(60,16,24,.95)"; ctx.beginPath(); ctx.moveTo(150, BASE + 40); ctx.lineTo(150, 500); ctx.arc(CX, 500, 330, Math.PI, 0); ctx.lineTo(810, BASE + 40); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "#ff9838"; ctx.lineWidth = 8; ctx.stroke(); ctx.clip();
+      for (var k = 0; k < 16; k++) { var fx = 165 + k * 42, fh = (60 + temp * 330) * (0.7 + 0.3 * Math.sin(timeT * 9 + k * 1.7)); var fg = ctx.createLinearGradient(0, BASE + 40, 0, BASE + 40 - fh); fg.addColorStop(0, "rgba(255,210,59,.75)"); fg.addColorStop(1, "rgba(255,77,94,0)"); ctx.fillStyle = fg; ctx.beginPath(); ctx.moveTo(fx - 34, BASE + 40); ctx.quadraticCurveTo(fx, BASE - fh, fx + 34, BASE + 40); ctx.fill(); }
+      ctx.restore();
+    } else drawWheel();
+    var amp = state === "shape" ? wob * 26 : 0;
+    var off = function (i) { return amp ? Math.sin(timeT * 26 + i * 0.09) * amp * (i / N) : 0; };
+    var look;
+    if (fired) look = glazeLook(shelf[shelf.length - 1], spin);
+    else {
+      var hot = inK ? clamp(temp, 0, 1) : 0;
+      look = { raw: true, spin: spin, dry: state === "shape" ? clamp((0.3 - water) / 0.3, 0, 1) : 0, line: "", glow: inK ? "#ff7a2b" : "#b06bff",
+        col: inK ? "rgb(" + Math.round(176 + 79 * hot) + "," + Math.round(104 + 60 * hot) + "," + Math.round(200 - 130 * hot) + ")" : (water < 0.25 ? "#a98bb5" : "#b068c8"),
+        dark: inK ? "rgb(" + Math.round(62 + 130 * hot) + ",30," + Math.round(96 - 60 * hot) + ")" : "#3e1e60", hi: water < 0.25 ? "#d5c2dc" : "#f0b8ff" };
+    }
+    pot(ctx, r, CX, BASE, hgt, 1, look, off);
+    if (state === "intro") drawGhost(1);
+    if (state === "shape") {
+      drawGhost(memory ? clamp(ghostT * 2, 0, 0.95) : 0.95);
+      if (bubble) {
+        var bx = CX + bubble.fx * r[bubble.i], by = ringY(bubble.i), br = 24 + Math.sin(timeT * 12) * 4;
+        ctx.fillStyle = "rgba(57,255,158,.35)"; ctx.beginPath(); ctx.arc(bx, by, br, 0, TAU); ctx.fill();
+        ctx.strokeStyle = bubble.t < 1.5 ? "#ff4d5e" : "#39ff9e"; ctx.lineWidth = 6; ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = 16; ctx.beginPath(); ctx.arc(bx, by, 40, -Math.PI / 2, -Math.PI / 2 + TAU * bubble.t / 4.5); ctx.stroke(); ctx.shadowBlur = 0;
+      }
+      // manos de luz
+      if (contact || usedKeys) {
+        var hy = ringY(kh), hr = radAt(kh), hc = wob > 0.6 ? "#ff4d5e" : wob > 0.25 ? "#ffd23b" : "#39ff9e";
+        [-1, 1].forEach(function (s) { ctx.fillStyle = hc; ctx.shadowColor = hc; ctx.shadowBlur = contact ? 26 : 10; ctx.globalAlpha = contact ? 0.95 : 0.6; ctx.beginPath(); ctx.ellipse(CX + s * (hr + 15) + off(kh), hy, 14, 24, 0, 0, TAU); ctx.fill(); ctx.shadowBlur = 0; ctx.globalAlpha = 1; });
+      } else if (stT < 3.5 && order === 1) {
+        var ti = N * 0.35, ax = CX + r[Math.round(ti)] + 24 + Math.sin(timeT * 5) * 12; text("⬅ ARRASTRÁ", ax, ringY(ti), 26, "#ffd23b", "left");
+      }
+    }
+    parts.forEach(function (q) { ctx.globalAlpha = clamp(q.l * 2, 0, 1); ctx.fillStyle = q.col; ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, TAU); ctx.fill(); }); ctx.globalAlpha = 1;
+    floats.forEach(function (f) { ctx.globalAlpha = clamp(f.l * 2, 0, 1); text(f.t, f.x, f.y, f.s, f.col); }); ctx.globalAlpha = 1;
+    if (state === "start" || state === "over") return;
+
+    // barra de arriba
+    if (state === "shape" || state === "intro") {
+      var tl = timeLeft / timeMax, tc = timeLeft < 8 ? "#ff4d5e" : "#27e8ff";
+      ctx.fillStyle = "rgba(6,8,22,.8)"; rr(ctx, 30, 26, 900, 22, 11); ctx.fill(); ctx.fillStyle = tc; ctx.shadowColor = tc; ctx.shadowBlur = 14; rr(ctx, 30, 26, Math.max(22, 900 * tl), 22, 11); ctx.fill(); ctx.shadowBlur = 0;
+      text("⏱ " + Math.ceil(timeLeft) + " s", 32, 84, 34, tc, "left", 6);
+      var st = starsOf(acc); text((st > 0 ? "★" : "☆") + (st > 1 ? "★" : "☆") + (st > 2 ? "★" : "☆"), 928, 84, 44, st ? "#ffd23b" : "#5a6a90", "right", 8);
+      text(Math.floor(acc) + "%", CX, 88, 60, acc >= 94 ? "#ffd23b" : acc >= 70 ? "#39ff9e" : "#e8f6ff");
+      if (memory && state === "shape" && ghostT <= 0) text("DE MEMORIA · mojá para volver a ver la silueta", CX, 142, 26, "#ff2bd6");
+      meter(46, water, "#27e8ff", "💧", water < 0.25); meter(W - 46, wob, wob > 0.6 ? "#ff4d5e" : "#ff2bd6", "〰", wob > 0.6);
+      button(B_WET, "💧 MOJAR", "#27e8ff", wetHeld()); button(B_KILN, "🔥 AL HORNO", "#ff9838", false, acc < 70);
+      if (state === "shape" && wob > 0.6) text("¡MÁS DESPACIO!", CX, 190, 42, "#ff4d5e");
+      else if (state === "shape" && water < 0.25 && !wetHeld()) text("¡MOJÁ LA ARCILLA!", CX, 190, 42, "#27e8ff");
+      if (toastT > 0) text(toast, CX, 975, 30, "#ffd23b");
+    }
+    if (state === "intro") {
+      ctx.globalAlpha = clamp((1.7 - stT) * 3, 0, 1); ctx.fillStyle = "rgba(5,7,15,.75)"; ctx.fillRect(0, 130, W, 190);
+      text((golden ? "★ " : "") + shape.n.toUpperCase() + (golden ? " ★" : ""), CX, 195, 68, golden ? "#ffd23b" : "#ff2bd6");
+      text(golden ? "Pedido dorado: vale el doble" : memory ? "De memoria: la silueta se apaga" : order === 3 ? "Ojo: aparecen burbujas de aire" : "Pedido " + order + " · copiá la silueta", CX, 270, 34, "#e8f6ff"); ctx.globalAlpha = 1;
+    }
+    if (inK) {
+      text("HORNO", CX, 70, 60, "#ff9838"); text(heating ? "¡Soltá en la franja dorada!" : "Mantené apretado para calentar", CX, 130, 34, "#e8f6ff");
+      var x0 = 60, ww = 840, y0 = 1010, sc = ww / 1.08;
+      ctx.fillStyle = "rgba(6,8,22,.9)"; rr(ctx, x0, y0, ww, 66, 20); ctx.fill();
+      ctx.save(); rr(ctx, x0, y0, ww, 66, 20); ctx.clip();
+      ctx.fillStyle = "rgba(57,255,158,.4)"; ctx.fillRect(x0 + (zone - zoneW / 2 - 0.09) * sc, y0, (zoneW + 0.18) * sc, 66);
+      ctx.fillStyle = "#ffd23b"; ctx.fillRect(x0 + (zone - zoneW / 2) * sc, y0, zoneW * sc, 66);
+      ctx.fillStyle = "rgba(255,94,60,.8)"; ctx.fillRect(x0, y0 + 20, temp * sc, 26); ctx.restore();
+      ctx.strokeStyle = "#ff9838"; ctx.lineWidth = 4; rr(ctx, x0, y0, ww, 66, 20); ctx.stroke();
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(x0 + temp * sc - 4, y0 - 12, 8, 90);
+      text(Math.round(20 + temp * 1180) + " °C", CX, y0 + 100, 30, "#ffd23b");
+    }
+    if (state === "collapse") { ctx.fillStyle = "rgba(5,7,15,.45)"; ctx.fillRect(0, 180, W, 230); text("¡SE DESPLOMÓ!", CX, 260, 76, "#ff4d5e"); text("Tiraste muy fuerte · −1 vida", CX, 345, 34, "#e8f6ff"); }
+    if (state === "result") {
+      ctx.fillStyle = "rgba(5,7,15,.72)"; ctx.fillRect(0, 0, W, 250);
+      if (!res.ok) { text("PEDIDO RECHAZADO", CX, 90, 66, "#ff4d5e"); text("Se acabó el tiempo con " + Math.floor(acc) + "% · −1 vida", CX, 170, 34, "#e8f6ff"); drawGhost(0.9); }
+      else {
+        for (var j = 0; j < 3; j++) { var on = j < res.st && stT > 0.2 + j * 0.22; text(on ? "★" : "☆", CX + (j - 1) * 100, 62, on ? 92 : 78, on ? "#ffd23b" : "#4a5680"); }
+        text(res.k.t, CX, 142, 40, res.k.c);
+        text("+" + res.pts + "  ·  " + res.acc.toFixed(1) + "%" + (res.m > 1 ? "  ·  racha x" + res.m : "") + (golden ? "  ·  ★ x2" : ""), CX, 200, 38, "#e8f6ff");
+        if (res.master) text("★ OBRA MAESTRA ★" + (res.life ? " +1 VIDA" : ""), CX, 300 > BASE - hgt - 40 ? 238 : 290, 40, "#ffd23b");
+      }
+      if (stT > 0.7) text("Tocá para seguir", CX, 1060, 32, "#7fa6c8");
+    }
+    if (paused) { ctx.fillStyle = "rgba(5,7,15,.8)"; ctx.fillRect(0, 0, W, H); text("PAUSA", CX, H / 2 - 20, 80, "#27e8ff"); text("Tocá o apretá P para seguir", CX, H / 2 + 60, 32, "#7fa6c8"); }
+  }
+  function drawShelf() {
+    var c = $("shelf").getContext("2d"); c.clearRect(0, 0, 800, 300);
+    var top = shelf.slice().sort(function (a, b) { return b.acc - a.acc; }).slice(0, 6);
+    if (!top.length) { c.fillStyle = "#7fa6c8"; c.font = "700 30px 'Segoe UI',sans-serif"; c.textAlign = "center"; c.fillText("El estante quedó vacío…", 400, 160); }
+    top.forEach(function (q, i) {
+      var x = 400 + (i - (top.length - 1) / 2) * 130; pot(c, q.r, x, 235, q.h, 0.25, glazeLook(q, 0.4));
+      c.fillStyle = "#ffd23b"; c.font = "900 24px 'Segoe UI',sans-serif"; c.textAlign = "center"; c.fillText("★★★".slice(0, q.st), x, 285);
+    });
+    c.fillStyle = "#8a4bff"; c.fillRect(10, 246, 780, 6);
+  }
+
+  // ---------- Entrada ----------
+  function pos(e) { var b = cv.getBoundingClientRect(); return { x: (e.clientX - b.left) * W / b.width, y: (e.clientY - b.top) * H / b.height }; }
+  function inB(p, b) { return p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h; }
+  var ids = {};
+  cv.addEventListener("pointerdown", function (e) {
+    e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (er) {}
+    if (state === "start" || state === "over") return;
+    if (paused) { paused = false; return; }
+    var p = pos(e);
+    if (state === "result") { if (stT > 0.7) next(); return; }
+    if (state === "kiln") { if (stT > 0.25) { heatPtr = true; ids[e.pointerId] = "heat"; } return; }
+    if (state !== "shape") return;
+    if (inB(p, B_WET)) { wetPtr = true; ids[e.pointerId] = "wet"; return; }
+    if (inB(p, B_KILN)) { toKiln(false); return; }
+    if (bubble && Math.hypot(p.x - CX - bubble.fx * r[bubble.i], p.y - ringY(bubble.i)) < 62) { popBubble(); return; }
+    if (ptr) return;
+    usedKeys = false; ptr = { x: p.x, y: p.y, id: e.pointerId, on: false }; ids[e.pointerId] = "clay";
+  });
+  cv.addEventListener("pointermove", function (e) { if (ptr && ptr.id === e.pointerId) { var p = pos(e); ptr.x = p.x; ptr.y = p.y; } });
+  function up(e) {
+    var k = ids[e.pointerId]; delete ids[e.pointerId];
+    if (k === "wet") wetPtr = false; if (k === "heat") heatPtr = false; if (ptr && ptr.id === e.pointerId) ptr = null;
+  }
+  cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+  cv.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  var MAP = { ArrowUp: "up", w: "up", ArrowDown: "down", s: "down", ArrowLeft: "left", a: "left", ArrowRight: "right", d: "right", " ": "wet", Enter: "enter" };
+  document.addEventListener("keydown", function (e) {
+    var k = e.key.length === 1 ? e.key.toLowerCase() : e.key, m = MAP[k];
+    if (k === "m") { muted = !muted; return; }
+    if (k === "p" && state !== "start" && state !== "over") { paused = !paused; return; }
+    if (!m) return; e.preventDefault(); if (e.repeat || paused) return;
+    if (state === "start" || state === "over") { if (m === "wet" || m === "enter") start(); return; }
+    if (state === "result") { if (stT > 0.7 && (m === "wet" || m === "enter")) next(); return; }
+    if (state === "shape") {
+      if (m === "enter") { toKiln(false); return; }
+      if (m === "wet" && bubble && Math.abs(kh - bubble.i) < 4) { popBubble(); return; }
+      if (m !== "wet") usedKeys = true;
+    }
+    if (state === "shape" || state === "kiln") keys[m] = true;
+  });
+  document.addEventListener("keyup", function (e) { var m = MAP[e.key.length === 1 ? e.key.toLowerCase() : e.key]; if (m) keys[m] = false; });
+  window.addEventListener("blur", function () {
+    keys = {}; ptr = null; wetPtr = false; if (state === "shape" || state === "intro" || state === "kiln") paused = true;
+  });
+  document.addEventListener("visibilitychange", function () { if (document.hidden && (state === "shape" || state === "intro" || state === "kiln")) paused = true; });
+
+  function start() {
+    ovStart.classList.add("hidden"); ovEnd.classList.add("hidden"); if (document.activeElement) document.activeElement.blur();
+    paused = false; floats = []; usedKeys = false; newGame();
+  }
+  $("btnStart").addEventListener("click", start); $("btnAgain").addEventListener("click", start);
+
+  var last = performance.now();
+  function loop(now) {
+    var dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (!paused && state !== "start" && state !== "over") update(dt);
+    draw(); requestAnimationFrame(loop);
+  }
+  target = profile(SHAPES[4].p); hgt = 580; r = target.slice();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

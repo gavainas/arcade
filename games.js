@@ -1131,6 +1131,13 @@
       desc: "La ola rompe detrás tuyo y te persigue: mantené apretado para subir por la pared y soltá para bajar ganando velocidad. Metete en el tubo pegado a la rompiente, salí volando por el labio y girá 360, 720 o 1080 en el aire, pero caé con la tabla derecha. Estrellas, ★ dorados, racha hasta x5, rocas, bodyboarders y gaviotas. Ola perfecta = vida extra.",
       controles: "Mantené apretada la pantalla, el mouse, ESPACIO o ↑ para subir; soltá para bajar. En el aire soltá y volvé a apretar para girar, y soltá para caer derecho. P pausa, M silencia",
       fecha: "2026-12-21", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
+    },
+    {
+      id: "alfarero-neon", titulo: "Alfarero Neón", archivo: "alfarero-neon.html",
+      emoji: "🏺", categoria: "mental", tags: ["ceramica", "torno", "arcilla", "vasija", "precision", "modelar", "horno", "un jugador"],
+      desc: "La arcilla gira en el torno: arrastrá el borde hacia adentro o hacia afuera hasta copiar la silueta de luz que pidió el cliente. Si tirás de golpe tiembla y se desploma, si se seca se agrieta. Después al horno: soltá en la franja dorada para x1.5. Burbujas de aire, pedidos dorados y de memoria, racha hasta x5 y tu estante de piezas esmaltadas. Obra maestra = vida extra.",
+      controles: "Arrastrá el borde de la pieza para modelar; botones MOJAR (mantener) y AL HORNO; en el horno mantené y soltá. Teclado: ↑ ↓ mueven la mano, ← → achican / agrandan, ESPACIO moja o pincha la burbuja, ENTER al horno. P pausa, M silencia",
+      fecha: "2026-12-22", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
     }
   ];
 
