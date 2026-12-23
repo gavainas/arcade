@@ -34,6 +34,8 @@ const SCALE = 1.5;
     []                      -> no clickear nada: se captura la portada
 */
 const OVERRIDES = {
+  // Los primeros toques caen durante el cartel de la obra (no mueven la grúa) y hacen que Playwright scrollee; después los clicks mandan el carro de lado a lado para que la bola pegue.
+  "demolicion-neon": { steps: ["#btnStart", { canvas: [0.5, 0.7] }, { canvas: [0.5, 0.7] }, { canvas: [0.5, 0.7] }, { canvas: [0.5, 0.7] }, { canvas: [0.5, 0.7] }, { canvas: [0.5, 0.7] }, { canvas: [0.12, 0.72] }, { canvas: [0.12, 0.72] }, { canvas: [0.93, 0.74] }], wait: 1250 },
   // Toque en el medio del canvas durante el cartel del pedido (no toca la arcilla) para que Playwright scrollee al torno.
   "alfarero-neon": { steps: ["#btnStart", { canvas: [0.5, 0.5] }], wait: 2300 },
   // Toque corto en el medio del canvas (apenas levanta la tabla) para que Playwright scrollee hasta la ola; la foto sale con la pared, el tubo y el surfista bajando.

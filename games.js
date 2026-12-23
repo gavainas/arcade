@@ -1138,6 +1138,13 @@
       desc: "La arcilla gira en el torno: arrastrá el borde hacia adentro o hacia afuera hasta copiar la silueta de luz que pidió el cliente. Si tirás de golpe tiembla y se desploma, si se seca se agrieta. Después al horno: soltá en la franja dorada para x1.5. Burbujas de aire, pedidos dorados y de memoria, racha hasta x5 y tu estante de piezas esmaltadas. Obra maestra = vida extra.",
       controles: "Arrastrá el borde de la pieza para modelar; botones MOJAR (mantener) y AL HORNO; en el horno mantené y soltá. Teclado: ↑ ↓ mueven la mano, ← → achican / agrandan, ESPACIO moja o pincha la burbuja, ENTER al horno. P pausa, M silencia",
       fecha: "2026-12-22", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
+    },
+    {
+      id: "demolicion-neon", titulo: "Demolición Neón", archivo: "demolicion-neon.html",
+      emoji: "🏗️", categoria: "arcade", tags: ["demolicion", "grua", "bola", "derrumbe", "fisica", "edificios", "explosiones", "un jugador"],
+      desc: "Manejás una grúa con bola de demolición: mové el carro para hamacarla, regulá el largo del cable y tirá abajo el 90% de los edificios antes de que se acabe el tiempo. Sacá los pisos de abajo y lo de arriba se derrumba solo. Tanques de gas, bola pesada, viento y combo hasta x5, pero ¡no le pegues al patrimonio! Obra perfecta = vida extra.",
+      controles: "Mouse: la bola sigue al puntero. Táctil: arrastrá en cualquier lado (de costado mueve el carro, arriba y abajo el cable). Teclado: ← → carro, ↑ ↓ cable. P pausa, M silencia",
+      fecha: "2026-12-23", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
     }
   ];
 
