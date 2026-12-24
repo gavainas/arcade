@@ -34,6 +34,8 @@ const SCALE = 1.5;
     []                      -> no clickear nada: se captura la portada
 */
 const OVERRIDES = {
+  // Click cerca del tope del canvas durante el cartel (no suelta nada) para que Playwright scrollee; después soltamos dos regalos con el teclado cuando ya hay chimeneas en pantalla.
+  "trineo-neon": { steps: ["#btnStart", { canvas: [0.5, 0.45] }, { key: "F2" }, { key: "F2" }, { key: "F2" }, { key: "F2" }, { key: "F2" }, { key: "F2" }, { key: "F2" }, { key: "F2" }, { key: "F2" }, { key: "F2" }, { key: " " }, { key: " " }], wait: 250 },
   // Los primeros toques caen durante el cartel de la obra (no mueven la grúa) y hacen que Playwright scrollee; después los clicks mandan el carro de lado a lado para que la bola pegue.
   "demolicion-neon": { steps: ["#btnStart", { canvas: [0.5, 0.7] }, { canvas: [0.5, 0.7] }, { canvas: [0.5, 0.7] }, { canvas: [0.5, 0.7] }, { canvas: [0.5, 0.7] }, { canvas: [0.5, 0.7] }, { canvas: [0.12, 0.72] }, { canvas: [0.12, 0.72] }, { canvas: [0.93, 0.74] }], wait: 1250 },
   // Toque en el medio del canvas durante el cartel del pedido (no toca la arcilla) para que Playwright scrollee al torno.

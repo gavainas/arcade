@@ -1145,6 +1145,13 @@
       desc: "Manejás una grúa con bola de demolición: mové el carro para hamacarla, regulá el largo del cable y tirá abajo el 90% de los edificios antes de que se acabe el tiempo. Sacá los pisos de abajo y lo de arriba se derrumba solo. Tanques de gas, bola pesada, viento y combo hasta x5, pero ¡no le pegues al patrimonio! Obra perfecta = vida extra.",
       controles: "Mouse: la bola sigue al puntero. Táctil: arrastrá en cualquier lado (de costado mueve el carro, arriba y abajo el cable). Teclado: ← → carro, ↑ ↓ cable. P pausa, M silencia",
       fecha: "2026-12-23", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
+    },
+    {
+      id: "trineo-neon", titulo: "Trineo Neón", archivo: "trineo-neon.html",
+      emoji: "🎅", categoria: "arcade", tags: ["navidad", "papa noel", "trineo", "regalos", "chimeneas", "punteria", "nochebuena", "un jugador"],
+      desc: "Es Nochebuena y el trineo no frena: soltá cada regalo antes de llegar a la chimenea, porque sigue de largo mientras cae. Más alto vale más, el color justo vale x2 y la racha llega a x5. Esquivá cañitas voladoras, globos, drones y edificios, no tires donde están de asado y cumplí la meta del barrio. Reparto perfecto = vida extra.",
+      controles: "Mouse: el trineo sigue al puntero y el click suelta el regalo. Táctil: arrastrá para subir y bajar, tocá la pantalla o el botón 🎁 para soltar. Teclado: ↑ ↓ y ESPACIO. P pausa, M silencia",
+      fecha: "2026-12-24", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
     }
   ];
 
