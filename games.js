@@ -1152,6 +1152,13 @@
       desc: "Es Nochebuena y el trineo no frena: soltá cada regalo antes de llegar a la chimenea, porque sigue de largo mientras cae. Más alto vale más, el color justo vale x2 y la racha llega a x5. Esquivá cañitas voladoras, globos, drones y edificios, no tires donde están de asado y cumplí la meta del barrio. Reparto perfecto = vida extra.",
       controles: "Mouse: el trineo sigue al puntero y el click suelta el regalo. Táctil: arrastrá para subir y bajar, tocá la pantalla o el botón 🎁 para soltar. Teclado: ↑ ↓ y ESPACIO. P pausa, M silencia",
       fecha: "2026-12-24", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
+    },
+    {
+      id: "nieve-neon", titulo: "Nieve Neón", archivo: "nieve-neon.html",
+      emoji: "☃️", categoria: "arcade", tags: ["navidad", "nieve", "guerra", "bolas de nieve", "duendes", "trinchera", "punteria", "un jugador"],
+      desc: "Guerra de bolas de nieve contra los duendes en plena Navidad: mantené apretado para asomarte y cargar, soltá cuando la mira pise al duende y volvé a esconderte. La trinchera se rompe, las bolas se amasan agachado y cada 4 oleadas aparece el muñeco gigante. Regalos con poderes, reno dorado, racha hasta x5 y una abuela a la que no hay que pegarle. Oleada perfecta = vida extra.",
+      controles: "Mouse o dedo: mantené para asomarte y cargar, movete de costado, soltá para tirar; arrastrá hacia abajo para cancelar. Teclado: ← →, ESPACIO (mantener y soltar), ↓ cancela. P pausa, M silencia",
+      fecha: "2026-12-25", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
     }
   ];
 

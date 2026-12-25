@@ -34,6 +34,8 @@ const SCALE = 1.5;
     []                      -> no clickear nada: se captura la portada
 */
 const OVERRIDES = {
+  // Click durante el cartel para que Playwright scrollee al campo; se espera a que los duendes lleguen a sus fuertes y se tira una bola.
+  "nieve-neon": { steps: ["#btnStart", { canvas: [0.5, 0.12] }, { canvas: [0.5, 0.53] }], wait: 4900 },
   // Click cerca del tope del canvas durante el cartel (no suelta nada) para que Playwright scrollee; después soltamos dos regalos con el teclado cuando ya hay chimeneas en pantalla.
   "trineo-neon": { steps: ["#btnStart", { canvas: [0.5, 0.45] }, { key: "F2" }, { key: "F2" }, { key: "F2" }, { key: "F2" }, { key: "F2" }, { key: "F2" }, { key: "F2" }, { key: "F2" }, { key: "F2" }, { key: "F2" }, { key: " " }, { key: " " }], wait: 250 },
   // Los primeros toques caen durante el cartel de la obra (no mueven la grúa) y hacen que Playwright scrollee; después los clicks mandan el carro de lado a lado para que la bola pegue.
