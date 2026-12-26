@@ -1159,6 +1159,13 @@
       desc: "Guerra de bolas de nieve contra los duendes en plena Navidad: mantené apretado para asomarte y cargar, soltá cuando la mira pise al duende y volvé a esconderte. La trinchera se rompe, las bolas se amasan agachado y cada 4 oleadas aparece el muñeco gigante. Regalos con poderes, reno dorado, racha hasta x5 y una abuela a la que no hay que pegarle. Oleada perfecta = vida extra.",
       controles: "Mouse o dedo: mantené para asomarte y cargar, movete de costado, soltá para tirar; arrastrá hacia abajo para cancelar. Teclado: ← →, ESPACIO (mantener y soltar), ↓ cancela. P pausa, M silencia",
       fecha: "2026-12-25", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
+    },
+    {
+      id: "metegol-neon", titulo: "Metegol Neón", archivo: "metegol-neon.html",
+      emoji: "⚽", categoria: "deportes", tags: ["metegol", "futbolin", "futbol", "varillas", "copa", "arcade", "un jugador", "dos jugadores"],
+      desc: "El metegol del bar, en neón: movés todas tus varillas a la vez, mantenés para pisar la bola y cargar, y soltás para patear. Correte mientras soltás y sale cruzada. Gol del arquero x3, de primera o con banda x1.5, racha hasta x5, fichas con poderes, multibola y copas de 5 rivales. También de a dos en el mismo dispositivo. Valla invicta = vida extra.",
+      controles: "Mouse o dedo: movete de costado, mantené para pisarla y soltá para patear. Teclado: ← → y ESPACIO. De a dos: cada uno en su mitad de la pantalla, o A D W (arriba) y ← → ↑ (abajo). P pausa, M silencia",
+      fecha: "2026-12-26", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
     }
   ];
 

@@ -34,6 +34,8 @@ const SCALE = 1.5;
     []                      -> no clickear nada: se captura la portada
 */
 const OVERRIDES = {
+  // Click durante el cartel para que Playwright scrollee al medio de la mesa; después del saque pateamos una vez para que haya acción.
+  "metegol-neon": { steps: ["#btnStart", { canvas: [0.5, 0.5] }], wait: 3300 },
   // Click durante el cartel para que Playwright scrollee al campo; se espera a que los duendes lleguen a sus fuertes y se tira una bola.
   "nieve-neon": { steps: ["#btnStart", { canvas: [0.5, 0.12] }, { canvas: [0.5, 0.53] }], wait: 4900 },
   // Click cerca del tope del canvas durante el cartel (no suelta nada) para que Playwright scrollee; después soltamos dos regalos con el teclado cuando ya hay chimeneas en pantalla.
