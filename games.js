@@ -1166,6 +1166,13 @@
       desc: "El metegol del bar, en neón: movés todas tus varillas a la vez, mantenés para pisar la bola y cargar, y soltás para patear. Correte mientras soltás y sale cruzada. Gol del arquero x3, de primera o con banda x1.5, racha hasta x5, fichas con poderes, multibola y copas de 5 rivales. También de a dos en el mismo dispositivo. Valla invicta = vida extra.",
       controles: "Mouse o dedo: movete de costado, mantené para pisarla y soltá para patear. Teclado: ← → y ESPACIO. De a dos: cada uno en su mitad de la pantalla, o A D W (arriba) y ← → ↑ (abajo). P pausa, M silencia",
       fecha: "2026-12-26", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
+    },
+    {
+      id: "motocross-neon", titulo: "Motocross Neón", archivo: "motocross-neon.html",
+      emoji: "🏍️", categoria: "deportes", tags: ["moto", "motocross", "trial", "fisica", "acrobacias", "saltos", "carrera", "un jugador"],
+      desc: "Motocross de dos pedales con física de verdad: gas y freno manejan la moto en el piso y la hacen girar en el aire. Metele mortales para atrás o adelante y clavá la caída para ganar turbo. Ciudad, desierto, nieve y luna, con pozos, puentes que se caen y láseres. Racha hasta x5 y circuito perfecto = vida extra.",
+      controles: "Mouse o dedo: mitad derecha = gas, mitad izquierda = freno; en el aire giran la moto. Teclado: → gas, ← freno (o D / A). P pausa, M silencia",
+      fecha: "2026-12-27", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
     }
   ];
 

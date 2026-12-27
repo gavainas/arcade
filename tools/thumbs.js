@@ -34,6 +34,8 @@ const SCALE = 1.5;
     []                      -> no clickear nada: se captura la portada
 */
 const OVERRIDES = {
+  // El click cae durante el cartel del circuito y hace que Playwright scrollee al medio de la pista; se espera a que pase el cartel y la moto quede en la largada.
+  "motocross-neon": { steps: ["#btnStart", { canvas: [0.7, 0.5] }], wait: 2600 },
   // Click durante el cartel para que Playwright scrollee al medio de la mesa; después del saque pateamos una vez para que haya acción.
   "metegol-neon": { steps: ["#btnStart", { canvas: [0.5, 0.5] }], wait: 3300 },
   // Click durante el cartel para que Playwright scrollee al campo; se espera a que los duendes lleguen a sus fuertes y se tira una bola.
