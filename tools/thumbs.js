@@ -34,6 +34,8 @@ const SCALE = 1.5;
     []                      -> no clickear nada: se captura la portada
 */
 const OVERRIDES = {
+  // Click en el panel de arriba (no hace nada) para que Playwright scrollee al tope; se espera a que pase el cartel y entre el primer auto.
+  "valet-neon": { steps: ["#btnStart", { canvas: [0.5, 0.004] }], wait: 3900 },
   // El click cae durante el cartel del circuito y hace que Playwright scrollee al medio de la pista; se espera a que pase el cartel y la moto quede en la largada.
   "motocross-neon": { steps: ["#btnStart", { canvas: [0.7, 0.5] }], wait: 2600 },
   // Click durante el cartel para que Playwright scrollee al medio de la mesa; después del saque pateamos una vez para que haya acción.

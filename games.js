@@ -1173,6 +1173,13 @@
       desc: "Motocross de dos pedales con física de verdad: gas y freno manejan la moto en el piso y la hacen girar en el aire. Metele mortales para atrás o adelante y clavá la caída para ganar turbo. Ciudad, desierto, nieve y luna, con pozos, puentes que se caen y láseres. Racha hasta x5 y circuito perfecto = vida extra.",
       controles: "Mouse o dedo: mitad derecha = gas, mitad izquierda = freno; en el aire giran la moto. Teclado: → gas, ← freno (o D / A). P pausa, M silencia",
       fecha: "2026-12-27", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
+    },
+    {
+      id: "valet-neon", titulo: "Valet Neón", archivo: "valet-neon.html",
+      emoji: "🅿️", categoria: "reflejos", tags: ["auto", "estacionar", "parking", "valet", "manejo", "marcha atras", "precision", "un jugador"],
+      desc: "Te tiran las llaves y la playa está casi llena: estacioná cada auto sin rayarlo antes de que el cliente pierda la paciencia. El auto va hacia tu dedo y dobla de verdad, también marcha atrás. Shopping, cordón, diagonales, subsuelo a oscuras y terraza con lluvia. Lugar VIP x2, culata +50, retiros, racha hasta x5 y turno perfecto = vida extra.",
+      controles: "Mouse o dedo: mantené apretado y el auto va hacia el puntero (atrás del auto = marcha atrás); segundo dedo o 📣 = bocina. Teclado: flechas o WASD, ESPACIO bocina. P pausa, M silencia",
+      fecha: "2026-12-28", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
     }
   ];
 
