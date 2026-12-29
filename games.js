@@ -1180,6 +1180,13 @@
       desc: "Te tiran las llaves y la playa está casi llena: estacioná cada auto sin rayarlo antes de que el cliente pierda la paciencia. El auto va hacia tu dedo y dobla de verdad, también marcha atrás. Shopping, cordón, diagonales, subsuelo a oscuras y terraza con lluvia. Lugar VIP x2, culata +50, retiros, racha hasta x5 y turno perfecto = vida extra.",
       controles: "Mouse o dedo: mantené apretado y el auto va hacia el puntero (atrás del auto = marcha atrás); segundo dedo o 📣 = bocina. Teclado: flechas o WASD, ESPACIO bocina. P pausa, M silencia",
       fecha: "2026-12-28", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
+    },
+    {
+      id: "clones-neon", titulo: "Clones Neón", archivo: "clones-neon.html",
+      emoji: "⏪", categoria: "puzzle", tags: ["tiempo", "clones", "bucle", "rebobinar", "puertas", "placas", "ingenio", "un jugador"],
+      desc: "Las puertas se abren sólo mientras alguien pisa su placa, y estás solo… hasta que rebobinás el tiempo y tu yo anterior repite todo lo que hiciste. Armá equipo con vos mismo para llegar al portal esquivando drones y láseres. Salas al azar siempre resolubles, placas con reloj, puertas dobles, racha hasta x5 y sala perfecta = vida extra.",
+      controles: "Mouse o dedo: tocá adónde ir; botones para rebobinar y borrar. Teclado: flechas o WASD, ESPACIO rebobina, X borra el intento o el último clon. P pausa, M silencia",
+      fecha: "2026-12-29", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
     }
   ];
 

@@ -34,6 +34,8 @@ const SCALE = 1.5;
     []                      -> no clickear nada: se captura la portada
 */
 const OVERRIDES = {
+  // El primer click saltea el cartel de la sala, el segundo manda a caminar; se rebobina para que aparezca un clon y se vuelve a caminar.
+  "clones-neon": { steps: ["#btnStart", { canvas: [0.5, 0.5] }, { canvas: [0.5, 0.62] }, { key: "F2" }, { key: "F2" }, { key: "F2" }, { key: "Space" }, { key: "F2" }, { key: "F2" }, { key: "F2" }, { canvas: [0.4, 0.45] }], wait: 700 },
   // Click en el panel de arriba (no hace nada) para que Playwright scrollee al tope; se espera a que pase el cartel y entre el primer auto.
   "valet-neon": { steps: ["#btnStart", { canvas: [0.5, 0.004] }], wait: 3900 },
   // El click cae durante el cartel del circuito y hace que Playwright scrollee al medio de la pista; se espera a que pase el cartel y la moto quede en la largada.
