@@ -1187,6 +1187,13 @@
       desc: "Las puertas se abren sólo mientras alguien pisa su placa, y estás solo… hasta que rebobinás el tiempo y tu yo anterior repite todo lo que hiciste. Armá equipo con vos mismo para llegar al portal esquivando drones y láseres. Salas al azar siempre resolubles, placas con reloj, puertas dobles, racha hasta x5 y sala perfecta = vida extra.",
       controles: "Mouse o dedo: tocá adónde ir; botones para rebobinar y borrar. Teclado: flechas o WASD, ESPACIO rebobina, X borra el intento o el último clon. P pausa, M silencia",
       fecha: "2026-12-29", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
+    },
+    {
+      id: "pista-neon", titulo: "Pista Neón", archivo: "pista-neon.html",
+      emoji: "🏎️", categoria: "deportes", tags: ["autitos", "pista", "slot", "carrera", "reflejos", "timing", "turbo", "un jugador"],
+      desc: "Los autitos de pista de toda la vida: van enganchados al riel, vos manejás el gas y el carril. Soltá antes de la curva o salís volando. Rozá el límite para sumar racha y cargar el turbo, empujá rivales y esquivá aceite, rieles cortados y barreras. Circuitos al azar con puentes, cinco escenarios y carrera perfecta = vida extra.",
+      controles: "Dedo: botones de gas, carril y turbo. Mouse: mantené en la pista = gas, rueda = carril, clic derecho = turbo. Teclado: ESPACIO o ↑ gas, ← → carril, SHIFT o X turbo. P pausa, M silencia",
+      fecha: "2026-12-30", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
     }
   ];
 
