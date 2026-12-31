@@ -1194,6 +1194,13 @@
       desc: "Los autitos de pista de toda la vida: van enganchados al riel, vos manejás el gas y el carril. Soltá antes de la curva o salís volando. Rozá el límite para sumar racha y cargar el turbo, empujá rivales y esquivá aceite, rieles cortados y barreras. Circuitos al azar con puentes, cinco escenarios y carrera perfecta = vida extra.",
       controles: "Dedo: botones de gas, carril y turbo. Mouse: mantené en la pista = gas, rueda = carril, clic derecho = turbo. Teclado: ESPACIO o ↑ gas, ← → carril, SHIFT o X turbo. P pausa, M silencia",
       fecha: "2026-12-30", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
+    },
+    {
+      id: "brindis-neon", titulo: "Brindis Neón", archivo: "brindis-neon.html",
+      emoji: "🥂", categoria: "reflejos", tags: ["ano nuevo", "brindis", "copas", "servir", "espuma", "precision", "timing", "fiesta", "un jugador"],
+      desc: "Especial de Fin de Año: llená cada copa justo hasta la marca sin que rebalse. La espuma sube rápido y después baja, así que mientras se asienta atendés a otro invitado. Siete copas, seis bebidas, copas que bailan, viento, un tío colado que se toma todo y, a las doce, la torre de copas contra las campanadas. Racha hasta x5 y ronda perfecta = vida extra.",
+      controles: "Mouse o dedo: mantené sobre la copa para servir; más arriba, más chorro y más espuma. Teclado: ← → copa, ↑ ↓ chorro, ESPACIO servir. P pausa, M silencia",
+      fecha: "2026-12-31", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
     }
   ];
 

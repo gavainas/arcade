@@ -34,6 +34,8 @@ const SCALE = 1.5;
     []                      -> no clickear nada: se captura la portada
 */
 const OVERRIDES = {
+  // El primer click saltea el cartel; cada toque sirve un chorrito, así quedan las dos copas a medio llenar.
+  "brindis-neon": { steps: ["#btnStart", { canvas: [0.34, 0.5] }, { key: "F2" }, { key: "F2" }, { key: "F2" }, { canvas: [0.66, 0.45] }, { canvas: [0.66, 0.45] }, { canvas: [0.66, 0.45] }, { canvas: [0.34, 0.45] }, { canvas: [0.34, 0.45] }], wait: 1 },
   // Los dos clicks (durante el semáforo, no hacen nada) centran la pista en pantalla; se espera a que larguen los rivales.
   "pista-neon": { steps: ["#btnStart", { canvas: [0.5, 0.004] }, { canvas: [0.5, 0.5] }], wait: 5000 },
   // El primer click saltea el cartel de la sala, el segundo manda a caminar; se rebobina para que aparezca un clon y se vuelve a caminar.
