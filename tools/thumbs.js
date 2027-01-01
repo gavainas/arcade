@@ -34,6 +34,8 @@ const SCALE = 1.5;
     []                      -> no clickear nada: se captura la portada
 */
 const OVERRIDES = {
+  // Se espera arriba del trampolín, con la pileta y la parábola a la vista.
+  "clavados-neon": { steps: ["#btnStart", { canvas: [0.5, 0.45] }, { key: "ArrowUp" }, { key: "ArrowUp" }, { key: "ArrowUp" }], wait: 900 },
   // El primer click saltea el cartel; cada toque sirve un chorrito, así quedan las dos copas a medio llenar.
   "brindis-neon": { steps: ["#btnStart", { canvas: [0.34, 0.5] }, { key: "F2" }, { key: "F2" }, { key: "F2" }, { canvas: [0.66, 0.45] }, { canvas: [0.66, 0.45] }, { canvas: [0.66, 0.45] }, { canvas: [0.34, 0.45] }, { canvas: [0.34, 0.45] }], wait: 1 },
   // Los dos clicks (durante el semáforo, no hacen nada) centran la pista en pantalla; se espera a que larguen los rivales.

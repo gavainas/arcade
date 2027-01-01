@@ -1201,6 +1201,13 @@
       desc: "Especial de Fin de Año: llená cada copa justo hasta la marca sin que rebalse. La espuma sube rápido y después baja, así que mientras se asienta atendés a otro invitado. Siete copas, seis bebidas, copas que bailan, viento, un tío colado que se toma todo y, a las doce, la torre de copas contra las campanadas. Racha hasta x5 y ronda perfecta = vida extra.",
       controles: "Mouse o dedo: mantené sobre la copa para servir; más arriba, más chorro y más espuma. Teclado: ← → copa, ↑ ↓ chorro, ESPACIO servir. P pausa, M silencia",
       fecha: "2026-12-31", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
+    },
+    {
+      id: "clavados-neon", titulo: "Clavados Neón", archivo: "clavados-neon.html",
+      emoji: "🤿", categoria: "deportes", tags: ["clavados", "saltos", "trampolin", "pileta", "verano", "piruetas", "timing", "un jugador"],
+      desc: "Arranca el verano: hamacá el trampolín, hacete bolita para girar y estirate justo para entrar derecho, sin salpicar. El jurado pide mortales, tirabuzones y paradas de manos, y vos elegís cuándo saltar para no caerle a un flamenco inflable. Cinco escenarios, de la pileta del club al domo lunar. Racha hasta x5 y torneo perfecto = vida extra.",
+      controles: "Mouse, dedo o ESPACIO: mantené y soltá para saltar; en el aire, mantené para hacerte bolita. Tirabuzón: botón 🌀, clic derecho o ← →. P pausa, M silencia",
+      fecha: "2027-01-01", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
     }
   ];
 
