@@ -1208,6 +1208,13 @@
       desc: "Arranca el verano: hamacá el trampolín, hacete bolita para girar y estirate justo para entrar derecho, sin salpicar. El jurado pide mortales, tirabuzones y paradas de manos, y vos elegís cuándo saltar para no caerle a un flamenco inflable. Cinco escenarios, de la pileta del club al domo lunar. Racha hasta x5 y torneo perfecto = vida extra.",
       controles: "Mouse, dedo o ESPACIO: mantené y soltá para saltar; en el aire, mantené para hacerte bolita. Tirabuzón: botón 🌀, clic derecho o ← →. P pausa, M silencia",
       fecha: "2027-01-01", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
+    },
+    {
+      id: "castillo-neon", titulo: "Castillo Neón", archivo: "castillo-neon.html",
+      emoji: "🏰", categoria: "accion", tags: ["castillo", "arena", "playa", "mar", "olas", "marea", "verano", "defensa", "agua", "un jugador"],
+      desc: "Sube la marea y tus castillos de arena están en el camino. Cavá zanjas para desviar el agua, volcá el balde para levantar muros y reparalos antes de la próxima ola. Las piletas sí quieren agua: abriles un canal. Tesoros enterrados, cangrejos que rompen muros y cinco playas. Racha hasta x5 y playa perfecta = vida extra.",
+      controles: "Mouse o dedo: arrastrá para cavar o volcar; clic derecho, la otra herramienta. Teclado: flechas mueven, ESPACIO usa, X cambia, ENTER llama la ola. P pausa, M silencia",
+      fecha: "2027-01-02", origen: "propio", autor: "Neon Arcade", licencia: "MIT"
     }
   ];
 

@@ -30,10 +30,13 @@ const SCALE = 1.5;
     "selector"              -> clickea ese elemento del DOM
     { canvas: [fx, fy] }    -> clickea el canvas en esa fracción (0-1) de su caja,
                                para menús que se dibujan adentro del canvas
+    { drag: [[fx, fy], …] } -> arrastra por el canvas pasando por esos puntos
     { key: "ArrowUp" }      -> aprieta esa tecla (para mover al jugador antes de la foto)
     []                      -> no clickear nada: se captura la portada
 */
 const OVERRIDES = {
+  // El primer click saltea el cartel; se cava una zanja (al llenarse, el balde se elige solo), se vuelca el muro y ENTER llama la ola.
+  "castillo-neon": { steps: ["#btnStart", { canvas: [0.5, 0.004] }, { drag: [[0.3, 0.5], [0.4, 0.57], [0.5, 0.59], [0.6, 0.57], [0.7, 0.5], [0.6, 0.57], [0.5, 0.59], [0.4, 0.57], [0.3, 0.5]] }, { drag: [[0.36, 0.46], [0.43, 0.51], [0.5, 0.53], [0.57, 0.51], [0.64, 0.46], [0.57, 0.51], [0.5, 0.53], [0.43, 0.51], [0.36, 0.46]] }, { key: "Enter" }], wait: 2100 },
   // Se espera arriba del trampolín, con la pileta y la parábola a la vista.
   "clavados-neon": { steps: ["#btnStart", { canvas: [0.5, 0.45] }, { key: "ArrowUp" }, { key: "ArrowUp" }, { key: "ArrowUp" }], wait: 900 },
   // El primer click saltea el cartel; cada toque sirve un chorrito, así quedan las dos copas a medio llenar.
@@ -364,6 +367,15 @@ async function shoot(page, game) {
     try {
       if (typeof step === "object" && step.canvas) {
         await clickCanvas(page, step.canvas);
+      } else if (typeof step === "object" && step.drag) {
+        // La ventana es baja: se scrollea para que el arranque del trazo quede en el medio.
+        await page.locator("canvas").first().evaluate((c, fy) => { const r = c.getBoundingClientRect(); window.scrollBy(0, r.top + r.height * fy - innerHeight / 2); }, step.drag[0][1]);
+        const box = await page.locator("canvas").first().boundingBox();
+        const at = ([fx, fy]) => [box.x + box.width * fx, box.y + box.height * fy];
+        await page.mouse.move(...at(step.drag[0]));
+        await page.mouse.down();
+        for (const p of step.drag.slice(1)) await page.mouse.move(...at(p), { steps: 25 }).then(() => page.waitForTimeout(300));
+        await page.mouse.up();
       } else if (typeof step === "object" && step.key) {
         await page.keyboard.press(step.key);
       } else {
